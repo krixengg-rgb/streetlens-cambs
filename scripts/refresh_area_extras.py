@@ -68,31 +68,44 @@ def main():
     json.dump({'meta':{'source':'Environment Agency Risk of Flooding from Rivers and Sea — Postcodes in Areas at Risk','note':'Rivers and sea only. Absent postcode ≈ no property in a mapped flood area.','attribution':'© Environment Agency copyright and/or database right 2026.','generated':date.today().isoformat()},'pc':flood}, open(os.path.join(OUT,'flood.json'),'w'), separators=(',',':'))
     print('flood', len(flood))
 
-    # Ofcom — Spring 2025 postcode zip (cached)
-    ofcom_zip=get('https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/infrastructure-research/connect-nations-spring-2025/data-downloads/fixed-coverage-postcodes.zip?v=396499', os.path.join(RAW,'ofcom-pc.zip'))
+    # Ofcom Connected Nations, residential postcode coverage. Prefer the Spring 2026 update (January 2026 snapshot);
+    # fall back to Spring 2025 if the newer file cannot be fetched.
+    OFC_NEW='https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/infrastructure-research/connected-nations-spring-2026/202601_fixed_broadband_coverage_and_full_fibre_take-up-r1.zip?v=422620'
+    OFC_OLD='https://www.ofcom.org.uk/siteassets/resources/documents/research-and-data/multi-sector/infrastructure-research/connect-nations-spring-2025/data-downloads/fixed-coverage-postcodes.zip?v=396499'
+    orows=[]; label=None
+    try:
+        zp=get(OFC_NEW, os.path.join(RAW,'ofcom-2026.zip'))
+        with zipfile.ZipFile(zp) as z:
+            names={n.rsplit('/',1)[-1]:n for n in z.namelist() if '/postcode_res_files_' in n and n.endswith('.csv')}
+            for area in forces.CFG['pc_areas']:
+                fn=[k for k in names if k.endswith(f'_res_r1_{area}.csv')]
+                if not fn: raise RuntimeError('missing '+area)
+                with z.open(names[fn[0]]) as fh:
+                    orows+=list(csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8-sig')))
+        label='Ofcom Connected Nations Spring 2026 fixed coverage (residential), January 2026 snapshot'
+    except Exception as ex:
+        print('Ofcom 2026 unavailable, falling back to 2025:', ex); orows=[]
+        ofcom_zip=get(OFC_OLD, os.path.join(RAW,'ofcom-pc.zip'))
+        with zipfile.ZipFile(ofcom_zip) as outer:
+            with outer.open('postcode_res_files.zip') as inner_bytes:
+                with zipfile.ZipFile(inner_bytes) as inner:
+                    for area in forces.CFG['pc_areas']:
+                        with inner.open(f'202501_fixed_pc_coverage_res_r01_{area}.csv') as fh:
+                            orows+=list(csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8')))
+        label='Ofcom Connected Nations Spring 2025 fixed coverage (residential)'
     bb={}; sector=defaultdict(list)
-    with zipfile.ZipFile(ofcom_zip) as outer:
-        with outer.open('postcode_res_files.zip') as inner_bytes:
-            with zipfile.ZipFile(inner_bytes) as inner:
-                orows=[]
-                for area in forces.CFG['pc_areas']:
-                    fn=f'202501_fixed_pc_coverage_res_r01_{area}.csv'
-                    with inner.open(fn) as fh:
-                        orows+=list(csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8')))
-                keep=forces.postcode_filter({r['postcode'].strip().upper().replace(' ','')[:-3] for r in orows})
-                if True:
-                    if True:
-                        for row in orows:
-                            raw=row['postcode'].strip().upper().replace(' ','')
-                            if not keep(raw): continue
-                            try:
-                                g=float(row['Gigabit availability (% premises)'] or 0)
-                                s=float(row['SFBB availability (% premises)'] or 0)
-                            except: continue
-                            bb[raw]=[round(g),round(s)]
-                            if len(raw)>=5: sector[raw[:-2]].append((g,s))
+    keep=forces.postcode_filter({r['postcode'].strip().upper().replace(' ','')[:-3] for r in orows})
+    for row in orows:
+        raw=row['postcode'].strip().upper().replace(' ','')
+        if not keep(raw): continue
+        try:
+            g=float(row['Gigabit availability (% premises)'] or 0)
+            s=float(row['SFBB availability (% premises)'] or 0)
+        except: continue
+        bb[raw]=[round(g),round(s)]
+        if len(raw)>=5: sector[raw[:-2]].append((g,s))
     sec_agg={k:[round(sum(x[0] for x in v)/len(v)), round(sum(x[1] for x in v)/len(v))] for k,v in sector.items()}
-    json.dump({'meta':{'source':'Ofcom Connected Nations Spring 2025 fixed coverage (residential)','fields':['gigabit_pct','sfbb_pct'],'generated':date.today().isoformat()},'pc':bb,'sector':sec_agg}, open(os.path.join(OUT,'broadband.json'),'w'), separators=(',',':'))
+    json.dump({'meta':{'source':label,'sectorNote':'Sector figures are the simple average of postcode percentages in the sector, not weighted by premises.','fields':['gigabit_pct','sfbb_pct'],'generated':date.today().isoformat()},'pc':bb,'sector':sec_agg}, open(os.path.join(OUT,'broadband.json'),'w'), separators=(',',':'))
     print('broadband', len(bb), 'sectors', len(sec_agg))
     print('OK')
 

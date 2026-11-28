@@ -5,14 +5,16 @@ const fmt=n=>Number(n).toLocaleString('en-GB'),slug=s=>s.toLowerCase().replace(/
 const mname=m=>new Date(m+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cn=id=>(S.categories.find(c=>c.id==id)||{name:id}).name;
+/* wide enough that two cluster badges (44-54px) never overlap, which keeps every badge a clean tap target */
+const CLR=84;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- police force areas: add a force here and build its data with SL_FORCE=<id> (scripts/forces.py) ---------- */
 const FORCES=[
- {id:'cambridgeshire',name:'Cambridgeshire & Peterborough',short:'Cambs & Peterborough',base:'',police:'Cambridgeshire Constabulary',alerts:['eCops','https://www.ecops.org.uk/'],
+ {id:'cambridgeshire',name:'Cambridgeshire & Peterborough',short:'Cambs & Peterborough',base:'',police:'Cambridgeshire Constabulary',alerts:['eCops','https://www.ecops.org.uk/'],site:'https://www.cambs.police.uk/',
   las:['Cambridgeshire','Peterborough','City of Peterborough','Cambridge','East Cambridgeshire','Fenland','Huntingdonshire','South Cambridgeshire'],
   dists:['Cambridge','East Cambridgeshire','Fenland','Huntingdonshire','South Cambridgeshire','Peterborough'],
   samples:[['Huntingdon','PE29 3TN'],['Cambridge','CB2 1TN'],['Peterborough','PE1 1HL'],['Ely','CB7 4BL']],place:'Ely'},
- {id:'northamptonshire',name:'Northamptonshire',short:'Northants',base:'f/northamptonshire/',police:'Northamptonshire Police',alerts:['Northamptonshire Talking','https://www.northamptonshiretalking.co.uk/'],
+ {id:'northamptonshire',name:'Northamptonshire',short:'Northants',base:'f/northamptonshire/',police:'Northamptonshire Police',alerts:['Northamptonshire Talking','https://www.northamptonshiretalking.co.uk/'],site:'https://www.northants.police.uk/',
   las:['Northamptonshire','West Northamptonshire','North Northamptonshire'],
   dists:['West Northamptonshire','North Northamptonshire'],
   samples:[['Northampton','NN1 1DE'],['Kettering','NN16 0AN'],['Corby','NN17 1QG'],['Wellingborough','NN8 4AL']],place:'Kettering'}];
@@ -201,7 +203,7 @@ async function loadNeighbourhood(la,lo,el){
   fetchJSON(`https://data.police.uk/api/${loc.force}/${loc.neighbourhood}/events`, [], 3)
  ]);
  if(!info){fail();return}
- const name=(info&&info.name)||loc.neighbourhood.replace(/_/g,' ');
+ const name=unent((info&&info.name)||loc.neighbourhood.replace(/_/g,' '));
  const url=`https://www.police.uk/pu/your-area/${loc.force}/${loc.neighbourhood.toLowerCase().replace(/_/g,'-')}/`;
  const cd=(info&&info.contact_details)||{};
  const tel=cd.telephone||cd.phone, email=cd.email;
@@ -1110,7 +1112,42 @@ const dq=d=>'d='+slug(d.name);
 function nav(cur){const simple=isSimple();
  const fq=F===FORCES[0]?'':'f='+F.id;
  $('#nav').innerHTML=`<a href="${fq?'?'+fq:'./'}" data-nav="home" data-q="${fq}" ${!cur||cur=='home'?'aria-current="page"':''} data-tip="${esc(F.name)}: area-wide summary and postcode search.">Overview</a>`+S.districts.map(d=>`<a href="?${dq(d)}" data-q="${dq(d)}" ${cur==slug(d.name)?'aria-current="page"':''} data-tip="${simple?'A short look at recorded crime in '+d.name+'.':'Crime, outcomes and house prices for '+d.name+'.'}">${d.name}</a>`).join('')+(simple?'':`<a href="?view=league${fq?'&'+fq:''}" data-q="view=league${fq?'&'+fq:''}" ${cur=='league'?'aria-current="page"':''} data-tip="Sortable recorded-crime rates for districts and neighbourhoods. Opens Advanced view.">League</a><a href="?compare=1" data-q="compare=1" ${cur=='compare'?'aria-current="page"':''} data-tip="Compare two postcodes side by side. Opens Advanced view.">Compare</a>`)+`<a href="method.html" data-tip="How rates, maps and outcomes are calculated.">Method</a>`;
- syncModeToggle()}
+ syncModeToggle();fitHeader()}
+/* two-row header only when the area links would not fit beside the Simple/Advanced toggle */
+function fitHeader(){const r=document.documentElement,n=$('#nav');if(!n)return;r.classList.remove('hdr2');if(n.scrollWidth>n.clientWidth+1)r.classList.add('hdr2')}
+let _fh;addEventListener('resize',()=>{clearTimeout(_fh);_fh=setTimeout(fitHeader,120)});
+
+/* ---------- Stage O: towns, border notes ---------- */
+const unent=s=>String(s??'').replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+function townLine(tw){return `<b>${fmt(tw.n)}</b> recorded crimes within 1 mile${tw.yoy!=null?`, ${tw.yoy>0?'up':tw.yoy<0?'down':'level'}${tw.yoy?` ${Math.abs(tw.yoy)}%`:''} on the year before`:''}`}
+async function fillTowns(dist,simple){
+ const host=$('#towns-host'); if(!host)return;const gen=_routeGen;
+ let T=null;try{T=await lj('towns')}catch{}
+ if(gen!==_routeGen||!host.isConnected||!T||!T.towns)return;
+ const list=T.towns.filter(x=>!dist||x.district===dist.name);
+ if(!list.length){host.remove();return}
+ const lnk=x=>`href="?pc=${encodeURIComponent(x.postcode)}" data-q="pc=${encodeURIComponent(x.postcode)}"`;
+ if(simple){host.innerHTML=`<p class="muted" style="margin:0 0 6px">${dist?'Towns in '+esc(dist.name):'Browse by town'}</p><div class="simple-dists">${list.map(x=>`<a class="btn ghost" ${lnk(x)}>${esc(x.name)}</a>`).join('')}</div>`;return}
+ const by=[...list].sort((a,b)=>b.n-a.n),top=by[0],low=by[by.length-1];
+ const nar=list.length>1?`Of these towns, ${esc(top.name)} has the most recorded crimes within a mile of its centre (${fmt(top.n)}) and ${esc(low.name)} the fewest (${fmt(low.n)}). Town-centre counts are driven by footfall, shops and nightlife as much as by where people live, and each is a one-mile circle, not a town boundary.`:'';
+ host.innerHTML=`<section class="sec"><div class="sec-h"><div><h2>${dist?'Towns in '+esc(dist.name):'Towns at a glance'}</h2><p>Recorded crimes within 1 mile of each town centre, last 12 months. Open one for the full postcode dashboard.</p></div></div>${nar?`<p class="explain">${nar}</p>`:''}
+ <div class="dcards">${list.map(x=>`<a class="card dcard" ${lnk(x)} data-tip="Open the dashboard for the ${esc(x.name)} town centre (${esc(x.postcode)})."><h3>${esc(x.name)} <span aria-hidden="true">→</span></h3><div class="muted" style="font-size:13px;margin:2px 0 4px">${esc(x.district)}${x.band?` · centre neighbourhood band ${esc(x.band)}`:''}</div><div class="ms"><div>Crimes, 1 mi<b>${fmt(x.n)}</b></div><div>YoY<b>${x.yoy==null?'–':(x.yoy>0?'+':'')+x.yoy+'%'}</b></div><div>Solved<b>${x.solve==null?'–':x.solve.toFixed(0)+'%'}</b></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">Busiest: ${esc(cn(x.top[0][0]))} (${fmt(x.top[0][1])})</p></a>`).join('')}</div></section>`}
+const _bn={};
+async function borderNote(la,lo,dist,el){
+ if(!el)return;const gen=_routeGen;const key=la.toFixed(4)+','+lo.toFixed(4)+F.id;
+ try{
+  if(!_bn[key]){const dLa=1/69.0,dLo=1/(69.0*Math.cos(la*Math.PI/180));
+   const geos=[[1,0],[-1,0],[0,1],[0,-1],[.71,.71],[.71,-.71],[-.71,.71],[-.71,-.71]].map(([a,b])=>({latitude:la+a*dLa,longitude:lo+b*dLo,radius:800,limit:1}));
+   _bn[key]=fetch('https://api.postcodes.io/postcodes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({geolocations:geos})}).then(x=>x.json())}
+  const r=await _bn[key]; if(gen!==_routeGen||!el.isConnected)return;
+  const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&q.country==='England'&&!seen[q.admin_district])seen[q.admin_district]=q});
+  const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:esc(n)});
+  const covered=ds.some(n=>forceOfDistrict(n));
+  el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${esc(dist?dist.name:'the area')}’s edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts${covered?'; the link opens the same kind of dashboard on the other side':'; StreetLens does not cover that force yet'}.`;
+  el.hidden=false;
+ }catch{if(el)el.hidden=true}
+}
 /* ---------- force selection ---------- */
 const FKEY='sl-force';
 function savedForce(){try{return forceById(localStorage.getItem(FKEY))}catch{return null}}
@@ -1193,7 +1230,20 @@ async function goPlace(it){try{
  }catch{$('#serr').textContent='Could not look up that place.'}}
 /* ---------- home & district ---------- */
 
-function simpleCluster(){return L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${LAYERS.crimes.c}">${n}</div>`,iconSize:[s,s]})}})}
+
+/* A cluster badge sitting under a map control cannot be reliably tapped: take it out of the tab order and button role until it moves clear. */
+function guardTargets(m){
+ let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>{
+  const c=m.getContainer();if(!c.isConnected)return;
+  const ctl=[...(c.parentElement||c).querySelectorAll('.leaflet-control a,.leaflet-control button,.sv-btn,#recentre')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+  c.querySelectorAll('.leaflet-marker-icon.leaflet-interactive,.leaflet-marker-icon[data-obs]').forEach(e=>{
+   const r=e.getBoundingClientRect(),hit=ctl.some(q=>!(q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom));
+   if(hit&&e.getAttribute('role')==='button'){e.dataset.obs='1';e.removeAttribute('role');e.setAttribute('tabindex','-1')}
+   else if(!hit&&e.dataset.obs){delete e.dataset.obs;e.setAttribute('role','button');e.setAttribute('tabindex','0')}
+  })},350)};
+ m.on('moveend zoomend layeradd resize',run);setTimeout(run,1200);setTimeout(run,3000);
+}
+function simpleCluster(){return L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${LAYERS.crimes.c}">${n}</div>`,iconSize:[s,s]})}})}
 function osmLayer(){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})}
 function svUrl(lat,lng){
   const a=Number(lat), b=Number(lng);
@@ -1322,12 +1372,14 @@ function homeSimple(dist){
       <p class="muted">${isAll?'Select a district marker or search a postcode to look closer. Crime points appear when you open a postcode or a district.':'Recorded crimes whose pin falls in this district (and slightly beyond its edges). Pins are snapped to a public location.'}</p>
     </div>
     ${isAll?`<div class="simple-dists">${S.districts.map(d=>`<a class="btn ghost" href="?${dq(d)}" data-q="${dq(d)}">${esc(d.name)} · ${d.rate}/1,000</a>`).join('')}</div>`:''}
+    <div id="towns-host"></div>
     <p class="muted">Police anonymise locations, so a pin is a nearby street or landmark, not an exact address. Rates use resident population, so town centres often look higher. A neighbourhood band is not a safety score. <a href="method.html">How to read this site</a>.</p>
     ${seeDetailsBtn()}
   </div>`;
   wireSearch();
   wireSeeDetails();
   maybeHint();
+  fillTowns(dist,true);
   wireMore(()=>moreTextArea(dist));
   requestAnimationFrame(()=>requestAnimationFrame(()=>fillSimpleOverviewMap(dist)));
 }
@@ -1341,7 +1393,7 @@ async function loadNeighbourhoodSimple(la,lo,el){
     if(!loc.force||!loc.neighbourhood){el.innerHTML='<h2>Local police team</h2><p class="muted">No neighbourhood team was found for this point.</p>';return}
     const info=await fetchJSON(`https://data.police.uk/api/${loc.force}/${loc.neighbourhood}`, null, 3);
     const ev=await fetchJSON(`https://data.police.uk/api/${loc.force}/${loc.neighbourhood}/events`, [], 3);
-    const name=(info&&info.name)||loc.neighbourhood.replace(/_/g,' ');
+    const name=unent((info&&info.name)||loc.neighbourhood.replace(/_/g,' '));
     const url=`https://www.police.uk/pu/your-area/${loc.force}/${loc.neighbourhood.toLowerCase().replace(/_/g,'-')}/`;
     const cd=(info&&info.contact_details)||{};
     const tel=cd.telephone||cd.phone, email=cd.email;
@@ -1406,6 +1458,7 @@ async function dashboardSimple(raw){
     </div>
     <p class="explain">The neighbourhood band is Low, Average or High among ${FNAME()} neighbourhoods. It is an approximate recorded-crime rate, not a safety score — town centres often look higher because visitors are not counted as residents.</p>
     <p class="explain" id="simple-yoy">${dist.yoy!=null?yoyLine(dist.yoy,dist.name):''}</p>
+    <p class="explain border-note" id="bordernote" hidden></p>
     <div class="card"><h2>Most recorded types</h2>
       ${top.length?`<ol class="simple-types">${top.map(([k,n])=>`<li><b>${esc(cn(k))}</b> <span class="muted">${fmt(n)}</span></li>`).join('')}</ol>`:'<p class="muted">No recorded crimes in this radius in the latest 12 months.</p>'}
     </div>
@@ -1429,7 +1482,7 @@ async function dashboardSimple(raw){
   const geo=$('#geo'); if(geo) geo.onclick=useMyLocation;
   document.querySelectorAll('.rbtn[data-r]').forEach(b=>b.onclick=()=>{setR(parseFloat(b.dataset.r));dashboardSimple(postcode)});
   const u=new URL(location.href);u.search=pcUrl(postcode);history.replaceState(null,'',u);
-  loadNeighbourhoodSimple(la,lo,$('#nbhood'));
+  loadNeighbourhoodSimple(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#bordernote'));
   const prevP=loadPrevPointsNear(la,lo,rMi);
   wireMore(()=>moreTextPostcode({la,lo,postcode,rMi,nearAll,cats,by,row,dist,prevPromise:prevP,SC,gen}));
   (async()=>{
@@ -1476,10 +1529,10 @@ async function dashboardSimple(raw){
     await ensureLeaflet();
     if(gen!==_routeGen)return;
     if(map){map.remove();map=null}
-    map=L.map('smap',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);
+    map=L.map('smap',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);guardTargets(map);
     osmLayer().addTo(map);
     L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
-    L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:44px;height:44px;background:#14213d">${ic('pin',20)}</div>`,iconSize:[44,44],iconAnchor:[22,22]}),zIndexOffset:1000,keyboard:true,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b><br>'+svLink(la,lo,{approx:false}));
+    L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:44px;height:44px;background:#14213d">${ic('pin',20)}</div>`,iconSize:[44,44],iconAnchor:[22,22]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b><br>'+svLink(la,lo,{approx:false}));
     const g=simpleCluster();
     nearAll.forEach(p=>g.addLayer(L.circleMarker([p[0],p[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95}) .bindPopup(()=>`<b>${cn(cats[p[2]])}</b><br>${mname(S.months[p[3]])}<br>${svLink(p[0],p[1],{approx:true})}`)));
     map.addLayer(g);
@@ -1504,6 +1557,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
  <div id="ctxhost"></div>
  ${movingPanel(a)}
  ${isAll?`<section class="sec"><div class="sec-h"><div><h2>Districts at a glance</h2><p>Select a district for its full profile.</p></div></div><div class="dcards">${S.districts.map(d=>{const s=solveOf(d);return `<a class="card dcard" href="?${dq(d)}" data-q="${dq(d)}" data-tip="Open the ${d.name} profile."><h3>${d.name} <span aria-hidden="true">→</span></h3>${badge(d.rate,S.overview.rate,'county')}${d.yoy!=null?`<div class="muted" style="font-size:13px;margin:4px 0">YoY ${d.yoy>0?'+':''}${d.yoy}%</div>`:''}<div class="ms"><div>Per 1,000<b>${d.rate}</b></div><div>Solved<b>${s.toFixed(1)}%</b></div><div>Median<b>£${fmt(Math.round(PR.districts[d.code][0]/1000))}k</b></div></div>${spark(S.months.map(m=>d.monthly[m]))}</a>`}).join('')}</div></section>`:''}
+ <div id="towns-host"></div>
  <section class="sec"><div class="sec-h"><div><h2>Crime</h2><p>What is recorded and how it changes month to month.</p></div></div>
  <div class="grid2"><div class="card">${typeTable(a.byType,a.total,'types',a.typeYoy)}</div><div class="card"><div class="row"><h3>Month by month${mAll.length>12?' <span class="muted" style="font-weight:600;font-size:13px">(24 months)</span>':''}</h3><span class="ctl">${csvBtn('monthly',[['Month','Crimes'],...mAll.map(m=>[m,a.monthly[m]||0])],'the monthly counts')}${mAll.length>12?tipI('Uses up to 24 months so you can see the previous year alongside the latest 12. The KPI total above is still the latest 12 months only.'):''}</span></div><div style="height:300px"><canvas id="trend" aria-label="Monthly crime chart"></canvas></div></div></div>
  ${changedCardArea(a,isAll)}
@@ -1523,7 +1577,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
  <section class="sec"><div class="sec-h"><div><h2>Most recorded locations</h2><p>Anonymised streets and landmarks where police published the most crimes.</p></div></div><div id="hotspots"><p class="muted">Loading locations…</p></div></section>
  ${openDataBlock(dist)}
  </div>`;
- wireSearch();trendAll($('#trend'),a.monthly,mAll); document.querySelectorAll('.watch-rm').forEach(b=>b.onclick=()=>{watchToggle(b.dataset.pc); home(dist)});
+ fillTowns(dist,false);wireSearch();trendAll($('#trend'),a.monthly,mAll); document.querySelectorAll('.watch-rm').forEach(b=>b.onclick=()=>{watchToggle(b.dataset.pc); home(dist)});
  if($('#season')) drawSeason($('#season'),a.monthly,mAll,isAll?null:S.overview.monthly);
  if($('#tcmp')) drawTypeCompare($('#tcmp'),a.byType,a.total);
  fillHomeExtras(a,isAll);
@@ -1637,6 +1691,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    <li>${ad} rate ${dist.rate} per 1,000${dist.yoy==null?'':'; year-on-year '+((dist.yoy>0?'+':'')+dist.yoy+'%')} (county ${S.overview.rate}, YoY ${S.overview.yoy==null?'–':((S.overview.yoy>0?'+':'')+S.overview.yoy+'%')})</li>
    <li id="brief-x">Flood, broadband and deprivation load below.</li>
    <li id="brief-pct"></li>
+   <li id="brief-border" class="border-note" hidden></li>
    <li id="brief-hot">${nearSpots[0]?('Most recorded location: '+esc(spotName(nearSpots[0]))+' ('+fmt(spotN(nearSpots[0]))+' crimes in 12 months).'):''}</li>
    <li id="brief-co">Injury collisions within the radius, 2024–2025: ${fmt(coRow.n)} (${fmt(coRow.fatal)} fatal, ${fmt(coRow.serious)} serious).${provRow&&CO&&CO.prov?` Provisional ${CO.prov.meta.label}: ${fmt(provRow.n)}.`:''}</li>
   </ul></aside>
@@ -1701,7 +1756,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   <div class="card"><div class="row"><h3>Area context</h3>${tipI("Deprivation, flood risk and broadband for this postcode or its LSOA.")}</div><div id="areax"><p class="muted">Loading…</p></div></div>
   <div id="ctxhost"></div>
   <div class="card" id="nbhood"><p class="muted">Loading neighbourhood team…</p></div>
-  <div class="card"><div class="row"><h3>Official local messages</h3></div><p>StreetLens is not an alerting service. For official messages from ${esc(F.police)}, including community updates, use <a href="${F.alerts[1]}" target="_blank" rel="noopener">${esc(F.alerts[0])}</a> (the force’s community messaging scheme).</p></div>
+  <div class="card"><div class="row"><h3>Official local messages</h3></div><p>StreetLens is not an alerting service. For official messages from ${esc(F.police)}, including community updates, use <a href="${F.alerts[1]}" target="_blank" rel="noopener">${esc(F.alerts[0])}</a> (the force’s community messaging scheme). To report a crime or get advice, use <a href="${F.site}" target="_blank" rel="noopener">${esc(F.police)}</a> online, call 101 for non-emergencies, or 999 in an emergency.</p></div>
   <p class="muted"><a href="method.html">How to read these figures</a></p></section>
  </div></div>`;
  // tabs
@@ -1720,7 +1775,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  document.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{let cur=getTypeFilter()||new Set(S.categories.map(c=>c.id));
   if(b.dataset.tf==='all'){setTypeFilter(null)}else{const id=b.dataset.tf;if(cur.has(id)&&cur.size>1)cur.delete(id);else cur.add(id);if(cur.size===S.categories.length)setTypeFilter(null);else setTypeFilter(cur)}
   window._keep=snapState();dashboard(postcode)});
- loadNeighbourhood(la,lo,$('#nbhood'));
+ loadNeighbourhood(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#brief-border'));
  (async()=>{
   try{
    const pack=await Promise.all(['gp','dentists','schools','stops','rail','stopsearch'].map(lj).concat([lj('greenspace').catch(()=>[]), lj('hotspots').catch(()=>null), lj('collisions').catch(()=>null)]));
@@ -1803,11 +1858,11 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  afterPaint(()=>{trend($('#trend'),mon,'Crimes within radius',wm); if($('#season')) drawSeason($('#season'),mon,wm,S.overview.monthly); if($('#tcmp')) drawTypeCompare($('#tcmp'),by,nearAll.length||1); if($('#outtrend'))outcomeTrend($('#outtrend'),nearAll,wm); if($('#typetrend'))typeTrend($('#typetrend'),nearAll,cats,wm)});
  // map
  window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
- await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);
+ await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);guardTargets(map);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
  const area=L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
- L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#14213d">${ic('pin',18)}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000,keyboard:true,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b>');
- const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
+ L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#14213d">${ic('pin',18)}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b>');
+ const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
  const pinI=(k,s=28)=>L.divIcon({className:'',html:`<div class="pin" style="width:${s}px;height:${s}px;background:${LAYERS[k].c}">${ic(LAYERS[k].i,s*.55|0)}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
  const crimeL=clus(LAYERS.crimes.c);near.forEach(p=>crimeL.addLayer(L.circleMarker([p[0],p[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95}).bindPopup(()=>`<b>${cn(cats[p[2]])}</b><br>${mname(S.months[p[3]])}<br><i>${S.outcomeBuckets[p[4]]}</i><br>${svLink(p[0],p[1],{approx:true})}`)));
  const within=(arr,mi)=>arr.filter(p=>hav(la,lo,p[0],p[1])<=mi);

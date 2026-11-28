@@ -97,6 +97,7 @@ jobs:
             python3 scripts/build_area_context.py || echo "area context refresh skipped/failed (non-fatal)"
             python3 scripts/build_home_extras.py || echo "home extras skipped/failed (non-fatal)"
             python3 scripts/build_prev_tiles.py
+            python3 scripts/build_towns.py || echo "towns refresh skipped/failed (non-fatal)"
             python3 scripts/sanity_check.py /tmp/prev-data
             echo "::endgroup::"
           done

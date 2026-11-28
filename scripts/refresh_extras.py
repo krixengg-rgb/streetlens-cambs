@@ -49,6 +49,7 @@ def dl(url, path, tries=5, timeout=300):
 
 CODES = forces.CODES
 C = forces.CFG
+BUF = forces.buffer_filter(C["service_buffer_mi"]) if C.get("service_buffer_mi") else None
 _geo = {}
 
 def geocode(pcs):
@@ -87,7 +88,16 @@ def w(name, obj, min_n=1):
     os.replace(tmp, path)
     print(name, n if isinstance(obj, (list, dict)) else "")
 
-title = lambda s: re.sub(r"\b(Nhs|Gp|Pcn|Uk)\b", lambda m: m.group(0).upper(), s.title())
+ACR = {"Nhs": "NHS", "Gp": "GP", "Pcn": "PCN", "Uk": "UK", "Llp": "LLP", "Hmp": "HMP", "Idh": "IDH", "Cic": "CIC", "Pms": "PMS"}
+ABBR = {"Ctr": "Centre", "Tce": "Terrace", "Hlth": "Health", "Ctr.": "Centre"}
+
+
+def title(s, single_word_suffix=None):
+    s = re.sub(r"\bMed\.\s*", "Medical ", s, flags=re.I)
+    t = re.sub(r"\b[A-Za-z]+\.?", lambda m: ACR.get(m.group(0), ABBR.get(m.group(0), m.group(0))), s.title()).replace("Centre.", "Centre").strip()
+    if single_word_suffix and len(t.split()) == 1:
+        t += " " + single_word_suffix  # ODS lists some branch surgeries by town name only
+    return t
 
 # --- NHS ODS GP (epraccur) & dental (egdpprac)
 NHS_URLS = {
@@ -133,8 +143,8 @@ for rep, out, min_n in (("epraccur", "gp.json", 40), ("egdpprac", "dentists.json
     res = []
     for r in rows:
         x = g.get(r[9].upper())
-        if x and x[2] in CODES:
-            res.append([round(x[0], 5), round(x[1], 5), title(r[1]), r[9], r[0]])
+        if x and (x[2] in CODES or (BUF and BUF(x[0], x[1]))):
+            res.append([round(x[0], 5), round(x[1], 5), title(r[1], "Surgery" if rep == "epraccur" else None), r[9], r[0]])
     w(out, res, min_n=min_n)
 
 # --- Schools: GIAS + Ofsted MI
@@ -211,7 +221,20 @@ def grade(urn, depth=0):
     return o, False
 
 GR = {"1": "Outstanding", "2": "Good", "3": "Requires improvement", "4": "Inadequate", "NJ": "No overall grade (post-2024 inspection)"}
-rows = [r for r in csv.DictReader(open(gias, encoding="latin-1")) if r["LA (name)"] in C["gias_las"] and r["EstablishmentStatus (name)"] == "Open"]
+from pyproj import Transformer
+_TR0 = Transformer.from_crs(27700, 4326, always_xy=True)
+
+def gias_wanted(r):
+    if r["EstablishmentStatus (name)"] != "Open":
+        return False
+    if r["LA (name)"] in C["gias_las"]:
+        return True
+    if BUF and r.get("Easting") and r.get("Northing"):
+        lon, lat = _TR0.transform(float(r["Easting"]), float(r["Northing"]))
+        return BUF(lat, lon)
+    return False
+
+rows = [r for r in csv.DictReader(open(gias, encoding="latin-1")) if gias_wanted(r)]
 g = geocode([r["Postcode"] for r in rows])
 res = []
 for r in rows:

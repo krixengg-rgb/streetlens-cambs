@@ -22,11 +22,16 @@ def fmt(n):
     return f"{n:,}"
 
 
-def page(d, force):
+def page(d, force, towns=()):
     sl = slug(d["name"])
     yoy = "n/a" if d.get("yoy") is None else f"{d['yoy']:+.1f}%".replace("+", "") if d["yoy"] < 0 else f"+{d['yoy']}%"
     desc = f"{d['name']} ({force['name']}): {d['rate']} crimes per 1,000 residents ({fmt(d['total'])} recorded in 12 months). Year-on-year change: {yoy}. Solve rate, house prices, schools and local services from open UK data."
     url = f"{BASE}?d={sl}"
+    mine = [x for x in towns if x.get("district") == d["name"]]
+    town_html = ""
+    if mine:
+        town_html = "<h2>Towns</h2>\n<ul>\n" + "\n".join(
+            f'<li><a href="../?pc={esc(x["postcode"]).replace(" ", "+")}">{esc(x["name"])}</a>: {fmt(x["n"])} recorded crimes within 1 mile of the centre (12 months)</li>' for x in mine) + "\n</ul>\n"
     t = f"{d['name']} crime and area insights — StreetLens"
     return sl, f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>{esc(t)}</title>
@@ -57,7 +62,7 @@ def page(d, force):
 <li>Population (ONS): {fmt(d['population'])}</li>
 <li>Year-on-year: {yoy}</li>
 </ul>
-<p><a href="../?d={sl}">Open the interactive {esc(d['name'])} profile</a> · <a href="../method.html">How to read this site</a></p>
+{town_html}<p><a href="../?d={sl}">Open the interactive {esc(d['name'])} profile</a> · <a href="../method.html">How to read this site</a></p>
 </main>
 <script>location.replace('../?d={sl}')</script>
 </body></html>
@@ -77,8 +82,10 @@ def main():
         s = json.load(open(sp))
         if not default:
             urls.append((f"{BASE}?f={fid}", "weekly", "0.9"))
+        tp = os.path.join(PUB, "data", "" if default else f"f/{fid}", "towns.json")
+        towns = json.load(open(tp)).get("towns", []) if os.path.exists(tp) else []
         for d in s["districts"]:
-            sl, html = page(d, cfg)
+            sl, html = page(d, cfg, towns)
             open(os.path.join(PUB, "districts", sl + ".html"), "w").write(html)
             urls.append((f"{BASE}?d={sl}", "weekly", "0.8"))
             urls.append((f"{BASE}districts/{sl}.html", "weekly", "0.7"))

@@ -229,6 +229,17 @@ if pt not in (None, "__EMPTY__") and isinstance(pt, dict):
 else:
     errs.append("prev_tiles/meta.json missing or empty")
 
+# Stage O: town summaries (optional file; validated when present)
+tw = load(NEW, "towns.json")
+if tw not in (None, "__EMPTY__") and isinstance(tw, dict):
+    tl = tw.get("towns") or []
+    if len(tl) < 3:
+        errs.append(f"towns.json has {len(tl)} towns, expected >= 3")
+    for x in tl:
+        if not (isinstance(x.get("n"), int) and x["n"] > 0 and x.get("postcode") and x.get("district") and x.get("top")):
+            errs.append(f"towns.json bad row {x.get('name')}")
+            break
+
 if errs:
     for e in errs:
         print("SANITY FAIL:", e, file=sys.stderr)

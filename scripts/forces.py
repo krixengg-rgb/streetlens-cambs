@@ -38,6 +38,7 @@ FORCES = {
         # lat0, lat1, lon0, lon1 (generous; used for rail stations and collision sanity filter)
         "bbox": (52.0, 52.75, -0.55, 0.55),
         "collision_bbox": (51.9, 52.9, -0.8, 0.6),
+        "towns": ["Cambridge", "Peterborough", "Huntingdon", "St Neots", "St Ives", "Ely", "March", "Wisbech"],
         "min_crimes": 40000,
         "min_schools": 200,
         "min_stops": 2000,
@@ -55,8 +56,10 @@ FORCES = {
         "naptan_areas": ["280"],
         "pc_areas": ["NN", "MK", "OX", "CV", "LE", "PE"],
         "nhs_pc_re": r"^(NN|MK|OX|CV|LE|PE)",
-        "bbox": (51.95, 52.70, -1.40, -0.30),
+        "bbox": (51.85, 52.75, -1.45, -0.15),
+        "service_buffer_mi": 3,  # keep GPs, dentists and schools up to 3 miles beyond the force border (nearest-service accuracy)
         "collision_bbox": (51.85, 52.8, -1.5, -0.2),
+        "towns": ["Northampton", "Kettering", "Corby", "Wellingborough", "Daventry", "Rushden", "Brackley", "Towcester", "Oundle", "Thrapston"],
         "min_crimes": 30000,
         "lsoa_range": (400, 520),
         "min_schools": 150,
@@ -136,3 +139,68 @@ def postcode_filter(candidates):
         _OC = {oc for oc, ds in cache.items() if names & set(ds)}
         print("postcode filter:", len(_OC), "outcodes in", NAME)
     return lambda pc: len(pc) > 3 and pc[:-3] in _OC
+
+
+def nb_polygons():
+    """police.uk neighbourhood boundaries for this force, as {id: [(lat, lon), ...]}. Cached in RAW/nb-boundaries.json."""
+    import json, urllib.request, time
+    f = os.path.join(RAW, "nb-boundaries.json")
+    ids = [n for d in DIST.values() for n in d[1]]
+    b = json.load(open(f)) if os.path.exists(f) else {}
+    if not all(n in b for n in ids):
+        for n in ids:
+            if n in b:
+                continue
+            for i in range(5):
+                try:
+                    req = urllib.request.Request(f"https://data.police.uk/api/{ID}/{n}/boundary", headers={"User-Agent": "StreetLens/1.0"})
+                    raw = json.load(urllib.request.urlopen(req, timeout=60))
+                    b[n] = ":".join(f"{p['latitude']},{p['longitude']}" for p in raw)
+                    break
+                except Exception:
+                    time.sleep(2 * (i + 1))
+        json.dump(b, open(f, "w"))
+    return {n: [tuple(map(float, x.split(","))) for x in s.split(":")] for n, s in b.items() if s}
+
+
+def buffer_filter(miles):
+    """Return f(lat, lon) -> True when the point is inside the force's neighbourhood polygons or within `miles` of them."""
+    import math
+    polys = list(nb_polygons().values())
+    dense = []
+    for pl in polys:
+        for (a, b), (c, d) in zip(pl, pl[1:] + pl[:1]):
+            steps = max(1, int(math.hypot(c - a, (d - b) * 0.62) / 0.003))
+            dense += [(a + (c - a) * k / steps, b + (d - b) * k / steps) for k in range(steps)]
+    bb = [(min(p[0] for p in pl), max(p[0] for p in pl), min(p[1] for p in pl), max(p[1] for p in pl), pl) for pl in polys]
+    cell = 0.05
+    grid = {}
+    for la, lo in dense:
+        grid.setdefault((int(la / cell), int(lo / cell)), []).append((la, lo))
+    pad = int(miles / 69 / cell) + 1
+
+    def inside(la, lo, pl):
+        c = False
+        j = len(pl) - 1
+        for i in range(len(pl)):
+            yi, xi = pl[i]
+            yj, xj = pl[j]
+            if (xi > lo) != (xj > lo) and la < (yj - yi) * (lo - xi) / (xj - xi) + yi:
+                c = not c
+            j = i
+        return c
+
+    def f(la, lo):
+        for a0, a1, o0, o1, pl in bb:
+            if a0 <= la <= a1 and o0 <= lo <= o1 and inside(la, lo, pl):
+                return True
+        i, j = int(la / cell), int(lo / cell)
+        m2 = (miles / 69.0) ** 2
+        for di in range(-pad, pad + 1):
+            for dj in range(-pad, pad + 1):
+                for a, b in grid.get((i + di, j + dj), ()):
+                    if (a - la) ** 2 + ((b - lo) * math.cos(math.radians(la))) ** 2 <= m2:
+                        return True
+        return False
+
+    return f

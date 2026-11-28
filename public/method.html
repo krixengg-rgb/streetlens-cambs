@@ -8,7 +8,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
 <script>(()=>{const t=localStorage.getItem('sl-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t})()</script>
 <style>
 .method{max-width:760px;margin:0 auto;padding:28px 20px 64px}
@@ -53,7 +53,7 @@
 <ul>
 <li><b>Schools, GPs, dentists, bus and rail</b> come from DfE, Ofsted, NHS ODS and NaPTAN. Distances are straight-line.</li>
 <li><b>House prices</b> are medians of HM Land Registry standard residential sales for the latest 12 months of data.</li>
-<li><b>Flood, broadband and deprivation</b> (where shown) use Environment Agency, Ofcom and MHCLG open data for the postcode or its LSOA — not a property survey.</li>
+<li><b>Flood, broadband and deprivation</b> (where shown) use Environment Agency, Ofcom (Connected Nations, Spring 2026) and MHCLG open data for the postcode or its LSOA — not a property survey. Broadband figures for a sector are an unweighted average of postcodes, because Ofcom publishes no premises counts at that level.</li>
 <li><b>Parks and playing fields</b> are centroids from OS Open Greenspace (OGL). A pin is the site’s centre, not an entrance, and the dataset covers publicly mapped greenspace rather than every open field.</li>
 <li><b>Stop and search</b> figures are records published with a location by the force that covers the area (Cambridgeshire Constabulary or Northamptonshire Police). Outcomes are as recorded; most stops result in no further action. This is not a crime rate and is not broken down by personal characteristics on this site.</li>
 </ul>
@@ -102,6 +102,10 @@
 <p>“What changed” compares the latest month police have published with the month before. On a postcode page it counts crimes whose anonymised pin falls inside the chosen radius and lists the crime types that rose or fell most, using only types with at least 5 crimes in one of the two months. On district and county pages it compares the latest month with the month before and with the same month a year earlier, which is fairer because crime is seasonal. The latest month can still be topped up after publication, and small counts move around a lot, so a change is not a trend and not a safety score.</p>
 <h2>Comparing with a neighbouring area</h2>
 <p>On a postcode page in Advanced view, “Compare with a neighbouring area” lists the four closest neighbourhoods (LSOAs) within about 5 miles whatever their rate, using the approximate neighbourhood rate. Compare finds the nearest postcode in that neighbourhood through postcodes.io and opens the existing side-by-side compare page with the same radius and time window. It is a convenience, not a recommendation.</p>
+<h2>Towns, force boundaries and nearby services</h2>
+<p><b>Towns.</b> The town cards on a force or district page count recorded crimes within one mile of a town-centre postcode (found through postcodes.io place data) in the last 12 months, with the change against the 12 months before (shown only where that earlier count is 50 or more), the most common crime type and the solve rate. A one-mile circle is not a town boundary, and town-centre counts are high partly because of shops, nightlife and visitors, so they are not comparable with a per-resident rate.</p>
+<p><b>Near a force boundary.</b> When a postcode lies within about a mile of another local authority outside the area it belongs to, the dashboard says so, because crimes on the other side are recorded by a different police force and are not in these counts. If that area is one StreetLens covers, the note links to a nearby postcode there. The check samples eight points about a mile out from the postcode, so a narrow strip of boundary can be missed.</p>
+<p><b>Services across the border.</b> For Northamptonshire, the nearest GP surgeries, dentists and schools are searched in a three-mile band beyond the force boundary, so a postcode near the edge is not told that its nearest school is further away than one just across the line. Rail stations are searched in a wider box for the same reason. Bus stops are not extended across the border yet. NHS and school names are tidied from the register (for example “Med. Ctr” becomes “Medical Centre”).</p>
 <h2>Road collisions</h2>
 <p>Injury collisions come from the Department for Transport’s STATS19 road safety data for the calendar years 2024 and 2025. Only personal-injury collisions on public roads that were reported to the police are included; damage-only incidents are not. Locations are as reported, not police crime snap points. Severity is as recorded — reporting practice can affect the serious/slight split. These years are not the same window as the monthly crime file.</p>
 <p><b>Provisional 2026.</b> The Department for Transport published an unvalidated provisional file on 26 November 2026. StreetLens shows its January to June 2026 collisions separately and labels them provisional, next to the same months of 2025 for a like-for-like comparison. The file also holds some later months, but reporting for those is still incomplete, so they are not used. Provisional records can be added, amended or removed after validation, so the 2026 counts will change; they are not added to the 2024–2025 totals. Provisional collision points on the map are labelled in their popups.</p>
