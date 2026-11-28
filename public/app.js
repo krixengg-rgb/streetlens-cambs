@@ -1960,3 +1960,6 @@ async function set3d(on){const b=$('#mode3d'),box=$('#mapbox');if(!b)return;b.se
   new maplibregl.Marker({color:'#14213d'}).setLngLat([c.lo,c.la]).setPopup(new maplibregl.Popup().setHTML('<b>'+c.postcode+'</b><br>'+svLink(c.la,c.lo))).addTo(M);
   M._slIds=ids;M._slReady=true;m3vis()})}
 
+
+/* Stage O: on a postcode URL, start fetching the map library straight away instead of after the data waterfall */
+if(/[?&]pc=/.test(location.search)){try{ensureLeaflet().catch(()=>{})}catch(e){}}
