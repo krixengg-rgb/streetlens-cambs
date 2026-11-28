@@ -1691,7 +1691,6 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    <li>${ad} rate ${dist.rate} per 1,000${dist.yoy==null?'':'; year-on-year '+((dist.yoy>0?'+':'')+dist.yoy+'%')} (county ${S.overview.rate}, YoY ${S.overview.yoy==null?'–':((S.overview.yoy>0?'+':'')+S.overview.yoy+'%')})</li>
    <li id="brief-x">Flood, broadband and deprivation load below.</li>
    <li id="brief-pct"></li>
-   <li id="brief-border" class="border-note" hidden></li>
    <li id="brief-hot">${nearSpots[0]?('Most recorded location: '+esc(spotName(nearSpots[0]))+' ('+fmt(spotN(nearSpots[0]))+' crimes in 12 months).'):''}</li>
    <li id="brief-co">Injury collisions within the radius, 2024–2025: ${fmt(coRow.n)} (${fmt(coRow.fatal)} fatal, ${fmt(coRow.serious)} serious).${provRow&&CO&&CO.prov?` Provisional ${CO.prov.meta.label}: ${fmt(provRow.n)}.`:''}</li>
   </ul></aside>
@@ -1700,7 +1699,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  <div class="mapctl"><button id="fs" aria-label="Full screen map" data-tip="Expand the map to full screen. Press Esc or tap again to exit.">${ic('expand')}</button><button id="mode3d" aria-pressed="false" aria-label="Switch to 3D map" data-tip="Switch between the flat 2D map and a tilted 3D view with extruded buildings. In 3D, drag with two fingers or right-click to tilt and rotate.">3D</button><button id="recentre" aria-label="Recentre map" data-tip="Return the map to ${postcode} and the search area.">${ic('target')}</button><button type="button" id="sv-btn" class="sv-btn" aria-label="Open Street View at the current map centre" title="Open Google Street View at the centre of the map, in a new tab. Imagery is Google’s and may be dated. No imagery is embedded on this page.">${ic('sv',16)} Street View</button></div>
  <div class="legend" aria-label="Map legend"><span><i style="background:#0f766e;border-radius:0;height:3px;width:14px;box-shadow:none;border:0"></i>${rMi===0.5?'½':rMi} mi area</span>${Object.values(LAYERS).map(v=>`<span><i style="background:${v.c}"></i>${v.n}</span>`).join('')}</div></div>
  <p class="muted map-alt"><a href="#maptable">View these crimes as a table</a></p></div>
- <div class="panel"><div class="tabs" role="tablist" aria-label="Area topics">${[['crime','Crime','shield'],['out','Outcomes','gavel'],['health','Health','heart'],['schools','Schools','school'],['transport','Transport','bus'],['homes','Homes','home'],['police','Police','people']].map(([k,n,i],x)=>`<button class="tab" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!x}" tabindex="${x?-1:0}">${ic(i,17)}${n}</button>`).join('')}</div>
+ <div class="panel"><p class="explain border-note" id="bordernote" hidden></p><div class="tabs" role="tablist" aria-label="Area topics">${[['crime','Crime','shield'],['out','Outcomes','gavel'],['health','Health','heart'],['schools','Schools','school'],['transport','Transport','bus'],['homes','Homes','home'],['police','Police','people']].map(([k,n,i],x)=>`<button class="tab" role="tab" id="t-${k}" aria-controls="p-${k}" aria-selected="${!x}" tabindex="${x?-1:0}">${ic(i,17)}${n}</button>`).join('')}</div>
  <section class="tp" role="tabpanel" id="p-crime" aria-labelledby="t-crime">
   <h2 class="sr-only">Crime</h2>
   <div class="mini">${kpi('shield','Within '+(rMi===0.5?'½':rMi)+' mi',fmt(nearAll.length),busiest?'Most common: '+cn(busiest[0]):'','Crimes recorded within '+rMi+' mile(s) of '+postcode+' over '+wLabel(w)+'.',spark(mv,'#f59e0b'))}
@@ -1775,7 +1774,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  document.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{let cur=getTypeFilter()||new Set(S.categories.map(c=>c.id));
   if(b.dataset.tf==='all'){setTypeFilter(null)}else{const id=b.dataset.tf;if(cur.has(id)&&cur.size>1)cur.delete(id);else cur.add(id);if(cur.size===S.categories.length)setTypeFilter(null);else setTypeFilter(cur)}
   window._keep=snapState();dashboard(postcode)});
- loadNeighbourhood(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#brief-border'));
+ loadNeighbourhood(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#bordernote'));
  (async()=>{
   try{
    const pack=await Promise.all(['gp','dentists','schools','stops','rail','stopsearch'].map(lj).concat([lj('greenspace').catch(()=>[]), lj('hotspots').catch(()=>null), lj('collisions').catch(()=>null)]));
