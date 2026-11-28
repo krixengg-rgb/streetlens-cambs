@@ -1962,4 +1962,4 @@ async function set3d(on){const b=$('#mode3d'),box=$('#mapbox');if(!b)return;b.se
 
 
 /* Stage O: on a postcode URL, start fetching the map library straight away instead of after the data waterfall */
-if(/[?&]pc=/.test(location.search)){try{ensureLeaflet().catch(()=>{})}catch(e){}}
+if(/[?&]pc=/.test(location.search)&&!isSimple()){try{ensureLeaflet().catch(()=>{})}catch(e){}}
