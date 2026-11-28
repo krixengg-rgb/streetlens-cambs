@@ -1,0 +1,244 @@
+{
+  "area": "Bedfordshire",
+  "generated": "2026-11-28",
+  "months": [
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "monthsAll": [
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "popYear": "2025",
+  "total": 60575,
+  "rate": 80.3,
+  "yoy": 0.7,
+  "population": 754383,
+  "outcomes": {
+    "Charged / summonsed": 3672,
+    "Out-of-court resolution": 1791,
+    "No suspect identified": 18036,
+    "Unable to prosecute / not in public interest": 19472,
+    "Under investigation": 6255,
+    "Other / transferred": 993,
+    "No outcome (ASB)": 10356
+  },
+  "byType": {
+    "anti-social-behaviour": 10356,
+    "bicycle-theft": 424,
+    "burglary": 1879,
+    "criminal-damage-arson": 4087,
+    "drugs": 2399,
+    "other-crime": 1458,
+    "other-theft": 3785,
+    "possession-of-weapons": 713,
+    "public-order": 3914,
+    "robbery": 816,
+    "shoplifting": 5026,
+    "theft-from-the-person": 434,
+    "vehicle-crime": 4073,
+    "violent-crime": 21211
+  },
+  "byTypePrev": {
+    "anti-social-behaviour": 9841,
+    "bicycle-theft": 583,
+    "burglary": 2012,
+    "criminal-damage-arson": 4162,
+    "drugs": 2100,
+    "other-crime": 1418,
+    "other-theft": 3875,
+    "possession-of-weapons": 662,
+    "public-order": 4157,
+    "robbery": 625,
+    "shoplifting": 5278,
+    "theft-from-the-person": 412,
+    "vehicle-crime": 4652,
+    "violent-crime": 20400
+  },
+  "typeYoy": {
+    "anti-social-behaviour": {
+      "cur": 10356,
+      "prev": 9841,
+      "delta": 515,
+      "yoy": 5.2,
+      "thin": false
+    },
+    "bicycle-theft": {
+      "cur": 424,
+      "prev": 583,
+      "delta": -159,
+      "yoy": -27.3,
+      "thin": false
+    },
+    "burglary": {
+      "cur": 1879,
+      "prev": 2012,
+      "delta": -133,
+      "yoy": -6.6,
+      "thin": false
+    },
+    "criminal-damage-arson": {
+      "cur": 4087,
+      "prev": 4162,
+      "delta": -75,
+      "yoy": -1.8,
+      "thin": false
+    },
+    "drugs": {
+      "cur": 2399,
+      "prev": 2100,
+      "delta": 299,
+      "yoy": 14.2,
+      "thin": false
+    },
+    "other-crime": {
+      "cur": 1458,
+      "prev": 1418,
+      "delta": 40,
+      "yoy": 2.8,
+      "thin": false
+    },
+    "other-theft": {
+      "cur": 3785,
+      "prev": 3875,
+      "delta": -90,
+      "yoy": -2.3,
+      "thin": false
+    },
+    "possession-of-weapons": {
+      "cur": 713,
+      "prev": 662,
+      "delta": 51,
+      "yoy": 7.7,
+      "thin": false
+    },
+    "public-order": {
+      "cur": 3914,
+      "prev": 4157,
+      "delta": -243,
+      "yoy": -5.8,
+      "thin": false
+    },
+    "robbery": {
+      "cur": 816,
+      "prev": 625,
+      "delta": 191,
+      "yoy": 30.6,
+      "thin": false
+    },
+    "shoplifting": {
+      "cur": 5026,
+      "prev": 5278,
+      "delta": -252,
+      "yoy": -4.8,
+      "thin": false
+    },
+    "theft-from-the-person": {
+      "cur": 434,
+      "prev": 412,
+      "delta": 22,
+      "yoy": 5.3,
+      "thin": false
+    },
+    "vehicle-crime": {
+      "cur": 4073,
+      "prev": 4652,
+      "delta": -579,
+      "yoy": -12.4,
+      "thin": false
+    },
+    "violent-crime": {
+      "cur": 21211,
+      "prev": 20400,
+      "delta": 811,
+      "yoy": 4.0,
+      "thin": false
+    }
+  },
+  "monthly": {
+    "2024-10": 5092,
+    "2024-11": 4744,
+    "2024-12": 4857,
+    "2025-01": 4640,
+    "2025-02": 4352,
+    "2025-03": 5018,
+    "2025-04": 5033,
+    "2025-05": 5390,
+    "2025-06": 5368,
+    "2025-07": 5806,
+    "2025-08": 5130,
+    "2025-09": 4747,
+    "2025-10": 5112,
+    "2025-11": 4837,
+    "2025-12": 4451,
+    "2026-01": 4332,
+    "2026-02": 4324,
+    "2026-03": 4872,
+    "2026-04": 4990,
+    "2026-05": 5475,
+    "2026-06": 5178,
+    "2026-07": 6083,
+    "2026-08": 5637,
+    "2026-09": 5284
+  },
+  "districts": [
+    {
+      "code": "E06000055",
+      "name": "Bedford",
+      "total": 18782,
+      "rate": 95.6,
+      "yoy": 5.4,
+      "population": 196398
+    },
+    {
+      "code": "E06000056",
+      "name": "Central Bedfordshire",
+      "total": 19609,
+      "rate": 61.0,
+      "yoy": 0.7,
+      "population": 321605
+    },
+    {
+      "code": "E06000032",
+      "name": "Luton",
+      "total": 22184,
+      "rate": 93.8,
+      "yoy": -3.1,
+      "population": 236380
+    }
+  ],
+  "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Crime: data.police.uk.",
+  "note": "See method.html for how rates and outcomes are calculated."
+}

@@ -11,7 +11,7 @@ import forces
 OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
-LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire"}
+LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire"}
 
 
 def get(url):
@@ -47,7 +47,7 @@ def main():
     out = []
     for name in forces.CFG["towns"]:
         res = get("https://api.postcodes.io/places?limit=10&q=" + urllib.parse.quote(name))["result"] or []
-        hit = next((x for x in res if x["name_1"] == name and x["local_type"] in ("Town", "City") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
+        hit = next((x for x in res if x["name_1"] == name and x["local_type"] in ("Town", "City", "Village") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
         if not hit:
             print("no place for", name)
             continue

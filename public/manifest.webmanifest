@@ -1,7 +1,7 @@
 {
   "name": "StreetLens — local crime and area insights",
   "short_name": "StreetLens",
-  "description": "Crime, outcomes and local services for postcodes in Cambridgeshire & Peterborough and Northamptonshire.",
+  "description": "Crime, outcomes and local services for postcodes in Cambridgeshire & Peterborough, Northamptonshire and Bedfordshire.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

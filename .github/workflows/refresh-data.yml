@@ -79,7 +79,7 @@ jobs:
           python3 scripts/fetch_national.py
           # one pass per police force area (see scripts/forces.py); Cambridgeshire keeps public/data,
           # other forces write to public/data/f/<force>/ and public/feeds/<force>/
-          for SL_FORCE in cambridgeshire northamptonshire; do
+          for SL_FORCE in cambridgeshire northamptonshire bedfordshire; do
             export SL_FORCE
             echo "::group::$SL_FORCE"
             if [ "${FORCE_REFRESH:-0}" = "1" ]; then

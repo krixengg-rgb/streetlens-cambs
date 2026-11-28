@@ -1,0 +1,217 @@
+{
+  "name": "Luton",
+  "code": "E06000032",
+  "generated": "2026-11-28",
+  "months": [
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "monthsAll": [
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+  ],
+  "total": 22184,
+  "rate": 93.8,
+  "yoy": -3.1,
+  "population": 236380,
+  "outcomes": {
+    "Charged / summonsed": 1364,
+    "Out-of-court resolution": 873,
+    "No suspect identified": 6710,
+    "Unable to prosecute / not in public interest": 7499,
+    "Under investigation": 2021,
+    "Other / transferred": 302,
+    "No outcome (ASB)": 3415
+  },
+  "byType": {
+    "anti-social-behaviour": 3415,
+    "bicycle-theft": 116,
+    "burglary": 563,
+    "criminal-damage-arson": 1453,
+    "drugs": 1071,
+    "other-crime": 480,
+    "other-theft": 1395,
+    "possession-of-weapons": 333,
+    "public-order": 1440,
+    "robbery": 345,
+    "shoplifting": 1791,
+    "theft-from-the-person": 249,
+    "vehicle-crime": 1641,
+    "violent-crime": 7892
+  },
+  "byTypePrev": {
+    "anti-social-behaviour": 3271,
+    "bicycle-theft": 184,
+    "burglary": 659,
+    "criminal-damage-arson": 1478,
+    "drugs": 1005,
+    "other-crime": 525,
+    "other-theft": 1595,
+    "possession-of-weapons": 343,
+    "public-order": 1580,
+    "robbery": 314,
+    "shoplifting": 2130,
+    "theft-from-the-person": 233,
+    "vehicle-crime": 1913,
+    "violent-crime": 7661
+  },
+  "typeYoy": {
+    "anti-social-behaviour": {
+      "cur": 3415,
+      "prev": 3271,
+      "delta": 144,
+      "yoy": 4.4,
+      "thin": false
+    },
+    "bicycle-theft": {
+      "cur": 116,
+      "prev": 184,
+      "delta": -68,
+      "yoy": -37.0,
+      "thin": false
+    },
+    "burglary": {
+      "cur": 563,
+      "prev": 659,
+      "delta": -96,
+      "yoy": -14.6,
+      "thin": false
+    },
+    "criminal-damage-arson": {
+      "cur": 1453,
+      "prev": 1478,
+      "delta": -25,
+      "yoy": -1.7,
+      "thin": false
+    },
+    "drugs": {
+      "cur": 1071,
+      "prev": 1005,
+      "delta": 66,
+      "yoy": 6.6,
+      "thin": false
+    },
+    "other-crime": {
+      "cur": 480,
+      "prev": 525,
+      "delta": -45,
+      "yoy": -8.6,
+      "thin": false
+    },
+    "other-theft": {
+      "cur": 1395,
+      "prev": 1595,
+      "delta": -200,
+      "yoy": -12.5,
+      "thin": false
+    },
+    "possession-of-weapons": {
+      "cur": 333,
+      "prev": 343,
+      "delta": -10,
+      "yoy": -2.9,
+      "thin": false
+    },
+    "public-order": {
+      "cur": 1440,
+      "prev": 1580,
+      "delta": -140,
+      "yoy": -8.9,
+      "thin": false
+    },
+    "robbery": {
+      "cur": 345,
+      "prev": 314,
+      "delta": 31,
+      "yoy": 9.9,
+      "thin": false
+    },
+    "shoplifting": {
+      "cur": 1791,
+      "prev": 2130,
+      "delta": -339,
+      "yoy": -15.9,
+      "thin": false
+    },
+    "theft-from-the-person": {
+      "cur": 249,
+      "prev": 233,
+      "delta": 16,
+      "yoy": 6.9,
+      "thin": false
+    },
+    "vehicle-crime": {
+      "cur": 1641,
+      "prev": 1913,
+      "delta": -272,
+      "yoy": -14.2,
+      "thin": false
+    },
+    "violent-crime": {
+      "cur": 7892,
+      "prev": 7661,
+      "delta": 231,
+      "yoy": 3.0,
+      "thin": false
+    }
+  },
+  "monthly": {
+    "2024-10": 1965,
+    "2024-11": 1832,
+    "2024-12": 1908,
+    "2025-01": 1694,
+    "2025-02": 1553,
+    "2025-03": 1881,
+    "2025-04": 1939,
+    "2025-05": 2100,
+    "2025-06": 2026,
+    "2025-07": 2173,
+    "2025-08": 2019,
+    "2025-09": 1801,
+    "2025-10": 1852,
+    "2025-11": 1820,
+    "2025-12": 1714,
+    "2026-01": 1674,
+    "2026-02": 1643,
+    "2026-03": 1834,
+    "2026-04": 1865,
+    "2026-05": 1976,
+    "2026-06": 1853,
+    "2026-07": 2067,
+    "2026-08": 2002,
+    "2026-09": 1884
+  },
+  "licence": "Contains public sector information licensed under the Open Government Licence v3.0. Crime: data.police.uk."
+}

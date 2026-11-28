@@ -1,17 +1,19 @@
 /* StreetLens service worker — cache the shell so the app can open offline. Live data still prefers the network. */
-const CACHE = 'streetlens-v37';
+const CACHE = 'streetlens-v38';
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=37',
-  './app.js?v=37',
+  './style.css?v=38',
+  './app.js?v=38',
   './method.html',
   './favicon.svg',
   './manifest.webmanifest',
   './data/summary.json',
   './data/prices.json',
   './data/f/northamptonshire/summary.json',
-  './data/f/northamptonshire/prices.json'
+  './data/f/northamptonshire/prices.json',
+  './data/f/bedfordshire/summary.json',
+  './data/f/bedfordshire/prices.json'
 ];
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));

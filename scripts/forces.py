@@ -67,6 +67,30 @@ FORCES = {
         "min_rail": 5,
         "alerts": ("Northamptonshire Talking", "https://www.northamptonshiretalking.co.uk/"),
     },
+    "bedfordshire": {
+        "name": "Bedfordshire",
+        "police": "Bedfordshire Police",
+        "districts": {
+            "E06000055": ("Bedford", ["BD2", "BD3", "BD5", "NU1", "NU2", "NU3", "NU4"]),
+            "E06000056": ("Central Bedfordshire", ["CB1", "CB2", "CB3", "CB4", "CB5"]),
+            "E06000032": ("Luton", ["LU1", "LU2", "LU3", "LU4", "LU5"]),
+        },
+        "lr_districts": {"BEDFORD": "E06000055", "CENTRAL BEDFORDSHIRE": "E06000056", "LUTON": "E06000032"},
+        "gias_las": ["Bedford", "Central Bedfordshire", "Luton"],
+        "naptan_areas": ["020", "021", "029"],
+        "pc_areas": ["MK", "LU", "SG", "PE", "HP", "AL"],
+        "nhs_pc_re": r"^(MK|LU|SG|PE|HP|AL)",
+        "bbox": (51.70, 52.45, -0.85, 0.05),
+        "service_buffer_mi": 3,
+        "collision_bbox": (51.70, 52.45, -0.85, 0.05),
+        "towns": ["Bedford", "Luton", "Dunstable", "Leighton Buzzard", "Biggleswade", "Flitwick", "Ampthill", "Sandy", "Houghton Regis", "Kempston", "Cranfield", "Stotfold", "Shefford", "Potton"],
+        "min_crimes": 30000,
+        "lsoa_range": (370, 480),
+        "min_schools": 150,
+        "min_stops": 1500,
+        "min_rail": 5,
+        "alerts": ("Beds Connected", "https://www.bedsconnected.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 

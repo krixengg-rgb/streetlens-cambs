@@ -17,11 +17,17 @@ const FORCES=[
  {id:'northamptonshire',name:'Northamptonshire',short:'Northants',base:'f/northamptonshire/',police:'Northamptonshire Police',alerts:['Northamptonshire Talking','https://www.northamptonshiretalking.co.uk/'],site:'https://www.northants.police.uk/',
   las:['Northamptonshire','West Northamptonshire','North Northamptonshire'],
   dists:['West Northamptonshire','North Northamptonshire'],
-  samples:[['Northampton','NN1 1DE'],['Kettering','NN16 0AN'],['Corby','NN17 1QG'],['Wellingborough','NN8 4AL']],place:'Kettering'}];
+  samples:[['Northampton','NN1 1DE'],['Kettering','NN16 0AN'],['Corby','NN17 1QG'],['Wellingborough','NN8 4AL']],place:'Kettering'},
+ {id:'bedfordshire',name:'Bedfordshire',short:'Beds',base:'f/bedfordshire/',police:'Bedfordshire Police',alerts:['Beds Connected','https://www.bedsconnected.co.uk/'],site:'https://www.beds.police.uk/',
+  las:['Bedfordshire','Bedford','Central Bedfordshire','Luton'],
+  dists:['Bedford','Central Bedfordshire','Luton'],
+  samples:[['Bedford','MK40 1SP'],['Luton','LU1 2HN'],['Dunstable','LU5 4AA'],['Biggleswade','SG18 8AA']],place:'Dunstable'}];
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
 const FNAME=()=>esc(F.name);
+const hiNote=r=>r&&r.rate>=300?` At ${r.rate} per 1,000 this neighbourhood is far above typical: it holds a town centre, station, shopping or airport area that draws many more visitors than residents, and visitors are not in the population. Read it as busyness, not as risk to people who live there.`:'';
+const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]??String(n));
 const forcesList=()=>FORCES.map(f=>f.name).join(' and ');
 const _lj={};const lj=n=>{const k=F.base+n;return _lj[k]||(_lj[k]=fetch('data/'+k+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}))};
 const dpath=n=>'data/'+F.base+n;
@@ -609,7 +615,7 @@ function cardBtn(id){return `<button class="btn ghost" id="${id}" type="button" 
 function leagueView(){
   setMeta('District and neighbourhood league — StreetLens','Sortable recorded-crime rates for '+F.name+' districts and neighbourhoods (LSOAs). The neighbourhood rank is not a safety score.',location.origin+location.pathname+'?view=league'+(F.id===FORCES[0].id?'':'&f='+F.id));
   const dists=[...S.districts].sort((a,b)=>b.rate-a.rate);
-  app.innerHTML=`<div class="wrap league"><section class="sec"><div class="sec-h"><div><h1>District and neighbourhood league</h1><p>Recorded crime rates for the ${S.districts.length===6?'six':S.districts.length===2?'two':S.districts.length} districts and for neighbourhoods (LSOAs) across ${FNAME()}. Sort any column. Ranks are within ${FNAME()} only, never across police force areas. This is a rank, not a safety score — town centres look higher because rates use resident population.</p>${forceSwitch('view=league')}</div>
+  app.innerHTML=`<div class="wrap league"><section class="sec"><div class="sec-h"><div><h1>District and neighbourhood league</h1><p>Recorded crime rates for the ${nWord(S.districts.length)} districts and for neighbourhoods (LSOAs) across ${FNAME()}. Sort any column. Ranks are within ${FNAME()} only, never across police force areas. This is a rank, not a safety score — town centres look higher because rates use resident population.</p>${forceSwitch('view=league')}</div>
   ${cardBtn('leaguecard')}</div>
   <div class="card"><div class="row"><h2>Districts</h2><span class="ctl">${csvBtn('leaguedist',[['District','Crimes','Population','Per 1,000','Solve rate %','YoY %'],...dists.map(d=>[d.name,d.total,d.population,d.rate,solveOf(d).toFixed(1),d.yoy==null?'':d.yoy])],'the district league')}</span></div>
   <div style="overflow-x:auto"><table class="sortable" id="ldist"><thead><tr>${[['name','District',0],['total','Crimes',1],['population','Residents',1],['rate','Per 1,000',1],['solve','Solved',1],['yoy','YoY',1]].map(([k,l,n],i)=>`<th class="${n?'n':''}" aria-sort="${k==='rate'?'descending':'none'}"><button type="button" data-k="${k}" data-n="${n}">${l}</button></th>`).join('')}</tr></thead>
@@ -819,7 +825,7 @@ function syncFooter(){
   if(!note)return;
   if(!note.dataset.full) note.dataset.full=note.innerHTML;
   if(isSimple()) note.innerHTML='<b>Read with care.</b> Police anonymise crime locations, so a pin appears on a nearby street or landmark, not an exact address. A neighbourhood band is not a safety score. <a href="method.html">How to read this site</a>.';
-  else note.innerHTML=note.dataset.full;
+  else note.innerHTML=note.dataset.full.replace(/<a href="https:\/\/www\.ecops\.org\.uk\/"[^>]*>eCops<\/a>/,`<a href="${F.alerts[1]}" target="_blank" rel="noopener">${esc(F.alerts[0])}</a>`);
 }
 function seeDetailsBtn(){return `<p class="see-adv"><button type="button" class="btn" id="see-adv">See all the details</button></p>`}
 function wireSeeDetails(){const b=$('#see-adv'); if(b) b.onclick=()=>setMode('advanced')}
@@ -935,7 +941,7 @@ async function moreTextArea(dist){
   }
   if(isAll&&S.districts&&S.districts.length){
     const ranked=[...S.districts].sort((x,y)=>y.rate-x.rate);
-    paras.push(`Among the six districts, ${esc(ranked[0].name)} has the highest recorded rate at ${ranked[0].rate} per 1,000, and ${esc(ranked.at(-1).name)} the lowest at ${ranked.at(-1).rate}. Rates use resident population, so a city centre often looks higher than a rural district.`);
+    paras.push(`Among the ${nWord(S.districts.length)} districts, ${esc(ranked[0].name)} has the highest recorded rate at ${ranked[0].rate} per 1,000, and ${esc(ranked.at(-1).name)} the lowest at ${ranked.at(-1).rate}. Rates use resident population, so a city centre often looks higher than a rural district.`);
   }
   try{
     const he=await lj('home_extras');
@@ -1456,7 +1462,7 @@ async function dashboardSimple(raw){
       ${kpi('shield','Recorded crimes within '+(rMi===0.5?'½':rMi)+' mile',fmt(nearAll.length),'Last 12 months')}
       ${kpi('map','Neighbourhood band',bandPill(row&&row.band),row&&row.rate!=null?(`${row.rate} per 1,000 residents`):'Approximate band for this neighbourhood')}
     </div>
-    <p class="explain">The neighbourhood band is Low, Average or High among ${FNAME()} neighbourhoods. It is an approximate recorded-crime rate, not a safety score — town centres often look higher because visitors are not counted as residents.</p>
+    <p class="explain">The neighbourhood band is Low, Average or High among ${FNAME()} neighbourhoods. It is an approximate recorded-crime rate, not a safety score — town centres often look higher because visitors are not counted as residents.${hiNote(row)}</p>
     <p class="explain" id="simple-yoy">${dist.yoy!=null?yoyLine(dist.yoy,dist.name):''}</p>
     <p class="explain border-note" id="bordernote" hidden></p>
     <div class="card"><h2>Most recorded types</h2>
@@ -1822,7 +1828,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
     el.querySelector('.lab').innerHTML=ic('map')+'LSOA rate'+tipI('Approximate rate for this LSOA (2021). Crimes are assigned to the nearest LSOA centroid because police anonymise locations. Band is Low/Medium/High among '+F.name+' LSOAs. “Lower recorded rate than X%” is the share of those LSOAs with a higher approximate rate. It is not a safety score and not an official police statistic. Centres can look high because visitors are not in the resident count.')}
    else if(el){el.querySelector('.val').textContent='–';el.querySelector('.sub').textContent='No LSOA estimate'}
    const lx=$('#lsoa-explain');
-   if(lx&&row&&row.rate!=null) lx.outerHTML=explain('The neighbourhood (LSOA) figure is an approximate rate: each published crime is assigned to the nearest 2021 LSOA centroid because police anonymise locations. A band of '+esc(row.band||'Medium')+' is relative to '+FNAME()+' only, and it is not a safety score.');
+   if(lx&&row&&row.rate!=null) lx.outerHTML=explain('The neighbourhood (LSOA) figure is an approximate rate: each published crime is assigned to the nearest 2021 LSOA centroid because police anonymise locations. A band of '+esc(row.band||'Medium')+' is relative to '+FNAME()+' only, and it is not a safety score.'+hiNote(row));
    fillContextHost(dist,false,code);
    const bp=$('#brief-pct'); if(bp&&row&&row.pct!=null) bp.textContent='Lower recorded rate than '+row.pct+'% of '+F.name+' neighbourhoods (approximate LSOA rate '+row.rate+' per 1,000).';
    const nb=$('#nearby');
