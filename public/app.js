@@ -1014,7 +1014,7 @@ async function moreTextPostcode(ctx){
     const bw=bandWord(row.band);
     let s=`The neighbourhood recorded-crime rate is ${row.rate} per 1,000 residents, which is ${esc(bw||'unbanded')} among ${FNAME()} neighbourhoods`;
     if(row.n!=null&&row.pop!=null) s+=` (about ${fmt(row.n)} crimes, population ${fmt(row.pop)})`;
-    if(row.pct!=null) s+=`. That is a lower recorded rate than ${row.pct}% of local neighbourhoods`;
+    if(row.pct!=null) s+=row.pct<1?'. That is among the highest recorded rates of local neighbourhoods':`. That is a lower recorded rate than ${row.pct}% of local neighbourhoods`;
     s+=`. This is an approximate rate — each published crime is assigned to the nearest neighbourhood centroid because police anonymise locations — and it is not a safety score. Town centres often look higher because visitors and shoppers are not counted as residents.`;
     paras.push(s);
   }
@@ -1808,6 +1808,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    const hs=$('#hot-slot'); if(hs) hs.outerHTML=hotspotCard(nearSpots,{title:'Most recorded locations within the radius',clickable:true,csvId:'nearhot',note:'Within the chosen radius, over the latest 12 months. The time-window control does not change this list, because snap-point totals are built from the full 12-month file.',limit:12});
    document.querySelectorAll('.hot-go').forEach(b=>b.onclick=()=>{const lat=+b.dataset.lat,lon=+b.dataset.lon; if(is3d()&&typeof m3!=='undefined'&&m3)m3.flyTo({center:[lon,lat],zoom:16,duration:reduce?0:800}); else if(map){map.setView([lat,lon],16); L.popup().setLatLng([lat,lon]).setContent('<b>'+esc(b.textContent)+'</b>').openOn(map)}});
    const ss=$('#ss-slot'); if(ss) ss.outerHTML=ssBlock(nearSS,w);
+   const bco=$('#brief-co'); if(bco&&CO) bco.textContent=`Injury collisions within the radius, 2024–2025: ${fmt(coRow.n)} (${fmt(coRow.fatal)} fatal, ${fmt(coRow.serious)} serious).`+(provRow&&CO.prov?` Provisional ${CO.prov.meta.label}: ${fmt(provRow.n)}.`:'');
    const cslot=$('#coll-slot'); if(cslot) cslot.innerHTML=(CO?collisionSummary(coRow,CO,{title:'Injury collisions within the radius',prov:provRow,extra:'Turn on the Collisions map layer to see the points (provisional ones are labelled). Final data covers calendar years 2024 and 2025.'}):'')+(CO&&coRow?explain('The main figures are personal-injury collisions reported to the police in calendar years 2024 and 2025 (final data), not the same window as the crime figures. Any provisional 2026 figures are shown separately and are unvalidated. Damage-only bumps are not included.'):'');
    const tk=$('#trans-kpis');
    if(tk) tk.innerHTML=kpi('bus','Bus stops within 500m',st500,'From the NaPTAN stop register','Active bus stops within 500 metres of the postcode.')+kpi('train','Nearest station',rails[0]?esc(rails[0][2]):'–',rails[0]?rails[0].d.toFixed(1)+' miles':'No station found','Nearest National Rail station by straight-line distance.');
@@ -1823,14 +1824,14 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   try{const lr=await lj('lsoa_rates'); const code=(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||''; const row=lr&&lr.lsoa&&lr.lsoa[code];
    const el=[...document.querySelectorAll('.kpi')].find(k=>k.textContent.includes('LSOA rate'));
    if(el&&row&&row.rate!=null){el.querySelector('.val').textContent=row.rate+' / 1,000';
-    const pct=row.pct==null?'':` · Lower recorded rate than ${row.pct}% of local neighbourhoods`;
+    const pct=row.pct==null?'':row.pct<1?' · Among the highest of local neighbourhoods':` · Lower recorded rate than ${row.pct}% of local neighbourhoods`;
     el.querySelector('.sub').innerHTML=`<span class="badge ${row.band==='Low'?'good':row.band==='High'?'bad':'neu'}">${row.band} for ${esc(F.short)}</span> · ${fmt(row.n)} crimes · pop ${fmt(row.pop)}${pct}`;
     el.querySelector('.lab').innerHTML=ic('map')+'LSOA rate'+tipI('Approximate rate for this LSOA (2021). Crimes are assigned to the nearest LSOA centroid because police anonymise locations. Band is Low/Medium/High among '+F.name+' LSOAs. “Lower recorded rate than X%” is the share of those LSOAs with a higher approximate rate. It is not a safety score and not an official police statistic. Centres can look high because visitors are not in the resident count.')}
    else if(el){el.querySelector('.val').textContent='–';el.querySelector('.sub').textContent='No LSOA estimate'}
    const lx=$('#lsoa-explain');
    if(lx&&row&&row.rate!=null) lx.outerHTML=explain('The neighbourhood (LSOA) figure is an approximate rate: each published crime is assigned to the nearest 2021 LSOA centroid because police anonymise locations. A band of '+esc(row.band||'Medium')+' is relative to '+FNAME()+' only, and it is not a safety score.'+hiNote(row));
    fillContextHost(dist,false,code);
-   const bp=$('#brief-pct'); if(bp&&row&&row.pct!=null) bp.textContent='Lower recorded rate than '+row.pct+'% of '+F.name+' neighbourhoods (approximate LSOA rate '+row.rate+' per 1,000).';
+   const bp=$('#brief-pct'); if(bp&&row&&row.pct!=null) bp.textContent=(row.pct<1?'Among the highest recorded rates of '+F.name+' neighbourhoods':'Lower recorded rate than '+row.pct+'% of '+F.name+' neighbourhoods')+' (approximate LSOA rate '+row.rate+' per 1,000).'+hiNote(row);
    const nb=$('#nearby');
    if(nb&&row){const list=nearbyLsoa(lr,code,la,lo);
     nb.innerHTML=list.length?`<div class="row"><h3>Nearby, lower recorded rate</h3>${tipI('Other neighbourhoods (LSOAs) within about 5 miles whose approximate recorded rate is lower than this one. Same-district areas are listed first. This is not a recommendation to move, and rates are estimates because police anonymise locations.')}</div>
