@@ -276,6 +276,11 @@ function loadAsset(el){return new Promise((res,rej)=>{el.onload=()=>res();el.one
 function preloadTiles(la,lo,z){try{const n=2**z,x=(lo+180)/360*n,r=la*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
  const xs=[Math.floor(x-.5),Math.floor(x+.5)],ys=[Math.floor(y-.5),Math.floor(y+.5)];
  for(const tx of xs)for(const ty of ys){const s='abc'[Math.abs(tx+ty)%3],h=`https://${s}.tile.openstreetmap.org/${z}/${tx}/${ty}.png`;if(document.querySelector(`link[href="${h}"]`))continue;const l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}}
+
+/* Stage Q: start the 2D map inside the loading skeleton as soon as the postcode is known; the dashboard adopts the same map (same tiles) when its data is ready. */
+function earlyMap(la,lo,z){const box=document.querySelector('.dash .mapbox');if(!box)return null;const el=document.createElement('div');el.style.cssText='position:absolute;inset:0';box.appendChild(el);
+ return ensureLeaflet().then(()=>{const m=L.map(el,{zoomControl:true}).setView([la,lo],z);let res;const ready=new Promise(r=>res=r);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>res()).addTo(m);return {m,el,ready,adopted:false}}).catch(()=>null)}
 function ensureLeaflet(){
   if(window.L&&window.L.markerClusterGroup)return Promise.resolve();
   return window._ll||(window._ll=(async()=>{
@@ -1194,7 +1199,7 @@ async function routeForce(q){
 function forceSwitch(extra){if(FORCES.length<2)return '';
  return `<nav class="fswitch" aria-label="Choose a police force area"><span class="lbl">Area:</span>${FORCES.map(f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<a class="chip${f===F?' on':''}" href="?${q}" data-q="${q}"${f===F?' aria-current="true"':''}>${esc(f.name)}</a>`}).join('')}<span class="muted">More areas are being added one force at a time.</span></nav>`}
 function notCoveredMsg(){return `StreetLens covers ${esc(forcesList())} so far, and is adding other police force areas one at a time. This postcode is not covered yet. Try one of these instead:`}
-function render(){hideTip();killCharts();if(map){map.remove();map=null}
+function render(){hideTip();killCharts();if(map){map.remove();map=null}{const ep=window._earlyP;window._earlyP=null;if(ep)ep.then(E=>{if(E&&!E.adopted)E.m.remove()})}
  _routeGen++;const g=_routeGen;
  applyModeFromRoute();
  const q0=new URLSearchParams(location.search);
@@ -1663,7 +1668,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
  if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg()}`,'map');
  nav(slug(dist.name));
- const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;preloadTiles(la,lo,rMi<=0.5?15:rMi<=1?14:13);
+ const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;const z0=rMi<=0.5?15:rMi<=1?14:13;preloadTiles(la,lo,z0);const early=window._earlyP=earlyMap(la,lo,z0);
  let _mapRes;const mapReady=new Promise(r=>{_mapRes=r;setTimeout(r,3500)});
  setMeta(`${postcode} · ${ad} — StreetLens`,`Crime, outcomes, schools and homes within ${rMi===0.5?'½':rMi} mile${rMi===1?'':'s'} of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}), ${wLabel(w)}.`,location.origin+location.pathname+pcUrl(postcode));
  const [nearLoaded]=await Promise.all([loadPointsNear(la,lo,rMi)]);
@@ -1885,8 +1890,10 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  wireLazyTable();afterPaint(()=>{trend($('#trend'),mon,'Crimes within radius',wm); if($('#season')) drawSeason($('#season'),mon,wm,S.overview.monthly); if($('#tcmp')) drawTypeCompare($('#tcmp'),by,nearAll.length||1); if($('#outtrend'))outcomeTrend($('#outtrend'),nearAll,wm); if($('#typetrend'))typeTrend($('#typetrend'),nearAll,cats,wm)});
  // map
  window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
- await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);guardTargets(map);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>_mapRes()).addTo(map);
+ const E=early?await early:null;
+ if(E&&$('#map')){const nm=$('#map');E.adopted=true;E.el.removeAttribute('style');E.el.id='map';['role','aria-label'].forEach(a=>E.el.setAttribute(a,nm.getAttribute(a)));nm.replaceWith(E.el);map=E.m;map.invalidateSize({pan:false});map.setView([la,lo],z0,{animate:false});guardTargets(map);E.ready.then(()=>_mapRes())}
+ else{await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],z0);guardTargets(map);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>_mapRes()).addTo(map);}
  const area=L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
  L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#14213d">${ic('pin',18)}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b>');
  const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
