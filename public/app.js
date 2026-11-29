@@ -1671,6 +1671,8 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;const z0=rMi<=0.5?15:rMi<=1?14:13;preloadTiles(la,lo,z0);const early=window._earlyP=earlyMap(la,lo,z0);
  let _mapRes;const mapReady=new Promise(r=>{_mapRes=r;setTimeout(r,3500)});
  setMeta(`${postcode} · ${ad} — StreetLens`,`Crime, outcomes, schools and homes within ${rMi===0.5?'½':rMi} mile${rMi===1?'':'s'} of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}), ${wLabel(w)}.`,location.origin+location.pathname+pcUrl(postcode));
+ /* Stage Q: let the first map frame have the bandwidth before the crime points download (up to 1.5 s). */
+ if(early){const E0=await early;if(E0)await Promise.race([E0.ready,new Promise(r=>setTimeout(r,1500))])}
  const [nearLoaded]=await Promise.all([loadPointsNear(la,lo,rMi)]);
  let GP=[],DE=[],SC=[],ST=[],RA=[],SS=[],GS=[],HS=null,CO=null;
  const nearAll=nearLoaded.filter(p=>inWindow(p,w));
