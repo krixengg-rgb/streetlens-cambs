@@ -2,7 +2,7 @@
 /* StreetLens front end — static data in /data, no build step */
 let S,PR,P,map,charts=[];const $=s=>document.querySelector(s),app=$('#app');
 const fmt=n=>Number(n).toLocaleString('en-GB'),slug=s=>s.toLowerCase().replace(/[^a-z]+/g,'-');
-const mname=m=>new Date(m+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
+const _mn={};const mname=m=>_mn[m]||(_mn[m]=new Date(m+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'}));
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cn=id=>(S.categories.find(c=>c.id==id)||{name:id}).name;
 /* wide enough that two cluster badges (44-54px) never overlap, which keeps every badge a clean tap target */
@@ -37,6 +37,7 @@ const _pcl={};const pcLookup=pcq=>_pcl[pcq]||(_pcl[pcq]=fetch('https://api.postc
 let _chartP=null;
 function ensureChart(){if(window.Chart&&window.Chart.defaults)return Promise.resolve();return _chartP||(_chartP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';s.async=true;s.onload=()=>res();s.onerror=()=>{_chartP=null;rej(Error('chart.js'))};document.head.appendChild(s)}))}
 const _cio=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){_cio.unobserve(e.target);const f=e.target._lzc;delete e.target._lzc;if(f)f()}}),{rootMargin:'400px 0px'}):null;
+window.addEventListener('beforeprint',()=>document.querySelectorAll('canvas,[data-lazytable]').forEach(el=>{if(el._lzc){_cio&&_cio.unobserve(el);const f=el._lzc;delete el._lzc;f()}}));
 class LazyChart{constructor(el,cfg){this.c=null;this.dead=false;if(!el)return;
   const go=()=>{if(this.dead||!el.isConnected)return;ensureChart().then(()=>{if(this.dead||!el.isConnected)return;chartTheme();this.c=new window.Chart(el,cfg)}).catch(()=>{})};
   if(_cio&&!matchMedia('print').matches){el._lzc=go;_cio.observe(el)}else go()}
@@ -108,10 +109,13 @@ function nearestLsoa(lr,code,la,lo,n){const cur=lr&&lr.lsoa&&lr.lsoa[code]; if(!
 async function postcodeNearPoint(lat,lon){const r=await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=5`).then(x=>x.json()); const rs=r.result||[]; return rs.find(p=>S.districts.some(d=>d.name===p.admin_district))||null}
 function crimeTable(nearAll,cats,wm){const map={}; nearAll.forEach(p=>{const m=S.months[p[3]]; if(wm&&!wm.includes(m))return; const key=m+'|'+cats[p[2]]+'|'+(p[4]??''); map[key]=(map[key]||0)+1});
  const rows=Object.entries(map).map(([k,n])=>{const [m,ty,o]=k.split('|');return {m,ty,o:+o,n}}).sort((a,b)=>a.m.localeCompare(b.m)||b.n-a.n);
- const body=rows.map(r=>'<tr><td>'+mname(r.m)+'</td><td>'+cn(r.ty)+'</td><td>'+(S.outcomeBuckets[r.o]||'–')+'</td><td class="n">'+fmt(r.n)+'</td></tr>').join('');
+ const mk=()=>rows.map(r=>'<tr><td>'+mname(r.m)+'</td><td>'+cn(r.ty)+'</td><td>'+(S.outcomeBuckets[r.o]||'–')+'</td><td class="n">'+fmt(r.n)+'</td></tr>').join('');
+ /* Stage Q: long tables fill in when scrolled near; the scroll box keeps its full height meanwhile, so nothing moves. */
+ const lazy=rows.length>12&&_cio;if(lazy)window._ctRows=mk;const body=lazy?'':mk();
  return `<div class="card" id="maptable"><div class="row"><h3>Crimes as a table</h3>${tipI('The same records as the map, grouped by month, type and latest outcome so the list stays readable. Locations are anonymised, so this is not a list of addresses.')}</div>
- <div style="overflow:auto;max-height:360px"><table><thead><tr><th>Month</th><th>Type</th><th>Outcome</th><th class="n">Count</th></tr></thead><tbody>${body||'<tr><td colspan="4">No records in this window.</td></tr>'}</tbody></table></div>
+ <div style="overflow:auto;max-height:360px${lazy?';height:360px':''}"${lazy?' data-lazytable="1"':''}><table><thead><tr><th>Month</th><th>Type</th><th>Outcome</th><th class="n">Count</th></tr></thead><tbody>${body||(lazy?'':'<tr><td colspan="4">No records in this window.</td></tr>')}</tbody></table></div>
  <p class="muted">${fmt(nearAll.length)} records in ${fmt(rows.length)} groups. <a href="#mapbox">Back to the map</a></p></div>`}
+function wireLazyTable(){const box=document.querySelector('[data-lazytable]');if(!box||!_cio)return;const f=window._ctRows;box._lzc=()=>{const tb=box.querySelector('tbody');if(tb&&f)tb.innerHTML=f()};_cio.observe(box);const a=document.querySelector('a[href="#maptable"]');if(a)a.addEventListener('click',()=>{if(box._lzc){_cio.unobserve(box);const g=box._lzc;delete box._lzc;g()}})}
 function watchPanel(){const a=watchGet();
  if(!a.length) return `<p class="muted">Save a postcode from its dashboard — the list stays on this device. For official messages from ${esc(F.police)}, use <a href="${F.alerts[1]}" target="_blank" rel="noopener">${esc(F.alerts[0])}</a>.</p>`;
  return `<div class="card"><div class="row"><h3>Saved areas</h3><span class="muted">On this device only.</span></div>
@@ -1127,7 +1131,7 @@ function go(q,push=true){const u=new URL(location.href);u.hash='';
   if(!p.has('mode')) p.set('mode',getMode());
   u.search=p.toString()?('?'+p.toString()):'';
   if(push)history.pushState(null,'',u);render();app.focus({preventScroll:true});scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
-addEventListener('popstate',render);
+addEventListener('popstate',()=>{const h=location.hash;if(h&&!h.startsWith('#/')&&document.getElementById(h.slice(1)))return;render()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-q],a[data-nav]');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();go(a.dataset.q||'')});
 const dq=d=>'d='+slug(d.name);
 function nav(cur){const simple=isSimple();
@@ -1197,7 +1201,7 @@ function render(){hideTip();killCharts();if(map){map.remove();map=null}
  routeForce(q0).then(ensureForce).then(()=>{if(g===_routeGen)renderRoute()}).catch(()=>{if(g===_routeGen)app.innerHTML='<div class="wrap"><div class="card state"><h1>Something went wrong</h1><p>The data could not be loaded. Please refresh the page.</p></div></div>'})}
 function renderRoute(){
  syncFooter();
- const q=new URLSearchParams(location.search),h=decodeURIComponent(location.hash.slice(2));
+ const q=new URLSearchParams(location.search),h=location.hash.startsWith('#/')?decodeURIComponent(location.hash.slice(2)):'';
  if(h){const u=new URL(location.href);u.hash='';if(h.startsWith('postcode/'))u.search='?pc='+h.slice(9);else if(h)u.search='?d='+h;history.replaceState(null,'',u);return render()}
  const pc=q.get('pc'),d=q.get('d');
  if(q.get('compare')!=null){nav('compare');return compareView(q.get('a'),q.get('b'))}
@@ -1878,7 +1882,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   </div>
   <p class="muted">Sources: MHCLG IoD 2025 · Environment Agency RoFRS · Ofcom Connected Nations (OGL). <a href="method.html">How to read this</a>.</p>`})();
  const u=new URL(location.href);u.search=pcUrl(postcode);history.replaceState(null,'',u);
- afterPaint(()=>{trend($('#trend'),mon,'Crimes within radius',wm); if($('#season')) drawSeason($('#season'),mon,wm,S.overview.monthly); if($('#tcmp')) drawTypeCompare($('#tcmp'),by,nearAll.length||1); if($('#outtrend'))outcomeTrend($('#outtrend'),nearAll,wm); if($('#typetrend'))typeTrend($('#typetrend'),nearAll,cats,wm)});
+ wireLazyTable();afterPaint(()=>{trend($('#trend'),mon,'Crimes within radius',wm); if($('#season')) drawSeason($('#season'),mon,wm,S.overview.monthly); if($('#tcmp')) drawTypeCompare($('#tcmp'),by,nearAll.length||1); if($('#outtrend'))outcomeTrend($('#outtrend'),nearAll,wm); if($('#typetrend'))typeTrend($('#typetrend'),nearAll,cats,wm)});
  // map
  window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
  await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);guardTargets(map);
