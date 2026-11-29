@@ -19,11 +19,11 @@ print("sanity check for", forces.NAME, "in", NEW)
 RANGES = {
     "points.json": (MINC, 150000),
     "stopsearch.json": (800, 20000),
-    "gp.json": (40, 300),
-    "dentists.json": (40, 400),
-    "schools.json": (C["min_schools"], 800),
-    "stops.json": (C["min_stops"], 12000),
-    "rail.json": (C.get("min_rail", 20), 80),
+    "gp.json": (40, C.get("max_gp", 300)),
+    "dentists.json": (40, C.get("max_dentists", 400)),
+    "schools.json": (C["min_schools"], C.get("max_schools", 800)),
+    "stops.json": (C["min_stops"], C.get("max_stops", 12000)),
+    "rail.json": (C.get("min_rail", 20), C.get("max_rail", 80)),
 }
 
 def load(folder, name):

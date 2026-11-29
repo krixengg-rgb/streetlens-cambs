@@ -79,7 +79,7 @@ jobs:
           python3 scripts/fetch_national.py
           # one pass per police force area (see scripts/forces.py); Cambridgeshire keeps public/data,
           # other forces write to public/data/f/<force>/ and public/feeds/<force>/
-          for SL_FORCE in cambridgeshire northamptonshire bedfordshire; do
+          for SL_FORCE in cambridgeshire northamptonshire bedfordshire hertfordshire; do
             export SL_FORCE
             echo "::group::$SL_FORCE"
             if [ "${FORCE_REFRESH:-0}" = "1" ]; then
@@ -156,7 +156,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
-          for p in ("public/data/summary.json", "public/data/f/northamptonshire/summary.json"):
+          for p in ("public/data/summary.json", "public/data/f/northamptonshire/summary.json", "public/data/f/bedfordshire/summary.json", "public/data/f/hertfordshire/summary.json"):
               s=json.load(open(p))
               print(f"{s['overview']['name']}: {s['months'][0]} → {s['months'][-1]}, generated {s['generated']}, crimes {s['overview']['total']}")
           PY

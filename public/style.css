@@ -332,3 +332,17 @@ ul.nearcmp .btn{min-height:44px;flex-shrink:0}
 /* Stage O: summary chips never wrap on phones, so late-arriving values cannot reflow the dashboard (CLS) */
 @media(max-width:600px){.schips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);padding-right:22px}.schips::-webkit-scrollbar{display:none}.schips>*{flex:0 0 auto}}
 a[href="#maptable"]{display:inline-block;min-height:24px;line-height:24px;padding:0 2px}
+/* district picker for forces with many districts (Herts) */
+nav .dd-btn{color:#e2e8f0;background:none;border:0;font:inherit;min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 13px;border-radius:999px;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
+nav .dd-btn:hover{background:#ffffff1f;color:#fff}nav .dd-btn[aria-current=page]{background:var(--teal-l);color:#14213d;font-weight:700}
+nav .dd-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.ddpanel{position:fixed;z-index:1600;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px #14213d33;padding:10px;width:min(440px,calc(100vw - 16px))}
+.ddpanel .dd-h{margin:2px 6px 8px;font-size:13px;color:var(--muted)}
+.ddpanel .dd-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ddpanel a{color:var(--ink);text-decoration:none;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:10px;font-size:15px;font-weight:500}
+.ddpanel a:hover,.ddpanel a:focus-visible{background:var(--hover)}.ddpanel a[aria-current=page]{background:var(--mint);font-weight:700}
+/* #app is a flex column and .wrap has auto margins, so a wide table or grid could stretch the page past a phone screen; pin it to the screen width */
+#app>.wrap{width:100%}
+.league .card{overflow-x:auto}
+@media(max-width:600px){.league td,.league th{padding:9px 4px}}
+.card{min-width:0}.card div:has(>table){overflow-x:auto;position:relative}

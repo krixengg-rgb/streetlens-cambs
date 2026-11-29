@@ -21,14 +21,18 @@ const FORCES=[
  {id:'bedfordshire',name:'Bedfordshire',short:'Beds',base:'f/bedfordshire/',police:'Bedfordshire Police',alerts:['Beds Connected','https://www.bedsconnected.co.uk/'],site:'https://www.beds.police.uk/',
   las:['Bedfordshire','Bedford','Central Bedfordshire','Luton'],
   dists:['Bedford','Central Bedfordshire','Luton'],
-  samples:[['Bedford','MK40 1SP'],['Luton','LU1 2HN'],['Dunstable','LU5 4AA'],['Biggleswade','SG18 8AA']],place:'Dunstable'}];
+  samples:[['Bedford','MK40 1SP'],['Luton','LU1 2HN'],['Dunstable','LU5 4AA'],['Biggleswade','SG18 8AA']],place:'Dunstable'},
+ {id:'hertfordshire',name:'Hertfordshire',short:'Herts',base:'f/hertfordshire/',police:'Hertfordshire Constabulary',alerts:['Herts Connected','https://www.hertsconnected.co.uk/'],site:'https://www.herts.police.uk/',
+  las:['Hertfordshire','Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield'],
+  dists:['Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield'],
+  samples:[['Watford','WD17 1JW'],['St Albans','AL1 3JE'],['Stevenage','SG1 1XN'],['Hemel Hempstead','HP1 1BB']],place:'Hitchin'}];
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
 const FNAME=()=>esc(F.name);
 const hiNote=r=>r&&r.rate>=300?` At ${r.rate} per 1,000 this neighbourhood is far above typical: it holds a town centre, station, shopping or airport area that draws many more visitors than residents, and visitors are not in the population. Read it as busyness, not as risk to people who live there.`:'';
 const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]??String(n));
-const forcesList=()=>FORCES.map(f=>f.name).join(' and ');
+const forcesList=()=>{const n=FORCES.map(f=>f.name);return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)};
 const _lj={};const lj=n=>{const k=F.base+n;return _lj[k]||(_lj[k]=fetch('data/'+k+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}))};
 const dpath=n=>'data/'+F.base+n;
 const _pcl={};const pcLookup=pcq=>_pcl[pcq]||(_pcl[pcq]=fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq)).then(x=>x.json()).catch(e=>{delete _pcl[pcq];throw e}));
@@ -1142,8 +1146,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-q],a[data
 const dq=d=>'d='+slug(d.name);
 function nav(cur){const simple=isSimple();
  const fq=F===FORCES[0]?'':'f='+F.id;
- $('#nav').innerHTML=`<a href="${fq?'?'+fq:'./'}" data-nav="home" data-q="${fq}" ${!cur||cur=='home'?'aria-current="page"':''} data-tip="${esc(F.name)}: area-wide summary and postcode search.">Overview</a>`+S.districts.map(d=>`<a href="?${dq(d)}" data-q="${dq(d)}" ${cur==slug(d.name)?'aria-current="page"':''} data-tip="${simple?'A short look at recorded crime in '+d.name+'.':'Crime, outcomes and house prices for '+d.name+'.'}">${d.name}</a>`).join('')+(simple?'':`<a href="?view=league${fq?'&'+fq:''}" data-q="view=league${fq?'&'+fq:''}" ${cur=='league'?'aria-current="page"':''} data-tip="Sortable recorded-crime rates for districts and neighbourhoods. Opens Advanced view.">League</a><a href="?compare=1" data-q="compare=1" ${cur=='compare'?'aria-current="page"':''} data-tip="Compare two postcodes side by side. Opens Advanced view.">Compare</a>`)+`<a href="method.html" data-tip="How rates, maps and outcomes are calculated.">Method</a>`;
+ $('#nav').innerHTML=`<a href="${fq?'?'+fq:'./'}" data-nav="home" data-q="${fq}" ${!cur||cur=='home'?'aria-current="page"':''} data-tip="${esc(F.name)}: area-wide summary and postcode search.">Overview</a>`+(S.districts.length>6?distMenu(cur,simple):S.districts.map(d=>`<a href="?${dq(d)}" data-q="${dq(d)}" ${cur==slug(d.name)?'aria-current="page"':''} data-tip="${simple?'A short look at recorded crime in '+d.name+'.':'Crime, outcomes and house prices for '+d.name+'.'}">${d.name}</a>`).join(''))+(simple?'':`<a href="?view=league${fq?'&'+fq:''}" data-q="view=league${fq?'&'+fq:''}" ${cur=='league'?'aria-current="page"':''} data-tip="Sortable recorded-crime rates for districts and neighbourhoods. Opens Advanced view.">League</a><a href="?compare=1" data-q="compare=1" ${cur=='compare'?'aria-current="page"':''} data-tip="Compare two postcodes side by side. Opens Advanced view.">Compare</a>`)+`<a href="method.html" data-tip="How rates, maps and outcomes are calculated.">Method</a>`;
  syncModeToggle();fitHeader()}
+/* many districts (Herts has ten): one "Districts" button opens a panel, so the header stays one row on desktop and short on phones */
+function distMenu(cur,simple){const d=S.districts.find(x=>slug(x.name)===cur);
+ let pn=$('#ddpanel');if(!pn){pn=document.createElement('div');pn.id='ddpanel';pn.className='ddpanel';pn.hidden=true;pn.setAttribute('role','region');pn.setAttribute('aria-label','Districts');document.body.appendChild(pn)}
+ pn.hidden=true;pn.innerHTML=`<p class="dd-h">Districts in ${esc(F.name)}</p><div class="dd-g">${S.districts.map(x=>`<a href="?${dq(x)}" data-q="${dq(x)}"${x===d?' aria-current="page"':''}>${esc(x.name)}</a>`).join('')}</div>`;
+ return `<button type="button" class="dd-btn" aria-expanded="false" aria-controls="ddpanel"${d?' aria-current="page"':''} data-tip="${simple?'Pick a district for a short look at recorded crime.':'Pick a district: crime, outcomes and house prices.'}">${d?esc(d.name):'Districts'}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`}
+function ddClose(){const p=$('#ddpanel'),b=$('.dd-btn');if(p&&!p.hidden){p.hidden=true;if(b)b.setAttribute('aria-expanded','false')}}
+document.addEventListener('click',e=>{const b=e.target.closest('.dd-btn'),p=$('#ddpanel');if(!p)return;
+ if(b){e.preventDefault();if(!p.hidden)return ddClose();const r=b.getBoundingClientRect();p.hidden=false;const w=p.offsetWidth;p.style.top=Math.round(r.bottom+6)+'px';p.style.left=Math.round(Math.max(8,Math.min(r.left,innerWidth-w-8)))+'px';b.setAttribute('aria-expanded','true');const c=p.querySelector('[aria-current]')||p.querySelector('a');c&&c.focus({preventScroll:true});return}
+ if(!e.target.closest('#ddpanel')||e.target.closest('a'))ddClose()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=$('#ddpanel');if(p&&!p.hidden){ddClose();const b=$('.dd-btn');b&&b.focus()}}});
+addEventListener('scroll',ddClose,{passive:true});addEventListener('resize',ddClose);
 /* two-row header only when the area links would not fit beside the Simple/Advanced toggle */
 function fitHeader(){const r=document.documentElement,n=$('#nav');if(!n)return;r.classList.remove('hdr2');if(n.scrollWidth>n.clientWidth+1)r.classList.add('hdr2')}
 let _fh;addEventListener('resize',()=>{clearTimeout(_fh);_fh=setTimeout(fitHeader,120)});
@@ -1173,9 +1188,10 @@ async function borderNote(la,lo,dist,el){
   const r=await _bn[key]; if(gen!==_routeGen||!el.isConnected)return;
   const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&q.country==='England'&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
-  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:esc(n)});
-  const covered=ds.some(n=>forceOfDistrict(n));
-  el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${esc(dist?dist.name:'the area')}’s edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts${covered?'; the link opens the same kind of dashboard on the other side':'; StreetLens does not cover that force yet'}.`;
+  const ldn=n=>seen[n].region==='London';
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:esc(n)});
+  const covered=ds.some(n=>forceOfDistrict(n)),met=ds.slice(0,2).some(ldn);
+  el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts${covered?'; the link opens the same kind of dashboard on the other side':met?'; StreetLens does not cover London or the Metropolitan Police area':'; StreetLens does not cover that force yet'}.`;
   el.hidden=false;
  }catch{if(el)el.hidden=true}
 }
