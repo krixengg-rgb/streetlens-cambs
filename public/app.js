@@ -145,9 +145,10 @@ function decileLabel(d){if(d==null)return '–';const t=['most deprived 10%','mo
 async function loadPointsNear(la,lo,rMi){
   const meta=await lj('tiles/meta').catch(()=>null);
   if(!meta||!meta.cell){const PP=await lj('points');const pad=rMi*0.02;return PP.filter(p=>Math.abs(p[0]-la)<pad&&Math.abs(p[1]-lo)<pad*1.5&&hav(la,lo,p[0],p[1])<=rMi)}
-  const cell=meta.cell, pad=rMi/69+cell; // miles→deg approx + cell
-  const i0=Math.floor((la-pad)/cell), i1=Math.floor((la+pad)/cell);
-  const j0=Math.floor((lo-pad)/cell), j1=Math.floor((lo+pad)/cell);
+  /* Stage Q: only the cells the radius actually touches (was a padded square, up to 16 cells) */
+  const cell=meta.cell, pa=rMi/68.7+0.002, po=rMi/(68.7*Math.cos(la*Math.PI/180))+0.003;
+  const i0=Math.floor((la-pa)/cell), i1=Math.floor((la+pa)/cell);
+  const j0=Math.floor((lo-po)/cell), j1=Math.floor((lo+po)/cell);
   const want=new Set();
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>meta.tiles.some(([i,j])=>i+'_'+j===k));
@@ -179,9 +180,9 @@ async function loadPointsInBBox(minLa,maxLa,minLo,maxLo){
 async function loadPrevPointsNear(la,lo,rMi){
   const meta=await fetch(dpath('prev_tiles/meta.json')).then(r=>r.ok?r.json():null).catch(()=>null);
   if(!meta||!meta.cell) return [];
-  const cell=meta.cell, pad=rMi/69+cell;
-  const i0=Math.floor((la-pad)/cell), i1=Math.floor((la+pad)/cell);
-  const j0=Math.floor((lo-pad)/cell), j1=Math.floor((lo+pad)/cell);
+  const cell=meta.cell, pa=rMi/68.7+0.002, po=rMi/(68.7*Math.cos(la*Math.PI/180))+0.003;
+  const i0=Math.floor((la-pa)/cell), i1=Math.floor((la+pa)/cell);
+  const j0=Math.floor((lo-po)/cell), j1=Math.floor((lo+po)/cell);
   const want=new Set();
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>(meta.tiles||[]).some(([ti,tj])=>ti+'_'+tj===k));
@@ -1814,7 +1815,9 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    const pack=await Promise.all(['gp','dentists','schools','stops','rail','stopsearch'].map(lj).concat([lj('greenspace').catch(()=>[]), lj('hotspots').catch(()=>null), lj('collisions').catch(()=>null)]));
    if(window._ctx&&window._ctx.postcode!==postcode)return;
    GP=pack[0]||[];DE=pack[1]||[];SC=pack[2]||[];ST=pack[3]||[];RA=pack[4]||[];SS=pack[5]||[];GS=pack[6]||[];HS=pack[7];CO=pack[8];
-   applyExtras();
+   const yld=()=>new Promise(r=>setTimeout(r,0));
+   await yld();if(window._ctx&&window._ctx.postcode!==postcode)return;
+   applyExtras();await yld();
    window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
    const chipUp0=(lab,val,tip)=>{const b=[...document.querySelectorAll('.schip')].find(x=>x.textContent.includes(lab));if(!b)return;const bb=b.querySelector('b');if(bb)bb.innerHTML=val;if(tip)b.setAttribute('data-tip',tip)};
    if(gps[0]) chipUp0('GP',gps[0].d.toFixed(1)+' mi','Nearest GP: '+gps[0][2]+'. Open the Health tab.'); else chipUp0('GP','–');
@@ -1827,6 +1830,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
        host.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=$('#t-'+b.dataset.go);if(t){sel(t);t.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});t.focus({preventScroll:true})}});
      }
    }
+   await yld();
    const put=(id,html)=>{const el=$(id); if(el) el.outerHTML=html};
    put('#near-gp', nl(gps,'gp',x=>x[3]));
    put('#near-dent', nl(des,'dent',x=>x[3]));
@@ -1840,6 +1844,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    const cslot=$('#coll-slot'); if(cslot) cslot.innerHTML=(CO?collisionSummary(coRow,CO,{title:'Injury collisions within the radius',prov:provRow,extra:'Turn on the Collisions map layer to see the points (provisional ones are labelled). Final data covers calendar years 2024 and 2025.'}):'')+(CO&&coRow?explain('The main figures are personal-injury collisions reported to the police in calendar years 2024 and 2025 (final data), not the same window as the crime figures. Any provisional 2026 figures are shown separately and are unvalidated. Damage-only bumps are not included.'):'');
    const tk=$('#trans-kpis');
    if(tk) tk.innerHTML=kpi('bus','Bus stops within 500m',st500,'From the NaPTAN stop register','Active bus stops within 500 metres of the postcode.')+kpi('train','Nearest station',rails[0]?esc(rails[0][2]):'–',rails[0]?rails[0].d.toFixed(1)+' miles':'No station found','Nearest National Rail station by straight-line distance.');
+   await yld();
    if(typeof buildExtraLayers==='function') buildExtraLayers();
    afterPaint(()=>{if($('#sstrend'))drawSsTrend($('#sstrend'),nearSS,w)});
   }catch(err){console.warn('Optional area layers could not be loaded', err)}
