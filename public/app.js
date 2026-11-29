@@ -32,6 +32,16 @@ const forcesList=()=>FORCES.map(f=>f.name).join(' and ');
 const _lj={};const lj=n=>{const k=F.base+n;return _lj[k]||(_lj[k]=fetch('data/'+k+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}))};
 const dpath=n=>'data/'+F.base+n;
 const _pcl={};const pcLookup=pcq=>_pcl[pcq]||(_pcl[pcq]=fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq)).then(x=>x.json()).catch(e=>{delete _pcl[pcq];throw e}));
+
+/* Stage Q: Chart.js loads only when a chart canvas comes near the viewport; canvases already sit in fixed-height boxes, so nothing shifts. */
+let _chartP=null;
+function ensureChart(){if(window.Chart&&window.Chart.defaults)return Promise.resolve();return _chartP||(_chartP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';s.async=true;s.onload=()=>res();s.onerror=()=>{_chartP=null;rej(Error('chart.js'))};document.head.appendChild(s)}))}
+const _cio=('IntersectionObserver' in window)?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){_cio.unobserve(e.target);const f=e.target._lzc;delete e.target._lzc;if(f)f()}}),{rootMargin:'400px 0px'}):null;
+class LazyChart{constructor(el,cfg){this.c=null;this.dead=false;if(!el)return;
+  const go=()=>{if(this.dead||!el.isConnected)return;ensureChart().then(()=>{if(this.dead||!el.isConnected)return;chartTheme();this.c=new window.Chart(el,cfg)}).catch(()=>{})};
+  if(_cio&&!matchMedia('print').matches){el._lzc=go;_cio.observe(el)}else go()}
+ destroy(){this.dead=true;if(this.c)this.c.destroy()}}
+const Chart=LazyChart;
 /* ---------- icons (inline SVG, stroke style) ---------- */
 const IP={search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',check:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
 heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M9 11h6M12 8v6"/>',tooth:'<path d="M7 4c-2 0-3 2-3 4 0 3 1 4 2 8 .5 2 1 4 2 4s1.5-3 2-5c.3-1 1.7-1 2 0 .5 2 1 5 2 5s1.5-2 2-4c1-4 2-5 2-8 0-2-1-4-3-4-1.5 0-3 1-5 1S8.5 4 7 4z"/>',
@@ -257,6 +267,11 @@ const icPlus={car:'<path d="M5 13l2-5h10l2 5"/><rect x="3" y="13" width="18" hei
 Object.assign(IP,icPlus);
 
 function loadAsset(el){return new Promise((res,rej)=>{el.onload=()=>res();el.onerror=()=>rej(new Error(el.src||'asset'))})}
+
+/* Stage Q: fetch the map tiles under the postcode straight away (same URLs and subdomains Leaflet will ask for), so the first map frame is not last in the queue. */
+function preloadTiles(la,lo,z){try{const n=2**z,x=(lo+180)/360*n,r=la*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+ const xs=[Math.floor(x-.5),Math.floor(x+.5)],ys=[Math.floor(y-.5),Math.floor(y+.5)];
+ for(const tx of xs)for(const ty of ys){const s='abc'[Math.abs(tx+ty)%3],h=`https://${s}.tile.openstreetmap.org/${z}/${tx}/${ty}.png`;if(document.querySelector(`link[href="${h}"]`))continue;const l=document.createElement('link');l.rel='preload';l.as='image';l.href=h;l.setAttribute('fetchpriority','high');document.head.appendChild(l)}}catch(e){}}
 function ensureLeaflet(){
   if(window.L&&window.L.markerClusterGroup)return Promise.resolve();
   return window._ll||(window._ll=(async()=>{
@@ -666,7 +681,7 @@ function wireSort(table){
 
 
 function killCharts(){if(typeof m3!=='undefined'&&m3){m3.remove();m3=null}charts.forEach(c=>c.destroy());charts=[]}
-function chartTheme(){Chart.defaults.color=css('--muted');Chart.defaults.borderColor=css('--line');Chart.defaults.font.family='Inter,system-ui,sans-serif'}
+function chartTheme(){const C=window.Chart;if(!C||!C.defaults)return;C.defaults.color=css('--muted');C.defaults.borderColor=css('--line');C.defaults.font.family='Inter,system-ui,sans-serif'}
 
 function outcomeTrend(el, nearAll, months){
   months=months||S.months;
@@ -1637,14 +1652,15 @@ async function fillCompare(side,raw){const el=$('#c-'+side); el.innerHTML='<div 
 
 const LAYERS={crimes:{n:'Crimes',c:'#f59e0b',i:'shield',t:'Crime points within the chosen radius, clustered. Colour: amber.'},collisions:{n:'Collisions',c:'#c2410c',i:'car',t:'Personal-injury road collisions (DfT STATS19, 2024–2025 final plus provisional Jan–Jun 2026, labelled) within the radius. Red is fatal, orange serious, slate slight. Not crime snap points.'},gp:{n:'GPs',c:'#e11d48',i:'heart',t:'GP surgeries within 5 miles (NHS ODS). Colour: red.'},dent:{n:'Dentists',c:'#7c3aed',i:'tooth',t:'Dental practices within 5 miles (NHS ODS). Colour: purple.'},sch:{n:'Schools',c:'#16a34a',i:'school',t:'Open schools within 5 miles with phase and Ofsted grade (DfE GIAS, Ofsted). Colour: green.'},bus:{n:'Bus stops',c:'#2563eb',i:'bus',t:'Bus stops within 3 miles (NaPTAN), clustered. Colour: blue.'},rail:{n:'Rail',c:'#334155',i:'train',t:'Railway stations (NaPTAN). Colour: slate.'},heat:{n:'Heat columns',c:'#dc2626',i:'chart',t:'3D only: crimes counted in 200m squares within the chosen radius and drawn as columns. Taller and redder means more crimes. Turning this on switches to 3D.'},park:{n:'Parks',c:'#15803d',i:'park',t:'Parks, playing fields, play spaces and similar sites from OS Open Greenspace (centroids). Colour: green.'}};
 async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
- const pcq=raw.replace(/\s+/g,'').toUpperCase();skeleton(raw.toUpperCase());
+ const pcq=raw.replace(/\s+/g,'').toUpperCase();skeleton(raw.toUpperCase());lj('tiles/meta').catch(()=>{});
  let r;try{r=await pcLookup(pcq)}catch{return stateView('Could not reach the postcode service','Check your connection and try again.')}
  if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(x=>x.json())).result||[]}catch{}
   return stateView(`We couldn't find “${esc(raw)}”`,'Check the postcode is complete and spelled correctly, for example '+F.samples[0][1]+'.'+(sug.length?' Did you mean: '+sug.map(s=>`<a href="?pc=${encodeURIComponent(s)}" data-q="pc=${encodeURIComponent(s)}">${s}</a>`).join(', ')+'?':''),'search')}
  const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
  if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg()}`,'map');
  nav(slug(dist.name));
- const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;
+ const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;preloadTiles(la,lo,rMi<=0.5?15:rMi<=1?14:13);
+ let _mapRes;const mapReady=new Promise(r=>{_mapRes=r;setTimeout(r,3500)});
  setMeta(`${postcode} · ${ad} — StreetLens`,`Crime, outcomes, schools and homes within ${rMi===0.5?'½':rMi} mile${rMi===1?'':'s'} of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}), ${wLabel(w)}.`,location.origin+location.pathname+pcUrl(postcode));
  const [nearLoaded]=await Promise.all([loadPointsNear(la,lo,rMi)]);
  let GP=[],DE=[],SC=[],ST=[],RA=[],SS=[],GS=[],HS=null,CO=null;
@@ -1780,9 +1796,10 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  document.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{let cur=getTypeFilter()||new Set(S.categories.map(c=>c.id));
   if(b.dataset.tf==='all'){setTypeFilter(null)}else{const id=b.dataset.tf;if(cur.has(id)&&cur.size>1)cur.delete(id);else cur.add(id);if(cur.size===S.categories.length)setTypeFilter(null);else setTypeFilter(cur)}
   window._keep=snapState();dashboard(postcode)});
- loadNeighbourhood(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#bordernote'));
+ mapReady.then(()=>{loadNeighbourhood(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#bordernote'))});
  (async()=>{
   try{
+   await mapReady;
    const pack=await Promise.all(['gp','dentists','schools','stops','rail','stopsearch'].map(lj).concat([lj('greenspace').catch(()=>[]), lj('hotspots').catch(()=>null), lj('collisions').catch(()=>null)]));
    if(window._ctx&&window._ctx.postcode!==postcode)return;
    GP=pack[0]||[];DE=pack[1]||[];SC=pack[2]||[];ST=pack[3]||[];RA=pack[4]||[];SS=pack[5]||[];GS=pack[6]||[];HS=pack[7];CO=pack[8];
@@ -1816,7 +1833,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    afterPaint(()=>{if($('#sstrend'))drawSsTrend($('#sstrend'),nearSS,w)});
   }catch(err){console.warn('Optional area layers could not be loaded', err)}
  })();
- (async()=>{const ex=await loadAreaExtras(postcode,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
+ (async()=>{await mapReady;const ex=await loadAreaExtras(postcode,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
   const host=$('#areax'); if(!host)return;
   const chipUp=(lab,val)=>{const b=[...document.querySelectorAll('.schip')].find(x=>x.textContent.includes(lab));if(b){const bb=b.querySelector('b');if(bb)bb.textContent=val}};
   chipUp('IMD',ex.im?('D'+ex.im.d):'–');chipUp('Flood',ex.fb?bandLabel(ex.fb).split(' ')[0]:'None');chipUp('BB',ex.gig==null?'–':ex.gig+'%');
@@ -1865,7 +1882,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  // map
  window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
  await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],rMi<=0.5?15:rMi<=1?14:13);guardTargets(map);
- L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>_mapRes()).addTo(map);
  const area=L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
  L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#14213d">${ic('pin',18)}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b>');
  const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
