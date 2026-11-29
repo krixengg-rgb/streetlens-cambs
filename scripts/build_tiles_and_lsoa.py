@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Rebuild point tiles + LSOA rate estimates after points.json changes."""
-import json, os, sys, math, csv, urllib.request, urllib.parse
+import time, json, os, sys, math, csv, urllib.request, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forces
 from collections import defaultdict, Counter
@@ -40,7 +40,12 @@ def build_lsoa():
         chunk=lsoas[i:i+50]
         where="CODE IN ("+",".join(f"'{c}'" for c in chunk)+")"
         qs=urllib.parse.urlencode({'where':where,'outFields':'CODE','returnGeometry':'true','outSR':'4326','f':'json'})
-        data=json.load(urllib.request.urlopen(urllib.request.Request(base+'?'+qs,headers=UA), timeout=60))
+        for k in range(5):  # the ArcGIS service sometimes stalls; retry before giving up
+            try:
+                data=json.load(urllib.request.urlopen(urllib.request.Request(base+'?'+qs,headers=UA), timeout=60)); break
+            except Exception as e:
+                if k==4: raise
+                print('centroid retry',k+1,e); time.sleep(3*(k+1))
         if data.get('error'): raise SystemExit(f"centroid query failed: {data['error']}")
         for f in data.get('features',[]):
             g=f.get('geometry') or {}

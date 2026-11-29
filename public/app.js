@@ -25,13 +25,17 @@ const FORCES=[
  {id:'hertfordshire',name:'Hertfordshire',short:'Herts',base:'f/hertfordshire/',police:'Hertfordshire Constabulary',alerts:['Herts Connected','https://www.hertsconnected.co.uk/'],site:'https://www.herts.police.uk/',
   las:['Hertfordshire','Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield'],
   dists:['Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield'],
-  samples:[['Watford','WD17 1JW'],['St Albans','AL1 3JE'],['Stevenage','SG1 1XN'],['Hemel Hempstead','HP1 1BB']],place:'Hitchin'}];
+  samples:[['Watford','WD17 1JW'],['St Albans','AL1 3JE'],['Stevenage','SG1 1XN'],['Hemel Hempstead','HP1 1BB']],place:'Hitchin'},
+ {id:'essex',name:'Essex',short:'Essex',base:'f/essex/',police:'Essex Police',alerts:['Essex Police Dispatch','https://www.essex.police.uk/police-forces/essex-police/areas/essex-police/au/about-us/dispatch'],site:'https://www.essex.police.uk/',
+  las:['Essex','Southend-on-Sea','Thurrock','Basildon','Braintree','Brentwood','Castle Point','Chelmsford','Colchester','Epping Forest','Harlow','Maldon','Rochford','Tendring','Uttlesford'],
+  dists:['Basildon','Braintree','Brentwood','Castle Point','Chelmsford','Colchester','Epping Forest','Harlow','Maldon','Rochford','Tendring','Uttlesford','Southend-on-Sea','Thurrock'],
+  samples:[['Chelmsford','CM1 1HT'],['Colchester','CO1 1JH'],['Southend','SS1 1DE'],['Basildon','SS14 1DL']],place:'Clacton'}];
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
 const FNAME=()=>esc(F.name);
 const hiNote=r=>r&&r.rate>=300?` At ${r.rate} per 1,000 this neighbourhood is far above typical: it holds a town centre, station, shopping or airport area that draws many more visitors than residents, and visitors are not in the population. Read it as busyness, not as risk to people who live there.`:'';
-const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','nine','ten'][n]??String(n));
+const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'][n]??String(n));
 const forcesList=()=>{const n=FORCES.map(f=>f.name);return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)};
 const _lj={};const lj=n=>{const k=F.base+n;return _lj[k]||(_lj[k]=fetch('data/'+k+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}))};
 const dpath=n=>'data/'+F.base+n;
@@ -1189,9 +1193,12 @@ async function borderNote(la,lo,dist,el){
   const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&q.country==='England'&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
   const ldn=n=>seen[n].region==='London';
-  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:esc(n)});
-  const covered=ds.some(n=>forceOfDistrict(n)),met=ds.slice(0,2).some(ldn);
-  el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts${covered?'; the link opens the same kind of dashboard on the other side':met?'; StreetLens does not cover London or the Metropolitan Police area':'; StreetLens does not cover that force yet'}.`;
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:esc(n)});
+  const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn);
+  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>seen[n].admin_county||''))];
+  const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');
+  if(unc.length)tail.push(unc.every(Boolean)?`StreetLens does not cover ${unc.map(esc).join(' or ')} yet`:'StreetLens does not cover that force yet');
+  el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts; ${tail.join(', and ')}.`;
   el.hidden=false;
  }catch{if(el)el.hidden=true}
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>StreetLens — Harlow</title>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=harlow" rel="alternate"/>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/essex/harlow.xml" rel="self"/>
+  <id>https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/essex/harlow.xml</id>
+  <updated>2026-11-29T00:00:00Z</updated>
+  <author><name>StreetLens</name></author>
+  <subtitle>Open crime and area figures for Essex. Not an official police alert service.</subtitle>
+  <entry>
+    <title>StreetLens — Harlow: data updated</title>
+    <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=harlow"/>
+    <id>https://krixengg-rgb.github.io/streetlens-cambs/public/?d=harlow#update-2026-11-29</id>
+    <updated>2026-11-29T00:00:00Z</updated>
+    <summary>Harlow: 11,101 recorded crimes in the 12 months 2025-10 to 2026-09 (112.7 per 1,000). Year-on-year +8.9%. Police-recorded, anonymised locations.</summary>
+  </entry>
+</feed>

@@ -11,7 +11,7 @@ import forces
 OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
-LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire", "Hertfordshire"}
+LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire", "Hertfordshire", "Essex", "Southend-on-Sea", "Thurrock"}
 
 
 def get(url):
@@ -46,14 +46,15 @@ def main():
         prev += json.load(open(os.path.join(pdir, f"{i}_{j}.json")))
     out = []
     for name in forces.CFG["towns"]:
-        res = get("https://api.postcodes.io/places?limit=10&q=" + urllib.parse.quote(name))["result"] or []
-        hit = next((x for x in res if x["name_1"] == name and x["local_type"] in ("Town", "City", "Village") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
+        qn = forces.CFG.get("town_alias", {}).get(name, name)  # e.g. Benfleet is "South Benfleet" in OS Open Names
+        res = get("https://api.postcodes.io/places?limit=10&q=" + urllib.parse.quote(qn))["result"] or []
+        hit = next((x for x in res if x["name_1"] == qn and x["local_type"] in ("Town", "City", "Village") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
         if not hit:  # e.g. Kings Langley is an "Other Settlement" in OS Open Names
-            hit = next((x for x in res if x["name_1"] == name and x["local_type"] == "Other Settlement" and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
+            hit = next((x for x in res if x["name_1"] == qn and x["local_type"] in ("Other Settlement", "Suburban Area") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
         if not hit:
             print("no place for", name)
             continue
-        la, lo = hit["latitude"], hit["longitude"]
+        la, lo = forces.CFG.get("town_centres", {}).get(name) or (hit["latitude"], hit["longitude"])
         pcs = get(f"https://api.postcodes.io/postcodes?lon={lo}&lat={la}&limit=1&radius=500")["result"] or []
         if not pcs:
             print("no postcode for", name)

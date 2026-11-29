@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>StreetLens embed</title>
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=46">
 <style>
   html,body{background:transparent;margin:0}
   .emb{font-family:Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);max-width:420px}
@@ -29,7 +29,8 @@ const root=new URL('.', location.href);
 const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',dists:['Cambridge','East Cambridgeshire','Fenland','Huntingdonshire','South Cambridgeshire','Peterborough']},
  {id:'northamptonshire',base:'f/northamptonshire/',name:'Northamptonshire',dists:['West Northamptonshire','North Northamptonshire']},
  {id:'bedfordshire',base:'f/bedfordshire/',name:'Bedfordshire',dists:['Bedford','Central Bedfordshire','Luton']},
- {id:'hertfordshire',base:'f/hertfordshire/',name:'Hertfordshire',dists:['Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield']}];
+ {id:'hertfordshire',base:'f/hertfordshire/',name:'Hertfordshire',dists:['Broxbourne','Dacorum','East Hertfordshire','Hertsmere','North Hertfordshire','St Albans','Stevenage','Three Rivers','Watford','Welwyn Hatfield']},
+ {id:'essex',base:'f/essex/',name:'Essex',dists:['Basildon','Braintree','Brentwood','Castle Point','Chelmsford','Colchester','Epping Forest','Harlow','Maldon','Rochford','Tendring','Uttlesford','Southend-on-Sea','Thurrock']}];
 (async()=>{
   const el=document.getElementById('e');
   try{
