@@ -1331,7 +1331,7 @@ async function goPlace(it){try{
 function guardTargets(m){
  let tm=0;const run=()=>{clearTimeout(tm);tm=setTimeout(()=>{
   const c=m.getContainer();if(!c.isConnected)return;
-  const ctl=[...(c.parentElement||c).querySelectorAll('.leaflet-control a,.leaflet-control button,.sv-btn,#recentre')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
+  const ctl=[...(c.parentElement||c).querySelectorAll('.leaflet-control a,.leaflet-control button,.mapctl button,.sv-btn,#recentre')].map(e=>e.getBoundingClientRect()).filter(r=>r.width);
   c.querySelectorAll('.leaflet-marker-icon.leaflet-interactive,.leaflet-marker-icon[data-obs]').forEach(e=>{
    const r=e.getBoundingClientRect(),hit=ctl.some(q=>!(q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom));
    if(hit&&e.getAttribute('role')==='button'){e.dataset.obs='1';e.removeAttribute('role');e.setAttribute('tabindex','-1')}
