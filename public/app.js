@@ -65,9 +65,13 @@ const FORCES=[
  {id:'staffordshire',name:'Staffordshire & Stoke-on-Trent',short:'Staffordshire',base:'f/staffordshire/',police:'Staffordshire Police',alerts:['Staffordshire Smart Alert','https://www.staffordshiresmartalert.co.uk/'],site:'https://www.staffordshire.police.uk/',
   las:['Staffordshire','Stoke-on-Trent','Cannock Chase','East Staffordshire','Lichfield','Newcastle-under-Lyme','South Staffordshire','Stafford','Staffordshire Moorlands','Tamworth'],
   dists:['Stoke-on-Trent','Cannock Chase','East Staffordshire','Lichfield','Newcastle-under-Lyme','South Staffordshire','Stafford','Staffordshire Moorlands','Tamworth'],
-  samples:[['Stoke (Hanley)','ST1 1AP'],['Stafford','ST16 2JA'],['Burton upon Trent','DE14 1EY'],['Tamworth','B79 7FJ']],place:'Leek'}];
+  samples:[['Stoke (Hanley)','ST1 1AP'],['Stafford','ST16 2JA'],['Burton upon Trent','DE14 1EY'],['Tamworth','B79 7FJ']],place:'Leek'},
+ {id:'west-midlands',name:'West Midlands',short:'West Midlands',base:'f/west-midlands/',police:'West Midlands Police',alerts:['WMNow','https://www.wmnow.co.uk/'],site:'https://www.west-midlands.police.uk/',
+  las:['West Midlands','Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton'],
+  dists:['Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton'],
+  samples:[['Birmingham city centre','B1 1BB'],['Coventry','CV1 2GT'],['Wolverhampton','WV1 1TQ'],['Walsall','WS1 1QL']],place:'Sutton Coldfield'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
