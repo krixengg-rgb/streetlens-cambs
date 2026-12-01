@@ -183,6 +183,44 @@ FORCES = {
         "max_dentists": 800,
         "alerts": ("Essex Police Dispatch", "https://www.essex.police.uk/police-forces/essex-police/areas/essex-police/au/about-us/dispatch"),
     },
+    "suffolk": {
+        "name": "Suffolk",
+        "police": "Suffolk Constabulary",
+        "districts": {
+            "E07000200": ("Babergh", ["S1", "S2", "W13", "W14", "W15", "W16", "W17"]),
+            "E07000202": ("Ipswich", ["S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S12"]),
+            "E07000203": ("Mid Suffolk", ["E11", "W18", "W19", "W20"]),
+            "E07000244": ("East Suffolk", ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E12", "E13", "S13", "S14", "S15", "S16", "S17"]),
+            "E07000245": ("West Suffolk", ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"]),
+        },
+        # Suffolk's police neighbourhoods cross council lines (e.g. Kesgrave and Bixley, Claydon and Copdock),
+        # so district totals use each crime's nearest LSOA rather than its neighbourhood
+        "district_by_point": True,
+        "lr_districts": {"BABERGH": "E07000200", "IPSWICH": "E07000202", "MID SUFFOLK": "E07000203", "EAST SUFFOLK": "E07000244", "WEST SUFFOLK": "E07000245"},
+        "gias_las": ["Suffolk"],
+        "naptan_areas": ["390"],
+        "pc_areas": ["IP", "CB", "CO", "NR"],
+        "nhs_pc_re": r"^(IP|CB|CO|NR)",
+        "bbox": (51.90, 52.60, 0.30, 1.80),
+        "service_buffer_mi": 3,
+        "collision_bbox": (51.90, 52.60, 0.30, 1.80),
+        "towns": ["Ipswich", "Lowestoft", "Bury St Edmunds", "Felixstowe", "Haverhill", "Sudbury", "Stowmarket", "Newmarket", "Woodbridge", "Beccles",
+                  "Mildenhall", "Brandon", "Hadleigh", "Halesworth", "Leiston", "Saxmundham", "Aldeburgh", "Southwold", "Bungay", "Framlingham", "Eye",
+                  "Kesgrave", "Needham Market", "Debenham", "Lakenheath", "Red Lodge", "Clare", "Lavenham", "Wickham Market", "Kessingland",
+                  "Long Melford", "Glemsford", "Great Cornard", "Martlesham", "Capel St Mary", "Orford", "Carlton Colville", "Elmswell", "Thurston", "Ixworth"],
+        "town_alias": {},
+        "min_crimes": 30000,
+        "lsoa_range": (430, 520),
+        "min_schools": 250,
+        "max_schools": 900,
+        "min_stops": 3000,
+        "max_stops": 12000,
+        "min_rail": 15,
+        "max_rail": 80,
+        "max_gp": 300,
+        "max_dentists": 500,
+        "alerts": ("Suffolk Connected", "https://www.suffolkconnected.org.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
@@ -319,4 +357,74 @@ def buffer_filter(miles):
                         return True
         return False
 
+    return f
+
+
+def lsoa_centroids_national():
+    """ONS 2021 LSOA population-weighted centroids for England and Wales (OGL), {code: (lat, lon)}.
+    Cached once in raw/lsoa_pwc_2021.json and shared by every force. Stops the build if the download is incomplete."""
+    import json, urllib.request, urllib.parse, time
+    f = os.path.join(RAW_NAT, "lsoa_pwc_2021.json")
+    if os.path.exists(f):
+        c = json.load(open(f))
+        if len(c) >= 35000:
+            return {k: tuple(v) for k, v in c.items()}
+    base = "https://services-eu1.arcgis.com/6BsumkdKnml1ntNV/arcgis/rest/services/2021_LSOA_Population_Weighted_Centroid/FeatureServer/0/query"
+    c = {}
+    for off in range(0, 36000, 1000):
+        qs = urllib.parse.urlencode({"where": "1=1", "outFields": "CODE", "returnGeometry": "true", "outSR": "4326", "f": "json",
+                                     "resultOffset": off, "resultRecordCount": 1000, "orderByFields": "OBJECTID"})
+        for k in range(5):
+            try:
+                d = json.load(urllib.request.urlopen(urllib.request.Request(base + "?" + qs, headers={"User-Agent": "StreetLens/1.0"}), timeout=90))
+                break
+            except Exception as e:
+                if k == 4:
+                    raise SystemExit(f"LSOA centroid download failed at offset {off}: {e}")
+                time.sleep(3 * (k + 1))
+        for ft in d.get("features", []):
+            g = ft.get("geometry") or {}
+            if g.get("y") is not None:
+                c[ft["attributes"]["CODE"]] = (round(g["y"], 6), round(g["x"], 6))
+    if len(c) < 35000:
+        raise SystemExit(f"too few LSOA centroids downloaded: {len(c)}; not writing anything")
+    json.dump(c, open(f, "w"))
+    return c
+
+
+def lsoa_lad():
+    """LSOA 2021 -> local authority district code (2024), from IoD 2025 File 7 (England)."""
+    import csv
+    f = os.path.join(RAW_NAT, "iod2025_file7.csv")
+    if not os.path.exists(f):
+        raise SystemExit("raw/iod2025_file7.csv missing; run scripts/fetch_national.py first")
+    with open(f, newline="", encoding="utf-8-sig") as fh:
+        return {r["LSOA code (2021)"]: r["Local Authority District code (2024)"] for r in csv.DictReader(fh)}
+
+
+def point_district_lookup():
+    """f(lat, lon) -> GSS district code of the nearest in-force LSOA centroid (within ~3 km), else None.
+    Used where police neighbourhoods straddle council districts (e.g. Suffolk)."""
+    cents, lad = lsoa_centroids_national(), lsoa_lad()
+    cell = 0.03
+    grid = {}
+    n = 0
+    for code, (la, lo) in cents.items():
+        d = lad.get(code)
+        if d in CODES:
+            grid.setdefault((int(la / cell), int(lo / cell)), []).append((la, lo, d))
+            n += 1
+    if n < 50:
+        raise SystemExit(f"only {n} LSOA centroids matched {NAME}'s districts; stopping")
+
+    def f(la, lo):
+        i, j = int(la / cell), int(lo / cell)
+        bd, bc = 1e9, None
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                for a, b, d in grid.get((i + di, j + dj), ()):
+                    x = (a - la) ** 2 + ((b - lo) * 0.62) ** 2
+                    if x < bd:
+                        bd, bc = x, d
+        return bc if bd <= 0.0008 else None
     return f

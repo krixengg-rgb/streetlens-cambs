@@ -11,7 +11,7 @@ import forces
 OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
-LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire", "Hertfordshire", "Essex", "Southend-on-Sea", "Thurrock"}
+LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire", "Hertfordshire", "Essex", "Southend-on-Sea", "Thurrock", "Suffolk"}
 
 
 def get(url):

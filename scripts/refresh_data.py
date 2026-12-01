@@ -91,6 +91,19 @@ def main(force=False):
                 if key not in seen:
                     seen[key] = (nb2d[n], m, c)
 
+    if forces.CFG.get("district_by_point"):
+        # police neighbourhoods here cross council lines, so file each crime under the district of its nearest LSOA
+        look = forces.point_district_lookup()
+        moved = 0
+        for key, (code, m, c) in list(seen.items()):
+            loc = c.get("location") or {}
+            if loc.get("latitude") and loc.get("longitude"):
+                d = look(float(loc["latitude"]), float(loc["longitude"]))
+                if d and d != code:
+                    seen[key] = (d, m, c)
+                    moved += 1
+        print("district_by_point: moved", moved, "of", len(seen))
+
     if len(seen) < forces.CFG["min_crimes"]:
         die(f"too few crimes: {len(seen)} (expected ~70k–100k)")
 

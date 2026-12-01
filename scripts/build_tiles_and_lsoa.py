@@ -59,6 +59,9 @@ def build_lsoa():
             for row in csv.DictReader(fh):
                 code=row['LSOA code (2021)']
                 if code in IMD: pop[code]=int(float(row['Total population: mid 2022']))
+    miss=[c for c in IMD if not pop.get(c)]
+    if len(miss)>0.02*len(IMD):
+        raise SystemExit(f'population missing for {len(miss)} of {len(IMD)} LSOAs; leaving lsoa_rates.json unchanged')
     pts=json.load(open(os.path.join(OUT,'points.json')))
     cell=0.02; grid={}
     for code,(la,lo) in cents.items():
