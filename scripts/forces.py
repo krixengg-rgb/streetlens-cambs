@@ -261,6 +261,7 @@ FORCES = {
         "max_rail": 80,
         "max_gp": 300,
         "max_dentists": 500,
+        "min_stopsearch": 250,  # police.uk has no Norfolk stop and search after Nov 2025 (as Suffolk)
         "alerts": ("My Neighbourhood Updates", "https://www.myneighbourhoodupdates.co.uk/"),
     },
 }
