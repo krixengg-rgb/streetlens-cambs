@@ -339,7 +339,7 @@ FORCES = {
                   "Blaby", "Whetstone", "Braunstone Town", "Glenfield", "Groby", "Anstey", "Mountsorrel", "Sileby", "Castle Donington", "Ibstock",
                   "Measham", "Kegworth", "Market Bosworth", "Broughton Astley", "Countesthorpe", "Thurmaston", "Quorn", "Rothley", "Kibworth Harcourt",
                   "Desford", "Ratby", "Bottesford", "Asfordby", "Cottesmore"],
-        "town_alias": {},
+        "town_alias": {"Quorn": "Quorndon"},
         "min_crimes": 60000,
         "lsoa_range": (580, 760),
         "min_schools": 300,
