@@ -775,12 +775,12 @@ function outTable(oc,id){const t=oc.reduce((a,b)=>a+b,0)||1;
  <table><thead><tr><th scope="col">Outcome</th><th class="n" scope="col">Crimes</th><th class="n" scope="col">Share</th></tr></thead><tbody>${S.outcomeBuckets.map((b,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${OCOL[i]};margin-right:8px"></span>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`}
 const SSOB=['Arrest','Summons / charged','Out-of-court resolution','No further action','Other'];
 function ssNear(SS,la,lo,rMi,w){return SS.filter(p=>hav(la,lo,p[0],p[1])<=rMi&&(w==null||p[2]>=S.months.length-w))}
-function ssGap(){if(!SS||!SS.length)return ''; let mx=-1; for(const p of SS)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
-function ssBlock(nearSS,w){const months=wMonths(w||12); const mon=months.map(()=>0), oc=[0,0,0,0,0], off=S.months.length-months.length;
+function ssGap(all){if(!all||!all.length)return ''; let mx=-1; for(const p of all)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
+function ssBlock(nearSS,w,all){const months=wMonths(w||12); const mon=months.map(()=>0), oc=[0,0,0,0,0], off=S.months.length-months.length;
  nearSS.forEach(p=>{const m=p[2]-off; if(m>=0&&m<months.length)mon[m]++; if(p.length>3&&p[3]>=0&&p[3]<oc.length)oc[p[3]]++});
  const hasOut=nearSS.some(p=>p.length>3); const t=oc.reduce((a,b)=>a+b,0)||1;
  return `<div class="card"><div class="row"><h3>Stop and search</h3>${tipI(F.police+' stops recorded with a location within the chosen radius and time window. Outcomes are as published; most stops result in no further action. This is not a crime rate.')}</div>
-  <p class="muted">${fmt(nearSS.length)} recorded in ${wLabel(w||12)}.</p>${ssGap()}
+  <p class="muted">${fmt(nearSS.length)} recorded in ${wLabel(w||12)}.</p>${ssGap(all)}
   <div style="height:180px"><canvas id="sstrend" aria-label="Monthly stop and search"></canvas></div>
   ${hasOut?`<table><thead><tr><th>Outcome</th><th class="n">Count</th><th class="n">Share</th></tr></thead><tbody>${SSOB.map((b,i)=>`<tr><td>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(0)}%</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Outcome mix is not available for this extract.</p>'}
  </div>`}
@@ -1786,7 +1786,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  <section class="tp" role="tabpanel" id="p-out" aria-labelledby="t-out" hidden>
   <h2 class="sr-only">Outcomes</h2>
   <div class="mini">${kpi('check','Solve rate near you',solve==null?'–':solve.toFixed(1)+'%',`${fmt(pos)} of ${fmt(nonAsb)} crimes ${solve==null?'':badge(solve,cs,'county',false)}`,'Share of crimes within the chosen radius (excluding anti-social behaviour, which has no outcomes) where someone was charged or summonsed, or got an out-of-court resolution such as a caution or community resolution. Recent crimes may still be under investigation.')}
-  ${kpi('hand','Stop and searches',fmt(ssN),'Within radius, '+wLabel(w),'Police stop and searches recorded with a location within the chosen radius and time window.')}
+  ${kpi('hand','Stop and searches','<span id="ss-kpi">…</span>','Within radius, '+wLabel(w),'Police stop and searches recorded with a location within the chosen radius and time window.')}
   ${kpi('gavel','Charged / resolved',fmt(oc[0]+oc[1]),((nonAsb?(oc[0]+oc[1])/nonAsb*100:0).toFixed(0))+'% of non-ASB','Charged/summonsed plus out-of-court resolutions within the radius.')}
   ${kpi('people','No suspect',fmt(oc[2]),((nonAsb?oc[2]/nonAsb*100:0).toFixed(0))+'% of non-ASB','Crimes closed with no suspect identified.')}
   ${kpi('alert','Still investigating',fmt(oc[4]),((nearAll.length?oc[4]/nearAll.length*100:0).toFixed(0))+'% of all','Latest outcome still under investigation or awaiting update. Newer months tend to look higher.')}</div>
@@ -1870,7 +1870,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    put('#near-bus', nl(busN,'bus',()=> 'Bus stop'));
    const hs=$('#hot-slot'); if(hs) hs.outerHTML=hotspotCard(nearSpots,{title:'Most recorded locations within the radius',clickable:true,csvId:'nearhot',note:'Within the chosen radius, over the latest 12 months. The time-window control does not change this list, because snap-point totals are built from the full 12-month file.',limit:12});
    document.querySelectorAll('.hot-go').forEach(b=>b.onclick=()=>{const lat=+b.dataset.lat,lon=+b.dataset.lon; if(is3d()&&typeof m3!=='undefined'&&m3)m3.flyTo({center:[lon,lat],zoom:16,duration:reduce?0:800}); else if(map){map.setView([lat,lon],16); L.popup().setLatLng([lat,lon]).setContent('<b>'+esc(b.textContent)+'</b>').openOn(map)}});
-   const ss=$('#ss-slot'); if(ss) ss.outerHTML=ssBlock(nearSS,w);
+   const ss=$('#ss-slot'); if(ss) ss.outerHTML=ssBlock(nearSS,w,SS); const sk=$('#ss-kpi'); if(sk) sk.textContent=fmt(ssN);
    const bco=$('#brief-co'); if(bco&&CO) bco.textContent=`Injury collisions within the radius, 2024–2025: ${fmt(coRow.n)} (${fmt(coRow.fatal)} fatal, ${fmt(coRow.serious)} serious).`+(provRow&&CO.prov?` Provisional ${CO.prov.meta.label}: ${fmt(provRow.n)}.`:'');
    const cslot=$('#coll-slot'); if(cslot) cslot.innerHTML=(CO?collisionSummary(coRow,CO,{title:'Injury collisions within the radius',prov:provRow,extra:'Turn on the Collisions map layer to see the points (provisional ones are labelled). Final data covers calendar years 2024 and 2025.'}):'')+(CO&&coRow?explain('The main figures are personal-injury collisions reported to the police in calendar years 2024 and 2025 (final data), not the same window as the crime figures. Any provisional 2026 figures are shown separately and are unvalidated. Damage-only bumps are not included.'):'');
    const tk=$('#trans-kpis');
