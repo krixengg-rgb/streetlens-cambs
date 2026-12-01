@@ -386,7 +386,7 @@ FORCES = {
                   "Marlow", "Henley-on-Thames", "Wantage", "Kidlington", "Woodley", "Earley", "Beaconsfield", "Buckingham", "Thame", "Wallingford",
                   "Carterton", "Newport Pagnell", "Sandhurst", "Crowthorne", "Princes Risborough", "Gerrards Cross", "Chipping Norton", "Ascot",
                   "Wolverton", "Stony Stratford", "Olney", "Winslow", "Faringdon", "Woodstock", "Wendover", "Hungerford", "Burnham", "Twyford", "Tilehurst"],
-        "town_alias": {},
+        "town_alias": {"Abingdon": "Abingdon-on-Thames"},
         "min_crimes": 120000,
         "max_crimes": 300000,
         "lsoa_range": (1300, 1650),
