@@ -33,7 +33,13 @@ const FORCES=[
  {id:'suffolk',name:'Suffolk',short:'Suffolk',base:'f/suffolk/',police:'Suffolk Constabulary',alerts:['Suffolk Connected','https://www.suffolkconnected.org.uk/'],site:'https://www.suffolk.police.uk/',
   las:['Suffolk','Babergh','Ipswich','Mid Suffolk','East Suffolk','West Suffolk'],
   dists:['Babergh','Ipswich','Mid Suffolk','East Suffolk','West Suffolk'],
-  samples:[['Ipswich','IP1 1DH'],['Bury St Edmunds','IP33 1BE'],['Lowestoft','NR32 1DH'],['Haverhill','CB9 8HF']],place:'Felixstowe'}];
+  samples:[['Ipswich','IP1 1DH'],['Bury St Edmunds','IP33 1BE'],['Lowestoft','NR32 1DH'],['Haverhill','CB9 8HF']],place:'Felixstowe'},
+ {id:'norfolk',name:'Norfolk',short:'Norfolk',base:'f/norfolk/',police:'Norfolk Constabulary',alerts:['My Neighbourhood Updates','https://www.myneighbourhoodupdates.co.uk/'],site:'https://www.norfolk.police.uk/',
+  las:['Norfolk','Breckland','Broadland','Great Yarmouth',"King's Lynn and West Norfolk",'North Norfolk','Norwich','South Norfolk'],
+  dists:['Breckland','Broadland','Great Yarmouth',"King's Lynn and West Norfolk",'North Norfolk','Norwich','South Norfolk'],
+  samples:[['Norwich','NR2 1NH'],["King's Lynn",'PE30 1EX'],['Great Yarmouth','NR30 2PG'],['Thetford','IP24 2AN']],place:'Cromer'}];
+/* region for the Area dropdown; it groups by region once more than 12 forces are covered */
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
@@ -1227,7 +1233,11 @@ async function routeForce(q){
 }
 /* a native select scales to every force in England and Wales and stays one line on a phone */
 function forceSwitch(extra){if(FORCES.length<2)return '';
- const opts=[...FORCES].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<option value="${q}"${f===F?' selected':''}>${esc(f.name)}</option>`}).join('');
+ const o=f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<option value="${q}"${f===F?' selected':''}>${esc(f.name)}</option>`}, byName=(a,b)=>a.name.localeCompare(b.name);
+ let opts;
+ if(FORCES.length>12){const g={};FORCES.forEach(f=>(g[REGION[f.id]||'Other']??=[]).push(f));
+  opts=Object.keys(g).sort().map(r=>`<optgroup label="${esc(r)}">${g[r].sort(byName).map(o).join('')}</optgroup>`).join('')}
+ else opts=[...FORCES].sort(byName).map(o).join('');
  return `<nav class="fswitch" aria-label="Choose a police force area"><label class="fsel-l"><span class="lbl">Area:</span><select class="fsel">${opts}</select></label><span class="muted">${FORCES.length} police force areas covered so far; more are being added one at a time.</span></nav>`}
 document.addEventListener('change',e=>{const s=e.target.closest('select.fsel');if(s)go(s.value)});
 function notCoveredMsg(){return `StreetLens covers ${esc(forcesList())} so far, and is adding other police force areas one at a time. This postcode is not covered yet. Try one of these instead:`}

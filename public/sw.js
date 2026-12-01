@@ -7,19 +7,7 @@ const PRECACHE = [
   './app.js?v=48',
   './method.html',
   './favicon.svg',
-  './manifest.webmanifest',
-  './data/summary.json',
-  './data/prices.json',
-  './data/f/northamptonshire/summary.json',
-  './data/f/northamptonshire/prices.json',
-  './data/f/bedfordshire/summary.json',
-  './data/f/bedfordshire/prices.json',
-  './data/f/hertfordshire/summary.json',
-  './data/f/hertfordshire/prices.json',
-  './data/f/essex/summary.json',
-  './data/f/essex/prices.json',
-  './data/f/suffolk/summary.json',
-  './data/f/suffolk/prices.json'
+  './manifest.webmanifest'
 ];
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
