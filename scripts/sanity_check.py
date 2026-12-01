@@ -80,6 +80,8 @@ if ma:
 for name, (lo, hi) in RANGES.items():
     obj = load(NEW, name)
     if obj == "__EMPTY__":
+        if lo == 0:  # allowed only where configured (e.g. a force that publishes stops with no locations)
+            continue
         errs.append(f"{name} empty")
         continue
     if obj is None:

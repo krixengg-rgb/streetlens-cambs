@@ -513,6 +513,7 @@ FORCES = {
         "max_rail": 45,
         "max_gp": 250,
         "max_dentists": 400,
+        "min_stopsearch": 0,  # Warwickshire publishes stop and search to police.uk with no locations at all
         "alerts": ("Warwickshire Connected", "https://www.warwickshireconnected.com/"),
     },
 }

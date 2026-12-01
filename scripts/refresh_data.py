@@ -183,8 +183,11 @@ def main(force=False):
         if "no further action" in l or l in ("nfa", ""): return 3
         return 4
     ss = []
+    ss_noloc = 0  # records published without a location (Warwickshire publishes all of its stops this way)
     for m in months:
         for x in json.loads(get(f"{API}/stops-force?force={forces.ID}&date={m}")):
+            if not x.get("location"):
+                ss_noloc += 1
             if x.get("location"):
                 ss.append([
                     round(float(x["location"]["latitude"]), 5),
@@ -231,6 +234,7 @@ def main(force=False):
         "monthsAll": months_all,
         "popYear": popyear,
         "categories": [{"id": k, "name": catname.get(k, k)} for k in catlist],
+        "stopsNoLocation": ss_noloc,
         "overview": {**allc, "name": forces.NAME, "force": forces.ID, "population": tp, "rate": round(allc["total"] / tp * 1000, 1)},
         "districts": [{"code": c, "name": DIST[c][0], "population": pop[c], "rate": round(dist[c]["total"] / pop[c] * 1000, 1), **dist[c]} for c in DIST],
     }
@@ -238,7 +242,7 @@ def main(force=False):
         path = os.path.join(stage, name)
         with open(path, "w") as f:
             json.dump(obj, f, separators=(",", ":") if name != "summary.json" else None)
-        if os.path.getsize(path) < 200:
+        if os.path.getsize(path) < 200 and not (name == "stopsearch.json" and forces.CFG.get("min_stopsearch", 500) == 0):
             die(f"staged {name} too small ({os.path.getsize(path)} bytes)")
 
     for name in ("stopsearch.json", "summary.json", "points.json"):
