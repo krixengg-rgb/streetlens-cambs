@@ -1241,7 +1241,7 @@ async function routeForce(q){
 }
 /* a native select scales to every force in England and Wales and stays one line on a phone */
 function forceSwitch(extra){if(FORCES.length<2)return '';
- const o=f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<option value="${q}"${f===F?' selected':''}>${esc(f.name)}</option>`}, byName=(a,b)=>a.name.localeCompare(b.name);
+ const o=f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<option value="${q}"${f===F?' selected':''} title="${esc(f.name)}">${esc(f.name.length>24?f.short:f.name)}</option>`}, byName=(a,b)=>a.name.localeCompare(b.name);
  let opts;
  if(FORCES.length>12){const g={};FORCES.forEach(f=>(g[REGION[f.id]||'Other']??=[]).push(f));
   opts=Object.keys(g).sort().map(r=>`<optgroup label="${esc(r)}">${g[r].sort(byName).map(o).join('')}</optgroup>`).join('')}
