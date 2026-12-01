@@ -502,15 +502,15 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (51.95, 52.70, -2.00, -1.17),
         "towns": ["Nuneaton", "Rugby", "Leamington Spa", "Warwick", "Bedworth", "Stratford-upon-Avon", "Kenilworth", "Atherstone", "Coleshill", "Whitnash", "Southam", "Alcester", "Shipston-on-Stour", "Polesworth", "Kingsbury", "Wellesbourne", "Studley", "Bulkington", "Dordon", "Water Orton", "Hartshill", "Henley-in-Arden", "Bidford-on-Avon", "Kineton", "Long Itchington", "Dunchurch", "Wolston", "Brinklow", "Binley Woods", "Ryton-on-Dunsmore", "Cubbington", "Bishop's Tachbrook", "Harbury", "Wolvey", "Mancetter", "Baddesley Ensor", "Ansley", "Hampton Magna", "Lapworth", "Bishops Itchington", "Clifton upon Dunsmore", "Long Lawford", "Galley Common"],
-        "town_alias": {"Leamington Spa": "Royal Leamington Spa"},
+        "town_alias": {"Leamington Spa": "Royal Leamington Spa", "Bishops Itchington": "Bishop's Itchington"},
         "min_crimes": 35000,
         "lsoa_range": (300, 420),
         "min_schools": 150,
-        "max_schools": 700,
+        "max_schools": 900,
         "min_stops": 2000,
         "max_stops": 9000,
         "min_rail": 5,
-        "max_rail": 45,
+        "max_rail": 130,  # bbox takes in south Birmingham, Solihull and Coventry stations near the border
         "max_gp": 250,
         "max_dentists": 400,
         "min_stopsearch": 0,  # Warwickshire publishes stop and search to police.uk with no locations at all

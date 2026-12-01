@@ -57,9 +57,13 @@ const FORCES=[
  {id:'derbyshire',name:'Derby & Derbyshire',short:'Derbyshire',base:'f/derbyshire/',police:'Derbyshire Constabulary',alerts:['Derbyshire Alert','https://www.derbyshirealert.co.uk/'],site:'https://www.derbyshire.police.uk/',
   las:['Derbyshire','Derby','Amber Valley','Bolsover','Chesterfield','Derbyshire Dales','Erewash','High Peak','North East Derbyshire','South Derbyshire'],
   dists:['Derby','Amber Valley','Bolsover','Chesterfield','Derbyshire Dales','Erewash','High Peak','North East Derbyshire','South Derbyshire'],
-  samples:[['Derby','DE1 2DT'],['Chesterfield','S40 1SG'],['Buxton','SK17 6BN'],['Swadlincote','DE11 8JJ']],place:'Matlock'}];
+  samples:[['Derby','DE1 2DT'],['Chesterfield','S40 1SG'],['Buxton','SK17 6BN'],['Swadlincote','DE11 8JJ']],place:'Matlock'},
+ {id:'warwickshire',name:'Warwickshire',short:'Warwickshire',base:'f/warwickshire/',police:'Warwickshire Police',alerts:['Warwickshire Connected','https://www.warwickshireconnected.com/'],site:'https://www.warwickshire.police.uk/',
+  las:['Warwickshire','North Warwickshire','Nuneaton and Bedworth','Rugby','Stratford-on-Avon','Warwick'],
+  dists:['North Warwickshire','Nuneaton and Bedworth','Rugby','Stratford-on-Avon','Warwick'],
+  samples:[['Nuneaton','CV11 4EH'],['Leamington Spa','CV32 4NY'],['Rugby','CV21 3DG'],['Stratford-upon-Avon','CV37 6EX']],place:'Kenilworth'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
@@ -801,7 +805,7 @@ function outTable(oc,id){const t=oc.reduce((a,b)=>a+b,0)||1;
  <table><thead><tr><th scope="col">Outcome</th><th class="n" scope="col">Crimes</th><th class="n" scope="col">Share</th></tr></thead><tbody>${S.outcomeBuckets.map((b,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${OCOL[i]};margin-right:8px"></span>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`}
 const SSOB=['Arrest','Summons / charged','Out-of-court resolution','No further action','Other'];
 function ssNear(SS,la,lo,rMi,w){return SS.filter(p=>hav(la,lo,p[0],p[1])<=rMi&&(w==null||p[2]>=S.months.length-w))}
-function ssGap(all){if(!all||!all.length)return ''; let mx=-1; for(const p of all)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
+function ssGap(all){if(!all||!all.length)return S.stopsNoLocation?`<p class="muted"><strong>Note:</strong> ${esc(F.police)} publishes its stop and search records to police.uk without a location (${fmt(S.stopsNoLocation)} force-wide in the last 12 months), so none can be counted near a postcode. That is how the data is published, not an absence of stops.</p>`:''; let mx=-1; for(const p of all)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
 function ssBlock(nearSS,w,all){const months=wMonths(w||12); const mon=months.map(()=>0), oc=[0,0,0,0,0], off=S.months.length-months.length;
  nearSS.forEach(p=>{const m=p[2]-off; if(m>=0&&m<months.length)mon[m]++; if(p.length>3&&p[3]>=0&&p[3]<oc.length)oc[p[3]]++});
  const hasOut=nearSS.some(p=>p.length>3); const t=oc.reduce((a,b)=>a+b,0)||1;
@@ -1900,7 +1904,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    put('#near-bus', nl(busN,'bus',()=> 'Bus stop'));
    const hs=$('#hot-slot'); if(hs) hs.outerHTML=hotspotCard(nearSpots,{title:'Most recorded locations within the radius',clickable:true,csvId:'nearhot',note:'Within the chosen radius, over the latest 12 months. The time-window control does not change this list, because snap-point totals are built from the full 12-month file.',limit:12});
    document.querySelectorAll('.hot-go').forEach(b=>b.onclick=()=>{const lat=+b.dataset.lat,lon=+b.dataset.lon; if(is3d()&&typeof m3!=='undefined'&&m3)m3.flyTo({center:[lon,lat],zoom:16,duration:reduce?0:800}); else if(map){map.setView([lat,lon],16); L.popup().setLatLng([lat,lon]).setContent('<b>'+esc(b.textContent)+'</b>').openOn(map)}});
-   const ss=$('#ss-slot'); if(ss) ss.outerHTML=ssBlock(nearSS,w,SS); const sk=$('#ss-kpi'); if(sk) sk.textContent=fmt(ssN);
+   const ss=$('#ss-slot'); if(ss) ss.outerHTML=ssBlock(nearSS,w,SS); const sk=$('#ss-kpi'); if(sk) sk.textContent=(!SS.length&&S.stopsNoLocation)?'Not mapped':fmt(ssN);
    const bco=$('#brief-co'); if(bco&&CO) bco.textContent=`Injury collisions within the radius, 2024–2025: ${fmt(coRow.n)} (${fmt(coRow.fatal)} fatal, ${fmt(coRow.serious)} serious).`+(provRow&&CO.prov?` Provisional ${CO.prov.meta.label}: ${fmt(provRow.n)}.`:'');
    const cslot=$('#coll-slot'); if(cslot) cslot.innerHTML=(CO?collisionSummary(coRow,CO,{title:'Injury collisions within the radius',prov:provRow,extra:'Turn on the Collisions map layer to see the points (provisional ones are labelled). Final data covers calendar years 2024 and 2025.'}):'')+(CO&&coRow?explain('The main figures are personal-injury collisions reported to the police in calendar years 2024 and 2025 (final data), not the same window as the crime figures. Any provisional 2026 figures are shown separately and are unvalidated. Damage-only bumps are not included.'):'');
    const tk=$('#trans-kpis');
