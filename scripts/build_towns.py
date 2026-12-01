@@ -11,7 +11,7 @@ import forces
 OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
-LAS = {v[0] for v in forces.DIST.values()} | {"Cambridgeshire", "Peterborough", "City of Peterborough", "Northamptonshire", "Bedfordshire", "Hertfordshire", "Essex", "Southend-on-Sea", "Thurrock", "Suffolk"}
+LAS = {v[0] for v in forces.DIST.values()} | set(forces.CFG.get("gias_las", [])) | ({"City of Peterborough"} if forces.ID == "cambridgeshire" else set())  # this force only: same-name places elsewhere (Hadleigh, Eye) must not match
 
 
 def get(url):
@@ -47,7 +47,7 @@ def main():
     out = []
     for name in forces.CFG["towns"]:
         qn = forces.CFG.get("town_alias", {}).get(name, name)  # e.g. Benfleet is "South Benfleet" in OS Open Names
-        res = get("https://api.postcodes.io/places?limit=10&q=" + urllib.parse.quote(qn))["result"] or []
+        res = get("https://api.postcodes.io/places?limit=100&q=" + urllib.parse.quote(qn))["result"] or []
         hit = next((x for x in res if x["name_1"] == qn and x["local_type"] in ("Town", "City", "Village") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
         b = forces.CFG.get("bbox")
         if hit and b and not (b[0] <= hit["latitude"] <= b[1] and b[2] <= hit["longitude"] <= b[3]):
@@ -59,11 +59,15 @@ def main():
             print("no place for", name)
             continue
         la, lo = forces.CFG.get("town_centres", {}).get(name) or (hit["latitude"], hit["longitude"])
-        pcs = get(f"https://api.postcodes.io/postcodes?lon={lo}&lat={la}&limit=1&radius=500")["result"] or []
+        pcs = get(f"https://api.postcodes.io/postcodes?lon={lo}&lat={la}&limit=10&radius=500")["result"] or []
         if not pcs:
             print("no postcode for", name)
             continue
-        pc = pcs[0]
+        # nearest postcode in the most common outward code (ties at one point can include a large-user code
+        # from another sector, e.g. IP25 7YW in the middle of Thetford)
+        outs = [x["postcode"].split()[0] for x in pcs]
+        top_out = max(set(outs), key=outs.count)
+        pc = next(x for x in pcs if x["postcode"].split()[0] == top_out)
         near = [p for p in pts if abs(p[0] - la) < 0.03 and abs(p[1] - lo) < 0.05 and hav(la, lo, p[0], p[1]) <= R_MI]
         pn = sum(1 for p in prev if abs(p[0] - la) < 0.03 and abs(p[1] - lo) < 0.05 and hav(la, lo, p[0], p[1]) <= R_MI)
         by = {}

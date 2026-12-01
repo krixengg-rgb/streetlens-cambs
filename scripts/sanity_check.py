@@ -133,7 +133,7 @@ if missing > 10:
 
 DL = os.path.join(NEW, "downloads")
 FEEDS = forces.FEEDS
-slugs = [d["name"].lower().replace(" ", "-") for d in summary["districts"]]
+slugs = ["".join(ch.lower() if ch.isalnum() else "-" for ch in d["name"]).strip("-").replace("--", "-") for d in summary["districts"]]
 for name in ["overview.json", "districts.csv"] + [s + ext for s in slugs for ext in (".json", ".csv")]:
     p = os.path.join(DL, name)
     if not os.path.exists(p) or os.path.getsize(p) < 40:

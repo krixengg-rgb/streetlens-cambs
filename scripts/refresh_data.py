@@ -192,7 +192,7 @@ def main(force=False):
                     months.index(m),
                     ss_ob(x),
                 ])
-    if len(ss) < 500:
+    if len(ss) < forces.CFG.get("min_stopsearch", 500):
         die(f"too few stop-and-search rows: {len(ss)}")
 
     # YoY: compare latest 12 months vs previous 12 in months_all
