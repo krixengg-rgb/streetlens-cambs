@@ -37,9 +37,13 @@ const FORCES=[
  {id:'norfolk',name:'Norfolk',short:'Norfolk',base:'f/norfolk/',police:'Norfolk Constabulary',alerts:['My Neighbourhood Updates','https://www.myneighbourhoodupdates.co.uk/'],site:'https://www.norfolk.police.uk/',
   las:['Norfolk','Breckland','Broadland','Great Yarmouth',"King's Lynn and West Norfolk",'North Norfolk','Norwich','South Norfolk'],
   dists:['Breckland','Broadland','Great Yarmouth',"King's Lynn and West Norfolk",'North Norfolk','Norwich','South Norfolk'],
-  samples:[['Norwich','NR2 1NH'],["King's Lynn",'PE30 1EX'],['Great Yarmouth','NR30 2PG'],['Thetford','IP24 2AN']],place:'Cromer'}];
+  samples:[['Norwich','NR2 1NH'],["King's Lynn",'PE30 1EX'],['Great Yarmouth','NR30 2PG'],['Thetford','IP24 2AN']],place:'Cromer'},
+ {id:'lincolnshire',name:'Lincolnshire',short:'Lincolnshire',base:'f/lincolnshire/',police:'Lincolnshire Police',alerts:['Lincolnshire Alert','https://www.lincolnshirealert.co.uk/'],site:'https://www.lincs.police.uk/',
+  las:['Lincolnshire','Boston','East Lindsey','Lincoln','North Kesteven','South Holland','South Kesteven','West Lindsey'],
+  dists:['Boston','East Lindsey','Lincoln','North Kesteven','South Holland','South Kesteven','West Lindsey'],
+  samples:[['Lincoln','LN1 1DD'],['Grantham','NG31 6LJ'],['Boston','PE21 6SH'],['Skegness','PE25 3NR']],place:'Stamford'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
@@ -1204,9 +1208,9 @@ async function borderNote(la,lo,dist,el){
   const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&q.country==='England'&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
   const ldn=n=>seen[n].region==='London';
-  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:esc(n)});
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
   const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn);
-  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>seen[n].admin_county||''))];
+  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>seen[n].admin_county||(seen[n].pfa?'the '+seen[n].pfa+' Police area':'')))];
   const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');
   if(unc.length)tail.push(unc.every(Boolean)?`StreetLens does not cover ${unc.map(esc).join(' or ')} yet`:'StreetLens does not cover that force yet');
   el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts; ${tail.join(', and ')}.`;

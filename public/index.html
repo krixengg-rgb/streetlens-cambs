@@ -1,19 +1,19 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>StreetLens — local crime and area insights</title>
-<meta name="description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk or Norfolk. More police force areas are being added one at a time.">
+<meta name="description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk, Norfolk or Lincolnshire. More police force areas are being added one at a time.">
 <meta name="theme-color" content="#14213d">
 <link rel="canonical" href="https://krixengg-rgb.github.io/streetlens-cambs/public/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="StreetLens">
 <meta property="og:title" content="StreetLens — local crime and area insights">
-<meta property="og:description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk or Norfolk. More police force areas are being added one at a time.">
+<meta property="og:description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk, Norfolk or Lincolnshire. More police force areas are being added one at a time.">
 <meta property="og:url" content="https://krixengg-rgb.github.io/streetlens-cambs/public/">
 <meta property="og:image" content="https://krixengg-rgb.github.io/streetlens-cambs/public/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="StreetLens — local crime and area insights">
-<meta name="twitter:description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk or Norfolk. More police force areas are being added one at a time.">
+<meta name="twitter:description" content="Crime, outcomes, schools, GPs, transport and house prices for any postcode in Cambridgeshire &amp; Peterborough, Northamptonshire, Bedfordshire, Hertfordshire, Essex, Suffolk, Norfolk or Lincolnshire. More police force areas are being added one at a time.">
 <meta name="twitter:image" content="https://krixengg-rgb.github.io/streetlens-cambs/public/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -27,6 +27,7 @@
 <link rel="alternate" type="application/atom+xml" title="StreetLens Essex updates" href="feeds/essex/county.xml">
 <link rel="alternate" type="application/atom+xml" title="StreetLens Suffolk updates" href="feeds/suffolk/county.xml">
 <link rel="alternate" type="application/atom+xml" title="StreetLens Norfolk updates" href="feeds/norfolk/county.xml">
+<link rel="alternate" type="application/atom+xml" title="StreetLens Lincolnshire updates" href="feeds/lincolnshire/county.xml">
 <script>(()=>{const t=localStorage.getItem('sl-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;
 const u=new URLSearchParams(location.search).get('mode');
 const m=(u==='simple'||u==='advanced')?u:(localStorage.getItem('sl-mode')||'simple');
@@ -35,11 +36,11 @@ document.documentElement.dataset.mode=m;})()</script>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://api.postcodes.io" crossorigin>
 <link rel="dns-prefetch" href="https://tile.openstreetmap.org"><link rel="preconnect" href="https://a.tile.openstreetmap.org">
-<script>/* preload only the force this URL will show (not always Cambridgeshire) */(()=>{const q=new URLSearchParams(location.search),B={cambridgeshire:'',northamptonshire:'f/northamptonshire/',bedfordshire:'f/bedfordshire/',hertfordshire:'f/hertfordshire/',essex:'f/essex/',suffolk:'f/suffolk/',norfolk:'f/norfolk/'};
-const D={cambridgeshire:'cambridge east-cambridgeshire fenland huntingdonshire south-cambridgeshire peterborough',northamptonshire:'west-northamptonshire north-northamptonshire',bedfordshire:'bedford central-bedfordshire luton',hertfordshire:'broxbourne dacorum east-hertfordshire hertsmere north-hertfordshire st-albans stevenage three-rivers watford welwyn-hatfield',essex:'basildon braintree brentwood castle-point chelmsford colchester epping-forest harlow maldon rochford tendring uttlesford southend-on-sea thurrock',suffolk:'babergh ipswich mid-suffolk east-suffolk west-suffolk',norfolk:'breckland broadland great-yarmouth king-s-lynn-and-west-norfolk north-norfolk norwich south-norfolk'};
+<script>/* preload only the force this URL will show (not always Cambridgeshire) */(()=>{const q=new URLSearchParams(location.search),B={cambridgeshire:'',northamptonshire:'f/northamptonshire/',bedfordshire:'f/bedfordshire/',hertfordshire:'f/hertfordshire/',essex:'f/essex/',suffolk:'f/suffolk/',norfolk:'f/norfolk/',lincolnshire:'f/lincolnshire/'};
+const D={cambridgeshire:'cambridge east-cambridgeshire fenland huntingdonshire south-cambridgeshire peterborough',northamptonshire:'west-northamptonshire north-northamptonshire',bedfordshire:'bedford central-bedfordshire luton',hertfordshire:'broxbourne dacorum east-hertfordshire hertsmere north-hertfordshire st-albans stevenage three-rivers watford welwyn-hatfield',essex:'basildon braintree brentwood castle-point chelmsford colchester epping-forest harlow maldon rochford tendring uttlesford southend-on-sea thurrock',suffolk:'babergh ipswich mid-suffolk east-suffolk west-suffolk',norfolk:'breckland broadland great-yarmouth king-s-lynn-and-west-norfolk north-norfolk norwich south-norfolk',lincolnshire:'boston east-lindsey lincoln north-kesteven south-holland south-kesteven west-lindsey'};
 const pc=(q.get('pc')||'').toUpperCase().replace(/\s+/g,''),d=q.get('d');let f=B[q.get('f')]!=null?q.get('f'):null;
 if(!f&&d)f=Object.keys(D).find(k=>D[k].split(' ').includes(d));
-if(!f&&pc)f=/^(NR([1-9]|[12]\d|3[01])|PE3[0-8]|PE14|IP2[0-6])$/.test(pc.slice(0,-3))?'norfolk':/^(IP|CB[89]|CO10|NR3[2-5])/.test(pc)?'suffolk':/^(CB|PE)/.test(pc)?'cambridgeshire':/^NN/.test(pc)?'northamptonshire':/^(LU|MK4[0-5])/.test(pc)?'bedfordshire':/^(AL|WD|SG[1-4]|SG8|HP[1-4]|HP23|EN[6-8]|EN1[01]|CM23)/.test(pc)?'hertfordshire':/^(CM|CO|SS|RM1[5-9]|RM20|IG7|IG9|IG10|EN9|CB1[01])/.test(pc)?'essex':'';
+if(!f&&pc)f=/^(LN|NG3[1-4]|PE(9|1[0-2]|2[0-5])|DN21)$/.test(pc.slice(0,-3))?'lincolnshire':/^(NR([1-9]|[12]\d|3[01])|PE3[0-8]|PE14|IP2[0-6])$/.test(pc.slice(0,-3))?'norfolk':/^(IP|CB[89]|CO10|NR3[2-5])/.test(pc)?'suffolk':/^(CB|PE)/.test(pc)?'cambridgeshire':/^NN/.test(pc)?'northamptonshire':/^(LU|MK4[0-5])/.test(pc)?'bedfordshire':/^(AL|WD|SG[1-4]|SG8|HP[1-4]|HP23|EN[6-8]|EN1[01]|CM23)/.test(pc)?'hertfordshire':/^(CM|CO|SS|RM1[5-9]|RM20|IG7|IG9|IG10|EN9|CB1[01])/.test(pc)?'essex':'';
 if(f==null||(f===''&&!pc)){try{f=localStorage.getItem('sl-force')}catch{}if(B[f]==null)f='cambridgeshire'}
 if(!f)return;const l=n=>{const e=document.createElement('link');e.rel='preload';e.as='fetch';e.crossOrigin='anonymous';e.href='data/'+B[f]+n+'.json';document.head.appendChild(e)};
 l('summary');if(!pc&&!d&&!q.get('view')&&q.get('compare')==null)l('home_extras')})()</script>
