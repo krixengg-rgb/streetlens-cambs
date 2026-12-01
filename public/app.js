@@ -53,9 +53,13 @@ const FORCES=[
  {id:'nottinghamshire',name:'Nottinghamshire',short:'Nottinghamshire',base:'f/nottinghamshire/',police:'Nottinghamshire Police',alerts:['Notts Alerts','https://www.nottsalerts.co.uk/'],site:'https://www.nottinghamshire.police.uk/',
   las:['Nottinghamshire','Nottingham','Ashfield','Bassetlaw','Broxtowe','Gedling','Mansfield','Newark and Sherwood','Rushcliffe'],
   dists:['Nottingham','Ashfield','Bassetlaw','Broxtowe','Gedling','Mansfield','Newark and Sherwood','Rushcliffe'],
-  samples:[['Nottingham','NG1 5AW'],['Mansfield','NG18 1LG'],['Worksop','S80 1JA'],['Newark','NG24 1AW']],place:'Southwell'}];
+  samples:[['Nottingham','NG1 5AW'],['Mansfield','NG18 1LG'],['Worksop','S80 1JA'],['Newark','NG24 1AW']],place:'Southwell'},
+ {id:'derbyshire',name:'Derby & Derbyshire',short:'Derbyshire',base:'f/derbyshire/',police:'Derbyshire Constabulary',alerts:['Derbyshire Alert','https://www.derbyshirealert.co.uk/'],site:'https://www.derbyshire.police.uk/',
+  las:['Derbyshire','Derby','Amber Valley','Bolsover','Chesterfield','Derbyshire Dales','Erewash','High Peak','North East Derbyshire','South Derbyshire'],
+  dists:['Derby','Amber Valley','Bolsover','Chesterfield','Derbyshire Dales','Erewash','High Peak','North East Derbyshire','South Derbyshire'],
+  samples:[['Derby','DE1 2DT'],['Chesterfield','S40 1SG'],['Buxton','SK17 6BN'],['Swadlincote','DE11 8JJ']],place:'Matlock'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));

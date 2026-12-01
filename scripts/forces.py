@@ -462,7 +462,7 @@ FORCES = {
         "gias_las": ["Derbyshire", "Derby"],
         "naptan_areas": ["100", "109"],
         "pc_areas": ["DE", "S", "SK", "NG", "LE", "ST"],
-        "nhs_pc_re": r"^(DE|S1[78]|S2[01]|S4[0-5]|S80|SK1[37]|SK2[23]|NG1[06]|NG19|NG20)",
+        "nhs_pc_re": r"^(DE|S1[78]|S2[01]|S3[23]|S4[0-5]|S80|SK1[37]|SK2[23]|NG1[06]|NG19|NG20)",
         "bbox": (52.69, 53.55, -2.04, -1.16),
         "service_buffer_mi": 3,
         "collision_bbox": (52.69, 53.55, -2.04, -1.16),
