@@ -222,6 +222,47 @@ FORCES = {
         "min_stopsearch": 300,  # police.uk has no Suffolk stop and search after Nov 2025
         "alerts": ("Suffolk Connected", "https://www.suffolkconnected.org.uk/"),
     },
+    "norfolk": {
+        "name": "Norfolk",
+        "police": "Norfolk Constabulary",
+        "districts": {
+            "E07000146": ("King's Lynn and West Norfolk", ["A11", "A12", "A13", "A21", "A22", "A23", "A31", "A32", "A33"]),
+            "E07000143": ("Breckland", ["B11", "B12", "B13", "B21", "B22"]),
+            "E07000147": ("North Norfolk", ["C11", "C12", "C13", "C21", "C22", "C23", "C24"]),
+            "E07000149": ("South Norfolk", ["D11", "D12", "D13", "D14", "D15", "D21", "D22", "D23"]),
+            "E07000144": ("Broadland", ["E11", "E12", "E13", "E14", "E21", "E22", "E23"]),
+            "E07000148": ("Norwich", ["F11", "F21", "F31", "F41"]),
+            "E07000145": ("Great Yarmouth", ["G11", "G12", "G13", "G14", "G21", "G22", "G23", "G24", "G25"]),
+        },
+        # Norwich's police neighbourhoods take in suburbs in Broadland and South Norfolk, so district totals use
+        # each crime's nearest LSOA rather than its neighbourhood (as for Suffolk)
+        "district_by_point": True,
+        "lr_districts": {"KING'S LYNN AND WEST NORFOLK": "E07000146", "BRECKLAND": "E07000143", "NORTH NORFOLK": "E07000147", "SOUTH NORFOLK": "E07000149",
+                         "BROADLAND": "E07000144", "NORWICH": "E07000148", "GREAT YARMOUTH": "E07000145"},
+        "gias_las": ["Norfolk"],
+        "naptan_areas": ["290"],
+        "pc_areas": ["NR", "PE", "IP"],
+        "nhs_pc_re": r"^(NR|PE|IP)",
+        "bbox": (52.33, 53.00, 0.13, 1.78),
+        "service_buffer_mi": 3,
+        "collision_bbox": (52.33, 53.00, 0.13, 1.78),
+        "towns": ["Norwich", "Great Yarmouth", "King's Lynn", "Thetford", "Dereham", "Wymondham", "Gorleston-on-Sea", "Cromer", "Sheringham", "North Walsham",
+                  "Fakenham", "Swaffham", "Diss", "Attleborough", "Downham Market", "Hunstanton", "Aylsham", "Holt", "Wells-next-the-Sea", "Watton",
+                  "Caister-on-Sea", "Costessey", "Hellesdon", "Sprowston", "Taverham", "Drayton", "Thorpe St Andrew", "Hethersett", "Long Stratton", "Harleston",
+                  "Loddon", "Acle", "Stalham", "Reepham", "Poringland", "Brundall", "Hingham", "Wroxham", "Martham", "Heacham", "Mundesley", "Snettisham"],
+        "town_alias": {},
+        "min_crimes": 40000,
+        "lsoa_range": (500, 640),
+        "min_schools": 250,
+        "max_schools": 900,
+        "min_stops": 3000,
+        "max_stops": 14000,
+        "min_rail": 15,
+        "max_rail": 80,
+        "max_gp": 300,
+        "max_dentists": 500,
+        "alerts": ("My Neighbourhood Updates", "https://www.myneighbourhoodupdates.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
