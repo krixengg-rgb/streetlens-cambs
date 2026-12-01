@@ -29,7 +29,11 @@ const FORCES=[
  {id:'essex',name:'Essex',short:'Essex',base:'f/essex/',police:'Essex Police',alerts:['Essex Police Dispatch','https://www.essex.police.uk/police-forces/essex-police/areas/essex-police/au/about-us/dispatch'],site:'https://www.essex.police.uk/',
   las:['Essex','Southend-on-Sea','Thurrock','Basildon','Braintree','Brentwood','Castle Point','Chelmsford','Colchester','Epping Forest','Harlow','Maldon','Rochford','Tendring','Uttlesford'],
   dists:['Basildon','Braintree','Brentwood','Castle Point','Chelmsford','Colchester','Epping Forest','Harlow','Maldon','Rochford','Tendring','Uttlesford','Southend-on-Sea','Thurrock'],
-  samples:[['Chelmsford','CM1 1HT'],['Colchester','CO1 1JH'],['Southend','SS1 1DE'],['Basildon','SS14 1DL']],place:'Clacton'}];
+  samples:[['Chelmsford','CM1 1HT'],['Colchester','CO1 1JH'],['Southend','SS1 1DE'],['Basildon','SS14 1DL']],place:'Clacton'},
+ {id:'suffolk',name:'Suffolk',short:'Suffolk',base:'f/suffolk/',police:'Suffolk Constabulary',alerts:['Suffolk Connected','https://www.suffolkconnected.org.uk/'],site:'https://www.suffolk.police.uk/',
+  las:['Suffolk','Babergh','Ipswich','Mid Suffolk','East Suffolk','West Suffolk'],
+  dists:['Babergh','Ipswich','Mid Suffolk','East Suffolk','West Suffolk'],
+  samples:[['Ipswich','IP1 1DH'],['Bury St Edmunds','IP33 1BE'],['Lowestoft','NR32 1DH'],['Haverhill','CB9 8HF']],place:'Felixstowe'}];
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
@@ -771,11 +775,12 @@ function outTable(oc,id){const t=oc.reduce((a,b)=>a+b,0)||1;
  <table><thead><tr><th scope="col">Outcome</th><th class="n" scope="col">Crimes</th><th class="n" scope="col">Share</th></tr></thead><tbody>${S.outcomeBuckets.map((b,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${OCOL[i]};margin-right:8px"></span>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`}
 const SSOB=['Arrest','Summons / charged','Out-of-court resolution','No further action','Other'];
 function ssNear(SS,la,lo,rMi,w){return SS.filter(p=>hav(la,lo,p[0],p[1])<=rMi&&(w==null||p[2]>=S.months.length-w))}
+function ssGap(){if(!SS||!SS.length)return ''; let mx=-1; for(const p of SS)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
 function ssBlock(nearSS,w){const months=wMonths(w||12); const mon=months.map(()=>0), oc=[0,0,0,0,0], off=S.months.length-months.length;
  nearSS.forEach(p=>{const m=p[2]-off; if(m>=0&&m<months.length)mon[m]++; if(p.length>3&&p[3]>=0&&p[3]<oc.length)oc[p[3]]++});
  const hasOut=nearSS.some(p=>p.length>3); const t=oc.reduce((a,b)=>a+b,0)||1;
  return `<div class="card"><div class="row"><h3>Stop and search</h3>${tipI(F.police+' stops recorded with a location within the chosen radius and time window. Outcomes are as published; most stops result in no further action. This is not a crime rate.')}</div>
-  <p class="muted">${fmt(nearSS.length)} recorded in ${wLabel(w||12)}.</p>
+  <p class="muted">${fmt(nearSS.length)} recorded in ${wLabel(w||12)}.</p>${ssGap()}
   <div style="height:180px"><canvas id="sstrend" aria-label="Monthly stop and search"></canvas></div>
   ${hasOut?`<table><thead><tr><th>Outcome</th><th class="n">Count</th><th class="n">Share</th></tr></thead><tbody>${SSOB.map((b,i)=>`<tr><td>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(0)}%</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Outcome mix is not available for this extract.</p>'}
  </div>`}
@@ -1220,8 +1225,11 @@ async function routeForce(q){
  if(pc){try{const r=await pcLookup(pc.replace(/\s+/g,'').toUpperCase()); const of=r&&r.result&&forceOfDistrict(r.result.admin_district); if(of) return of}catch{}}
  return (pc||d)?F:(savedForce()||F);
 }
+/* a native select scales to every force in England and Wales and stays one line on a phone */
 function forceSwitch(extra){if(FORCES.length<2)return '';
- return `<nav class="fswitch" aria-label="Choose a police force area"><span class="lbl">Area:</span>${FORCES.map(f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<a class="chip${f===F?' on':''}" href="?${q}" data-q="${q}"${f===F?' aria-current="true"':''}>${esc(f.name)}</a>`}).join('')}<span class="muted">More areas are being added one force at a time.</span></nav>`}
+ const opts=[...FORCES].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>{const q='f='+f.id+(extra?'&'+extra:'');return `<option value="${q}"${f===F?' selected':''}>${esc(f.name)}</option>`}).join('');
+ return `<nav class="fswitch" aria-label="Choose a police force area"><label class="fsel-l"><span class="lbl">Area:</span><select class="fsel">${opts}</select></label><span class="muted">${FORCES.length} police force areas covered so far; more are being added one at a time.</span></nav>`}
+document.addEventListener('change',e=>{const s=e.target.closest('select.fsel');if(s)go(s.value)});
 function notCoveredMsg(){return `StreetLens covers ${esc(forcesList())} so far, and is adding other police force areas one at a time. This postcode is not covered yet. Try one of these instead:`}
 function render(){hideTip();killCharts();if(map){map.remove();map=null}{const ep=window._earlyP;window._earlyP=null;if(ep)ep.then(E=>{if(E&&!E.adopted)E.m.remove()})}
  _routeGen++;const g=_routeGen;

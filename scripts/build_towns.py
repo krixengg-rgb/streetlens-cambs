@@ -49,6 +49,10 @@ def main():
         qn = forces.CFG.get("town_alias", {}).get(name, name)  # e.g. Benfleet is "South Benfleet" in OS Open Names
         res = get("https://api.postcodes.io/places?limit=10&q=" + urllib.parse.quote(qn))["result"] or []
         hit = next((x for x in res if x["name_1"] == qn and x["local_type"] in ("Town", "City", "Village") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
+        b = forces.CFG.get("bbox")
+        if hit and b and not (b[0] <= hit["latitude"] <= b[1] and b[2] <= hit["longitude"] <= b[3]):
+            # same name elsewhere (e.g. Eye near Peterborough vs Eye in Suffolk): take the one inside this force
+            hit = next((x for x in res if x["name_1"] == qn and b[0] <= x["latitude"] <= b[1] and b[2] <= x["longitude"] <= b[3]), None)
         if not hit:  # e.g. Kings Langley is an "Other Settlement" in OS Open Names
             hit = next((x for x in res if x["name_1"] == qn and x["local_type"] in ("Other Settlement", "Suburban Area") and ((x.get("county_unitary") in LAS) or (x.get("district_borough") in LAS))), None)
         if not hit:

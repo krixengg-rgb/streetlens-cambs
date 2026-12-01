@@ -18,7 +18,7 @@ print("sanity check for", forces.NAME, "in", NEW)
 
 RANGES = {
     "points.json": (MINC, C.get("max_crimes", 150000)),
-    "stopsearch.json": (800, C.get("max_stopsearch", 20000)),
+    "stopsearch.json": (C.get("min_stopsearch", 800), C.get("max_stopsearch", 20000)),
     "gp.json": (40, C.get("max_gp", 300)),
     "dentists.json": (40, C.get("max_dentists", 400)),
     "schools.json": (C["min_schools"], C.get("max_schools", 800)),

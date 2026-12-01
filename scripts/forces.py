@@ -219,6 +219,7 @@ FORCES = {
         "max_rail": 80,
         "max_gp": 300,
         "max_dentists": 500,
+        "min_stopsearch": 300,  # police.uk has no Suffolk stop and search after Nov 2025
         "alerts": ("Suffolk Connected", "https://www.suffolkconnected.org.uk/"),
     },
 }

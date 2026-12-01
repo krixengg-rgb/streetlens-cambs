@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>StreetLens — East Suffolk</title>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=east-suffolk" rel="alternate"/>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/suffolk/east-suffolk.xml" rel="self"/>
+  <id>https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/suffolk/east-suffolk.xml</id>
+  <updated>2026-12-01T00:00:00Z</updated>
+  <author><name>StreetLens</name></author>
+  <subtitle>Open crime and area figures for Suffolk. Not an official police alert service.</subtitle>
+  <entry>
+    <title>StreetLens — East Suffolk: data updated</title>
+    <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=east-suffolk"/>
+    <id>https://krixengg-rgb.github.io/streetlens-cambs/public/?d=east-suffolk#update-2026-12-01</id>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>East Suffolk: 14,300 recorded crimes in the 12 months 2025-10 to 2026-09 (57.2 per 1,000). Year-on-year +1.9%. Police-recorded, anonymised locations.</summary>
+  </entry>
+</feed>

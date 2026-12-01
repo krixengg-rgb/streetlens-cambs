@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>StreetLens — West Suffolk</title>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=west-suffolk" rel="alternate"/>
+  <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/suffolk/west-suffolk.xml" rel="self"/>
+  <id>https://krixengg-rgb.github.io/streetlens-cambs/public/feeds/f/suffolk/west-suffolk.xml</id>
+  <updated>2026-12-01T00:00:00Z</updated>
+  <author><name>StreetLens</name></author>
+  <subtitle>Open crime and area figures for Suffolk. Not an official police alert service.</subtitle>
+  <entry>
+    <title>StreetLens — West Suffolk: data updated</title>
+    <link href="https://krixengg-rgb.github.io/streetlens-cambs/public/?d=west-suffolk"/>
+    <id>https://krixengg-rgb.github.io/streetlens-cambs/public/?d=west-suffolk#update-2026-12-01</id>
+    <updated>2026-12-01T00:00:00Z</updated>
+    <summary>West Suffolk: 11,136 recorded crimes in the 12 months 2025-10 to 2026-09 (58.8 per 1,000). Year-on-year -3.0%. Police-recorded, anonymised locations.</summary>
+  </entry>
+</feed>
