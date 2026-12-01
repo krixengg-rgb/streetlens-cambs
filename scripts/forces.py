@@ -579,8 +579,8 @@ FORCES = {
         "bbox": (52.33, 52.70, -2.22, -1.41),
         "service_buffer_mi": 2,
         "collision_bbox": (52.33, 52.70, -2.22, -1.41),
-        "towns": ["Birmingham", "Coventry", "Wolverhampton", "Dudley", "West Bromwich", "Walsall", "Solihull", "Sutton Coldfield", "Halesowen", "Stourbridge", "Smethwick", "Oldbury", "Wednesbury", "Tipton", "Bilston", "Willenhall", "Bloxwich", "Brierley Hill", "Darlaston", "Aldridge", "Brownhills", "Kingswinford", "Sedgley", "Wednesfield", "Tettenhall", "Cradley Heath", "Rowley Regis", "Erdington", "Kings Heath", "Selly Oak", "Northfield", "Acocks Green", "Shirley", "Chelmsley Wood", "Knowle", "Balsall Common", "Meriden", "Harborne", "Handsworth", "Small Heath", "Sparkhill", "Moseley", "Kingstanding", "Longbridge", "Castle Bromwich", "Kingswood", "Earlsdon", "Foleshill", "Tile Hill", "Willenhall Coventry"],
-        "town_alias": {},
+        "towns": ["Birmingham", "Coventry", "Wolverhampton", "Dudley", "West Bromwich", "Walsall", "Solihull", "Sutton Coldfield", "Halesowen", "Stourbridge", "Smethwick", "Oldbury", "Wednesbury", "Tipton", "Bilston", "Willenhall", "Bloxwich", "Brierley Hill", "Darlaston", "Aldridge", "Brownhills", "Kingswinford", "Sedgley", "Wednesfield", "Tettenhall", "Cradley Heath", "Rowley Regis", "Erdington", "Kings Heath", "Selly Oak", "Northfield", "Acocks Green", "Shirley", "Chelmsley Wood", "Knowle", "Balsall Common", "Meriden", "Harborne", "Handsworth", "Small Heath", "Sparkhill", "Moseley", "Kingstanding", "Longbridge", "Castle Bromwich", "Digbeth", "Bearwood", "Earlsdon", "Foleshill", "Tile Hill"],
+        "town_alias": {"Sutton Coldfield": "Royal Sutton Coldfield", "Kings Heath": "King's Heath"},
         "min_crimes": 220000,
         "max_crimes": 700000,
         "lsoa_range": (1550, 1800),
@@ -592,6 +592,9 @@ FORCES = {
         "max_rail": 200,
         "max_gp": 900,
         "max_dentists": 1300,
+        # dense: 0.05-degree point tiles reached ~660 KB in central Birmingham, so use 0.02 (B4 page loads ~45% fewer points)
+        "tile_cell": 0.02,
+        "max_stopsearch": 60000,  # ~25k located records a year, far more than smaller forces
         "alerts": ("WMNow", "https://www.wmnow.co.uk/"),
     },
 }
