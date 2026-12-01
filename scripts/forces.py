@@ -516,6 +516,46 @@ FORCES = {
         "min_stopsearch": 0,  # Warwickshire publishes stop and search to police.uk with no locations at all
         "alerts": ("Warwickshire Connected", "https://www.warwickshireconnected.com/"),
     },
+    "staffordshire": {
+        "name": "Staffordshire & Stoke-on-Trent",
+        "police": "Staffordshire Police",
+        "districts": {
+            "E06000021": ("Stoke-on-Trent", ["SC0", "SC1", "SC2", "SC3", "SC4", "SC5", "SC6", "SC7", "SC8", "SC9", "SCA", "SCB", "SCC", "SCD", "SCE", "SCF", "SG0", "SG1", "SG2", "SG3", "SG4", "SG5", "SG6", "SG7", "SG8", "SG9", "SGA", "SGB", "SGC", "SGD"]),
+            "E07000192": ("Cannock Chase", ["WV0", "WV1", "WV2", "WV3", "WV4", "WV5", "WV6", "WV7"]),
+            "E07000193": ("East Staffordshire", ["EP0", "EP1", "EP2", "EP3", "EP4", "EP5", "EP6", "EP7", "EP8"]),
+            "E07000194": ("Lichfield", ["ER0", "ER1", "ER2", "ER3", "ER4", "ER5", "ER6", "ER7", "ER8"]),
+            "E07000195": ("Newcastle-under-Lyme", ["NB0", "NB1", "NB2", "NB3", "NB4", "NB5", "NB6", "NB7"]),
+            "E07000196": ("South Staffordshire", ["WX0", "WX1", "WX2", "WX3", "WX4", "WX5", "WX6", "WX7", "WX8"]),
+            "E07000197": ("Stafford", ["WM0", "WM1", "WM2", "WM3", "WM4", "WM5", "WM6", "WM7", "WM8"]),
+            "E07000198": ("Staffordshire Moorlands", ["NA0", "NA1", "NA2", "NA3", "NA4", "NA7", "NA8"]),
+            "E07000199": ("Tamworth", ["EW0", "EW1", "EW2", "EW4", "EW5", "EW6", "EW7", "EW8"]),
+        },
+        # Stoke's neighbourhoods run into Newcastle-under-Lyme and Staffordshire Moorlands edges, so district totals
+        # use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"STOKE-ON-TRENT": "E06000021", "CANNOCK CHASE": "E07000192", "EAST STAFFORDSHIRE": "E07000193", "LICHFIELD": "E07000194", "NEWCASTLE-UNDER-LYME": "E07000195", "SOUTH STAFFORDSHIRE": "E07000196", "STAFFORD": "E07000197", "STAFFORDSHIRE MOORLANDS": "E07000198", "TAMWORTH": "E07000199", "CITY OF STOKE-ON-TRENT": "E06000021"},
+        "gias_las": ["Staffordshire", "Stoke-on-Trent"],
+        "naptan_areas": ["380", "389"],
+        "pc_areas": ["ST", "WS", "DE", "B", "WV", "DY", "SK", "CW", "TF"],
+        "nhs_pc_re": r"^(ST|WS|DE1[3-5]|DE6|B7[4-9]|WV[5-9]|WV1[01]|DY[37]|SK17)",
+        "bbox": (52.42, 53.23, -2.48, -1.58),
+        "service_buffer_mi": 3,
+        "collision_bbox": (52.42, 53.23, -2.48, -1.58),
+        "towns": ["Hanley", "Stafford", "Newcastle-under-Lyme", "Burton upon Trent", "Tamworth", "Lichfield", "Cannock", "Longton", "Burslem", "Tunstall", "Fenton", "Rugeley", "Burntwood", "Leek", "Stone", "Uttoxeter", "Kidsgrove", "Biddulph", "Hednesford", "Cheadle", "Penkridge", "Codsall", "Wombourne", "Perton", "Kinver", "Eccleshall", "Great Wyrley", "Cheslyn Hay", "Norton Canes", "Fazeley", "Wilnecote", "Barton-under-Needwood", "Alrewas", "Tutbury", "Rolleston on Dove", "Audley", "Madeley", "Loggerheads", "Werrington", "Cheddleton", "Blythe Bridge", "Barlaston", "Shenstone", "Armitage", "Brewood", "Featherstone", "Chasetown", "Branston", "Meir", "Trentham"],
+        "town_alias": {},
+        "min_crimes": 60000,
+        "max_crimes": 200000,
+        "lsoa_range": (620, 820),
+        "min_schools": 300,
+        "max_schools": 1100,
+        "min_stops": 4000,
+        "max_stops": 16000,
+        "min_rail": 10,
+        "max_rail": 130,  # bbox takes in Black Country, Crewe and Derby-edge stations near the border
+        "max_gp": 350,
+        "max_dentists": 500,
+        "alerts": ("Staffordshire Smart Alert", "https://www.staffordshiresmartalert.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
