@@ -81,6 +81,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       F: ${{ matrix.force }}
+      SL_FORCE: ${{ matrix.force }}   # every step (including the newer-month check) reads this force's paths
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
