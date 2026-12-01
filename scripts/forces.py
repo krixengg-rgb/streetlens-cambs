@@ -480,6 +480,41 @@ FORCES = {
         "max_dentists": 500,
         "alerts": ("Derbyshire Alert", "https://www.derbyshirealert.co.uk/"),
     },
+    "warwickshire": {
+        "name": "Warwickshire",
+        "police": "Warwickshire Police",
+        "districts": {
+            "E07000218": ("North Warwickshire", ["nwe", "nwn", "nws", "nww"]),
+            "E07000219": ("Nuneaton and Bedworth", ["be", "bw", "nc", "ne", "nn", "ns", "nw"]),
+            "E07000220": ("Rugby", ["rrc", "rrn", "rrs", "rtc", "rte", "rtn", "rtw"]),
+            "E07000221": ("Stratford-on-Avon", ["an", "as", "ship", "sou", "st", "well"]),
+            "E07000222": ("Warwick", ["KEN", "lsn", "lss", "lstc", "whit", "wrc", "wre", "wrw"]),
+        },
+        # a few neighbourhoods straddle council lines (e.g. Warwick Rural East/West, North Warwickshire edges
+        # against Nuneaton), so district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"NORTH WARWICKSHIRE": "E07000218", "NUNEATON AND BEDWORTH": "E07000219", "RUGBY": "E07000220", "STRATFORD-ON-AVON": "E07000221", "WARWICK": "E07000222"},
+        "gias_las": ["Warwickshire"],
+        "naptan_areas": ["420"],
+        "pc_areas": ["CV", "B", "GL", "OX", "LE", "NN", "WR"],
+        "nhs_pc_re": r"^(CV|B4[69]|B50|B7[689]|B80|B9[45]|GL5[56]|OX1[57]|OX7|WR11)",
+        "bbox": (51.95, 52.70, -2.00, -1.17),
+        "service_buffer_mi": 3,
+        "collision_bbox": (51.95, 52.70, -2.00, -1.17),
+        "towns": ["Nuneaton", "Rugby", "Leamington Spa", "Warwick", "Bedworth", "Stratford-upon-Avon", "Kenilworth", "Atherstone", "Coleshill", "Whitnash", "Southam", "Alcester", "Shipston-on-Stour", "Polesworth", "Kingsbury", "Wellesbourne", "Studley", "Bulkington", "Dordon", "Water Orton", "Hartshill", "Henley-in-Arden", "Bidford-on-Avon", "Kineton", "Long Itchington", "Dunchurch", "Wolston", "Brinklow", "Binley Woods", "Ryton-on-Dunsmore", "Cubbington", "Bishop's Tachbrook", "Harbury", "Wolvey", "Mancetter", "Baddesley Ensor", "Ansley", "Hampton Magna", "Lapworth", "Bishops Itchington", "Clifton upon Dunsmore", "Long Lawford", "Galley Common"],
+        "town_alias": {"Leamington Spa": "Royal Leamington Spa"},
+        "min_crimes": 35000,
+        "lsoa_range": (300, 420),
+        "min_schools": 150,
+        "max_schools": 700,
+        "min_stops": 2000,
+        "max_stops": 9000,
+        "min_rail": 5,
+        "max_rail": 45,
+        "max_gp": 250,
+        "max_dentists": 400,
+        "alerts": ("Warwickshire Connected", "https://www.warwickshireconnected.com/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
