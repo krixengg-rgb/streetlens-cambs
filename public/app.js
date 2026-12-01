@@ -41,9 +41,13 @@ const FORCES=[
  {id:'lincolnshire',name:'Lincolnshire',short:'Lincolnshire',base:'f/lincolnshire/',police:'Lincolnshire Police',alerts:['Lincolnshire Alert','https://www.lincolnshirealert.co.uk/'],site:'https://www.lincs.police.uk/',
   las:['Lincolnshire','Boston','East Lindsey','Lincoln','North Kesteven','South Holland','South Kesteven','West Lindsey'],
   dists:['Boston','East Lindsey','Lincoln','North Kesteven','South Holland','South Kesteven','West Lindsey'],
-  samples:[['Lincoln','LN1 1DD'],['Grantham','NG31 6LJ'],['Boston','PE21 6SH'],['Skegness','PE25 3NR']],place:'Stamford'}];
+  samples:[['Lincoln','LN1 1DD'],['Grantham','NG31 6LJ'],['Boston','PE21 6SH'],['Skegness','PE25 3NR']],place:'Stamford'},
+ {id:'leicestershire',name:'Leicester, Leicestershire & Rutland',short:'Leicestershire',base:'f/leicestershire/',police:'Leicestershire Police',alerts:['Neighbourhood Link','https://www.neighbourhoodlink.co.uk/'],site:'https://www.leics.police.uk/',
+  las:['Leicestershire','Leicester','Rutland','Blaby','Charnwood','Harborough','Hinckley and Bosworth','Melton','North West Leicestershire','Oadby and Wigston'],
+  dists:['Leicester','Blaby','Charnwood','Harborough','Hinckley and Bosworth','Melton','North West Leicestershire','Oadby and Wigston','Rutland'],
+  samples:[['Leicester','LE1 5YA'],['Loughborough','LE11 3AF'],['Hinckley','LE10 0AA'],['Oakham','LE15 6RB']],place:'Melton Mowbray'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
