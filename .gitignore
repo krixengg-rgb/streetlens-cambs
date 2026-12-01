@@ -3,3 +3,9 @@ node_modules/
 scripts/__pycache__/
 __pycache__/
 *.pyc
+
+# built data lives on the data-store release (scripts/pull_data.sh); the Action deploys it
+public/data/
+public/feeds/
+public/districts/
+public/sitemap.xml
