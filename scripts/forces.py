@@ -293,7 +293,7 @@ FORCES = {
                   "Woodhall Spa", "Coningsby", "Ruskington", "Bracebridge Heath", "Nettleham", "Welton", "Waddington", "Cherry Willingham", "Saxilby",
                   "Caistor", "Sutton-on-Sea", "Chapel St Leonards", "Ingoldmells", "Wainfleet All Saints", "Deeping St James", "Heckington",
                   "Metheringham", "Washingborough", "Sutton Bridge", "Kirton", "Wragby", "Billingborough"],
-        "town_alias": {},
+        "town_alias": {"Sutton-on-Sea": "Sutton on Sea"},
         "min_crimes": 35000,
         "lsoa_range": (420, 560),
         "min_schools": 250,
