@@ -52,7 +52,7 @@ def main():
         name=next(n for n in z.namelist() if n.endswith('RoFRS_PostcodesAtRisk.csv'))
         areas=tuple(forces.CFG['pc_areas'])
         with z.open(name) as fh:
-            rows=[r for r in csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8-sig')) if (r['PC'] or '').strip().upper().startswith(areas)]
+            rows=[r for r in csv.DictReader(io.TextIOWrapper(fh, encoding='utf-8-sig')) if forces.in_pc_areas((r['PC'] or '').strip().upper())]
         keep=forces.postcode_filter({(r['PC'] or '').strip().upper().replace(' ','')[:-3] for r in rows})
         if True:
             flood={}

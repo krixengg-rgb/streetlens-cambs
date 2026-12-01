@@ -401,6 +401,46 @@ FORCES = {
         "max_stopsearch": 40000,
         "alerts": ("Thames Valley Alert", "https://www.thamesvalleyalert.co.uk/"),
     },
+    "nottinghamshire": {
+        "name": "Nottinghamshire",
+        "police": "Nottinghamshire Police",
+        "districts": {
+            "E06000018": ("Nottingham", ["31-38", "31-39", "31-40", "31-41", "31-42", "31-43", "31-44", "31-45", "31-46", "31-47", "31-48", "31-49", "31-50", "31-51", "31-52", "31-53", "31-54", "31-55", "31-56", "31-57"]),
+            "E07000170": ("Ashfield", ["31-1", "31-2", "31-3", "31-4"]),
+            "E07000171": ("Bassetlaw", ["31-10", "31-11", "31-12", "31-13", "31-14", "31-15"]),
+            "E07000172": ("Broxtowe", ["31-32", "31-33", "31-34", "31-35", "31-36", "31-37"]),
+            "E07000173": ("Gedling", ["31-27", "31-28", "31-29", "31-30", "31-31"]),
+            "E07000174": ("Mansfield", ["31-5", "31-6", "31-7", "31-8", "31-9"]),
+            "E07000175": ("Newark and Sherwood", ["31-16", "31-17", "31-18", "31-19", "31-20", "31-21"]),
+            "E07000176": ("Rushcliffe", ["31-22", "31-23", "31-24", "31-25", "31-26"]),
+        },
+        # Nottingham city neighbourhoods run into Gedling, Broxtowe and Rushcliffe suburbs (Arnold, Carlton,
+        # Beeston, West Bridgford edges), so district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"NOTTINGHAM": "E06000018", "CITY OF NOTTINGHAM": "E06000018", "ASHFIELD": "E07000170", "BASSETLAW": "E07000171",
+                         "BROXTOWE": "E07000172", "GEDLING": "E07000173", "MANSFIELD": "E07000174", "NEWARK AND SHERWOOD": "E07000175",
+                         "RUSHCLIFFE": "E07000176"},
+        "gias_las": ["Nottinghamshire", "Nottingham"],
+        "naptan_areas": ["330", "339"],
+        "pc_areas": ["NG", "S", "DN", "LE", "DE", "LN"],
+        "nhs_pc_re": r"^(NG|S8|DN|LE1[12]|DE|LN)",
+        "bbox": (52.78, 53.51, -1.35, -0.66),
+        "service_buffer_mi": 3,
+        "collision_bbox": (52.78, 53.51, -1.35, -0.66),
+        "towns": ["Nottingham", "Mansfield", "Worksop", "Newark-on-Trent", "Sutton-in-Ashfield", "Beeston", "Hucknall", "Arnold", "Carlton", "West Bridgford", "Kirkby-in-Ashfield", "Retford", "Eastwood", "Stapleford", "Mansfield Woodhouse", "Bulwell", "Clifton", "Bingham", "Southwell", "Ollerton", "Edwinstowe", "Rainworth", "Clipstone", "Market Warsop", "Harworth", "Cotgrave", "Keyworth", "Ruddington", "Radcliffe on Trent", "East Leake", "Calverton", "Ravenshead", "Kimberley", "Chilwell", "Toton", "Netherfield", "Burton Joyce", "Blidworth", "Bilsthorpe", "Tuxford", "Collingham", "Balderton", "Selston", "Huthwaite", "Forest Town", "Lowdham", "Misterton", "Carlton in Lindrick"],
+        "town_alias": {},
+        "min_crimes": 70000,
+        "lsoa_range": (620, 820),
+        "min_schools": 300,
+        "max_schools": 1000,
+        "min_stops": 3000,
+        "max_stops": 14000,
+        "min_rail": 5,
+        "max_rail": 60,
+        "max_gp": 300,
+        "max_dentists": 500,
+        "alerts": ("Notts Alerts", "https://www.nottsalerts.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
@@ -439,6 +479,18 @@ def in_bbox(lat, lon, pad=0.0):
 _OC = None
 
 
+def in_pc_areas(pc):
+    """True if a postcode/outcode is in one of this force's postcode areas. The area letters must be
+    followed by a digit, so a one-letter area like S (Worksop S80/S81) does not also match SA, SN, SW..."""
+    import re
+    global _AREA_RE
+    try:
+        rx = _AREA_RE
+    except NameError:
+        rx = _AREA_RE = re.compile(r"^(" + "|".join(CFG["pc_areas"]) + r")\d")
+    return bool(rx.match(pc or ""))
+
+
 def postcode_filter(candidates):
     """Return f(pc_without_space) -> bool for postcodes in this force.
 
@@ -448,13 +500,13 @@ def postcode_filter(candidates):
     global _OC
     areas = tuple(CFG["pc_areas"])
     if CFG.get("pc_whole_areas"):
-        return lambda pc: pc.startswith(areas)
+        return in_pc_areas
     if True:
         import json, urllib.request, time
         cf = os.path.join(RAW, "outcodes.json")
         cache = json.load(open(cf)) if os.path.exists(cf) else {}
         names = {v[0] for v in DIST.values()}
-        todo = sorted({c for c in candidates if c and c.startswith(areas) and c not in cache})
+        todo = sorted({c for c in candidates if c and in_pc_areas(c) and c not in cache})
         for oc in todo:
             for i in range(4):
                 try:
