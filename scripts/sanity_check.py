@@ -240,6 +240,19 @@ if tw not in (None, "__EMPTY__") and isinstance(tw, dict):
             errs.append(f"towns.json bad row {x.get('name')}")
             break
 
+# Stage T: every district needs a real population, and every area layer must exist (never zeros or blanks)
+for d in summary["districts"]:
+    if not d.get("population") or d["population"] < 10000:
+        errs.append(f"district {d.get('name')} population {d.get('population')} missing or implausible")
+for name, lo in (("greenspace.json", 100), ("imd.json", 50), ("flood.json", 50), ("broadband.json", 50)):
+    x = load(NEW, name)
+    if x in (None, "__EMPTY__"):
+        errs.append(f"{name} missing or empty")
+    else:
+        n = len(x) if isinstance(x, list) else len(x.get("pc") or x.get("lsoa") or x.get("sectors") or x)
+        if n < lo:
+            errs.append(f"{name} has only {n} rows")
+
 if errs:
     for e in errs:
         print("SANITY FAIL:", e, file=sys.stderr)
