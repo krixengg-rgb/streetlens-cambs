@@ -79,7 +79,7 @@ jobs:
           python3 scripts/fetch_national.py
           # one pass per police force area (see scripts/forces.py); Cambridgeshire keeps public/data,
           # other forces write to public/data/f/<force>/ and public/feeds/<force>/
-          for SL_FORCE in cambridgeshire northamptonshire bedfordshire hertfordshire essex; do
+          for SL_FORCE in cambridgeshire northamptonshire bedfordshire hertfordshire essex suffolk; do
             export SL_FORCE
             echo "::group::$SL_FORCE"
             if [ "${FORCE_REFRESH:-0}" = "1" ]; then
@@ -98,6 +98,7 @@ jobs:
             python3 scripts/build_home_extras.py || echo "home extras skipped/failed (non-fatal)"
             python3 scripts/build_prev_tiles.py
             python3 scripts/build_towns.py || echo "towns refresh skipped/failed (non-fatal)"
+            python3 scripts/build_greenspace.py || echo "greenspace refresh skipped/failed (non-fatal)"
             python3 scripts/sanity_check.py /tmp/prev-data
             echo "::endgroup::"
           done
@@ -156,7 +157,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json
-          for p in ("public/data/summary.json", "public/data/f/northamptonshire/summary.json", "public/data/f/bedfordshire/summary.json", "public/data/f/hertfordshire/summary.json", "public/data/f/essex/summary.json"):
+          for p in ("public/data/summary.json", "public/data/f/northamptonshire/summary.json", "public/data/f/bedfordshire/summary.json", "public/data/f/hertfordshire/summary.json", "public/data/f/essex/summary.json", "public/data/f/suffolk/summary.json"):
               s=json.load(open(p))
               print(f"{s['overview']['name']}: {s['months'][0]} → {s['months'][-1]}, generated {s['generated']}, crimes {s['overview']['total']}")
           PY

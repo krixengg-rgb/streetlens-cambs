@@ -30,15 +30,51 @@ KEEP = {
     "Cemetery": "Cemetery",
 }
 
+def grid_letters(e, n):
+    """OSGB 100 km square letters (e.g. TL) for an easting/northing in metres."""
+    e100, n100 = int(e // 100000), int(n // 100000)
+    l1 = (19 - n100) - (19 - n100) % 5 + (e100 + 10) // 5
+    l2 = (19 - n100) * 5 % 25 + e100 % 5
+    if l1 > 7: l1 += 1
+    if l2 > 7: l2 += 1
+    return chr(l1 + 65) + chr(l2 + 65)
+
+
+def ensure_tiles(lat0, lat1, lon0, lon1):
+    """Download (once) every OS Open Greenspace 100 km tile the force bbox touches. Keyless OS OpenData, OGL."""
+    import urllib.request, zipfile
+    to_bng = Transformer.from_crs(4326, 27700, always_xy=True)
+    sq = set()
+    for k in range(11):
+        for m in range(11):
+            e, n = to_bng.transform(lon0 + (lon1 - lon0) * m / 10, lat0 + (lat1 - lat0) * k / 10)
+            sq.add(grid_letters(e, n))
+    zdir = ROOT / "raw" / "greenspace"
+    zdir.mkdir(parents=True, exist_ok=True)
+    for s in sorted(sq):
+        z = zdir / f"opgrsp_essh_{s.lower()}.zip"
+        if not z.exists():
+            url = f"https://api.os.uk/downloads/v1/products/OpenGreenspace/downloads?area={s}&format=ESRI%C2%AE+Shapefile&redirect"
+            print("download greenspace", s)
+            z.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreetLens/1.0"}), timeout=300).read())
+        dest = UNPACKED / f"OS Open Greenspace (ESRI Shape File) {s}"
+        if not dest.exists():
+            with zipfile.ZipFile(z) as zf:
+                zf.extractall(dest)
+    return sq
+
+
 def main():
     pts = json.loads((Path(forces.OUT) / "points.json").read_text())
     lats = [p[0] for p in pts]
     lons = [p[1] for p in pts]
     lat0, lat1 = min(lats) - 0.08, max(lats) + 0.08
     lon0, lon1 = min(lons) - 0.12, max(lons) + 0.12
+    sq = sorted(ensure_tiles(lat0, lat1, lon0, lon1))
+    print("greenspace tiles", sq)
     to_wgs = Transformer.from_crs(27700, 4326, always_xy=True)
     seen, out, funcs = set(), [], Counter()
-    for shp in UNPACKED.rglob("*_GreenspaceSite.shp"):
+    for shp in (f for s in sq for f in (UNPACKED / f"OS Open Greenspace (ESRI Shape File) {s}").rglob("*_GreenspaceSite.shp")):
         r = shapefile.Reader(str(shp), encoding="latin-1")
         names = [f[0] for f in r.fields[1:]]
         for sr in r.iterShapeRecords():
@@ -61,6 +97,8 @@ def main():
             name = (rec.get("distName1") or rec.get("distName2") or "").strip()
             out.append([round(lat, 5), round(lon, 5), name or KEEP[fn], KEEP[fn]])
             funcs[KEEP[fn]] += 1
+    if len(out) < 100:
+        raise SystemExit(f"only {len(out)} greenspace sites; not writing greenspace.json")
     out.sort(key=lambda p: (p[3], p[2]))
     OUT.write_text(json.dumps(out, separators=(",", ":")))
     print("sites", len(out), "bytes", OUT.stat().st_size, dict(funcs))
