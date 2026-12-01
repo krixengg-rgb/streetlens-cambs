@@ -49,9 +49,13 @@ const FORCES=[
  {id:'thames-valley',name:'Thames Valley (Berkshire, Buckinghamshire & Oxfordshire)',short:'Thames Valley',base:'f/thames-valley/',police:'Thames Valley Police',alerts:['Thames Valley Alert','https://www.thamesvalleyalert.co.uk/'],site:'https://www.thamesvalley.police.uk/',
   las:['Berkshire','Oxfordshire','Buckinghamshire','Milton Keynes','West Berkshire','Bracknell Forest','Windsor and Maidenhead','Wokingham','Reading','Slough','Cherwell','Oxford','South Oxfordshire','Vale of White Horse','West Oxfordshire'],
   dists:['Buckinghamshire','Milton Keynes','West Berkshire','Bracknell Forest','Windsor and Maidenhead','Wokingham','Reading','Slough','Cherwell','Oxford','South Oxfordshire','Vale of White Horse','West Oxfordshire'],
-  samples:[['Oxford','OX1 1DP'],['Reading','RG1 1JX'],['Milton Keynes','MK9 3EP'],['High Wycombe','HP11 2AX']],place:'Banbury'}];
+  samples:[['Oxford','OX1 1DP'],['Reading','RG1 1JX'],['Milton Keynes','MK9 3EP'],['High Wycombe','HP11 2AX']],place:'Banbury'},
+ {id:'nottinghamshire',name:'Nottinghamshire',short:'Nottinghamshire',base:'f/nottinghamshire/',police:'Nottinghamshire Police',alerts:['Notts Alerts','https://www.nottsalerts.co.uk/'],site:'https://www.nottinghamshire.police.uk/',
+  las:['Nottinghamshire','Nottingham','Ashfield','Bassetlaw','Broxtowe','Gedling','Mansfield','Newark and Sherwood','Rushcliffe'],
+  dists:['Nottingham','Ashfield','Bassetlaw','Broxtowe','Gedling','Mansfield','Newark and Sherwood','Rushcliffe'],
+  samples:[['Nottingham','NG1 5AW'],['Mansfield','NG18 1LG'],['Worksop','S80 1JA'],['Newark','NG24 1AW']],place:'Southwell'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands'};
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));

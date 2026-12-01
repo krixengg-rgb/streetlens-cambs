@@ -428,7 +428,7 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (52.78, 53.51, -1.35, -0.66),
         "towns": ["Nottingham", "Mansfield", "Worksop", "Newark-on-Trent", "Sutton-in-Ashfield", "Beeston", "Hucknall", "Arnold", "Carlton", "West Bridgford", "Kirkby-in-Ashfield", "Retford", "Eastwood", "Stapleford", "Mansfield Woodhouse", "Bulwell", "Clifton", "Bingham", "Southwell", "Ollerton", "Edwinstowe", "Rainworth", "Clipstone", "Market Warsop", "Harworth", "Cotgrave", "Keyworth", "Ruddington", "Radcliffe on Trent", "East Leake", "Calverton", "Ravenshead", "Kimberley", "Chilwell", "Toton", "Netherfield", "Burton Joyce", "Blidworth", "Bilsthorpe", "Tuxford", "Collingham", "Balderton", "Selston", "Huthwaite", "Forest Town", "Lowdham", "Misterton", "Carlton in Lindrick"],
-        "town_alias": {},
+        "town_alias": {"Sutton-in-Ashfield": "Sutton in Ashfield"},
         "min_crimes": 70000,
         "lsoa_range": (620, 820),
         "min_schools": 300,
