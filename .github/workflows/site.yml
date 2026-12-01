@@ -1,0 +1,171 @@
+name: Build and deploy site
+
+# One workflow does both jobs:
+#  - on every push to main it deploys the site (code from the repo + data from the data-store release);
+#  - weekly (and on demand) it first rebuilds each police force area in its own job, then deploys.
+# Data is no longer committed: each force's built data is a file on the data-store release.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 11 * * 3"   # Wednesdays 11:00 UTC; police.uk usually publishes mid-month
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "Rebuild data (otherwise just redeploy)"
+        type: boolean
+        default: true
+      force:
+        description: "Rebuild even if police.uk has no newer month"
+        type: boolean
+        default: false
+      only:
+        description: "Only these forces (space separated ids); blank = all"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      forces: ${{ steps.p.outputs.forces }}
+      refresh: ${{ steps.p.outputs.refresh }}
+      latest: ${{ steps.p.outputs.latest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          EVENT: ${{ github.event_name }}
+          REFRESH: ${{ inputs.refresh }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          sys.path.insert(0, "scripts"); import forces
+          ids = list(forces.FORCES)
+          only = (os.environ.get("ONLY") or "").split()
+          if only:
+              bad = [x for x in only if x not in ids]
+              if bad: raise SystemExit(f"unknown force ids: {bad}")
+              ids = only
+          ev = os.environ["EVENT"]
+          refresh = ev == "schedule" or (ev == "workflow_dispatch" and os.environ.get("REFRESH") == "true")
+          latest = ""
+          if refresh:
+              req = urllib.request.Request("https://data.police.uk/api/crimes-street-dates", headers={"User-Agent": "StreetLens-ci"})
+              latest = max(d["date"] for d in json.load(urllib.request.urlopen(req, timeout=60)))
+          print("forces", ids, "refresh", refresh, "police.uk latest", latest)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"forces={json.dumps(ids)}\nrefresh={'true' if refresh else 'false'}\nlatest={latest}\n")
+          PY
+
+  refresh:
+    needs: plan
+    if: needs.plan.outputs.refresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write   # to replace this force's file on the data-store release
+    strategy:
+      fail-fast: false
+      max-parallel: 4   # keeps police.uk load polite; each force takes ~15-30 min
+      matrix:
+        force: ${{ fromJson(needs.plan.outputs.forces) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      F: ${{ matrix.force }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - run: pip install -r scripts/requirements.txt
+      - name: Fetch previous data for this force
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dl
+          gh release download data-store -p "data-$F.tar.gz" -D /tmp/dl --clobber || echo "no previous data for $F (new force?)"
+          if [ -f /tmp/dl/data-$F.tar.gz ]; then python3 scripts/datastore.py unpack /tmp/dl/data-$F.tar.gz; fi
+          mkdir -p /tmp/prev-data && cp -a public/data/. /tmp/prev-data/ 2>/dev/null || true
+      - name: Is there a newer police.uk month?
+        id: check
+        env:
+          LATEST: ${{ needs.plan.outputs.latest }}
+          FORCE: ${{ inputs.force && '1' || '0' }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "scripts"); import forces
+          p = os.path.join(forces.OUT, "summary.json")
+          site = json.load(open(p))["months"][-1] if os.path.exists(p) else ""
+          go = os.environ["FORCE"] == "1" or site < os.environ["LATEST"]
+          print(f"{forces.NAME}: site {site or 'none'}, police.uk {os.environ['LATEST']}, rebuild {go}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\n")
+          PY
+      - name: Build
+        if: steps.check.outputs.go == 'true'
+        env:
+          SL_FORCE: ${{ matrix.force }}
+        run: scripts/ci_force.sh "$F" /tmp/prev-data ${{ inputs.force && '--force' || '' }}
+      - name: Publish this force's data
+        if: steps.check.outputs.go == 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/datastore.py pack "$F" "/tmp/data-$F.tar.gz"
+          gh release upload data-store "/tmp/data-$F.tar.gz" --clobber
+          SL_FORCE=$F python3 -c "import json,sys;sys.path.insert(0,'scripts');import forces;s=json.load(open(forces.OUT+'/summary.json'));print(f\"{s['overview']['name']}: {s['months'][0]} → {s['months'][-1]}, crimes {s['overview']['total']}\")" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    needs: [plan, refresh]
+    # deploy even if some forces failed: those keep last week's data
+    if: always() && needs.plan.result == 'success' && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch every force's data
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/dl
+          gh release download data-store -p "data-*.tar.gz" -D /tmp/dl --clobber
+          for t in /tmp/dl/data-*.tar.gz; do python3 scripts/datastore.py unpack "$t"; done
+          python3 scripts/datastore.py check | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Static district pages and sitemap
+        run: python3 scripts/build_static_pages.py
+      - name: Assemble site
+        run: |
+          set -euo pipefail
+          # same tree as the repo (so every URL stays the same) plus the data
+          mkdir -p _site
+          git archive HEAD | tar -x -C _site
+          rm -rf _site/.github _site/public
+          cp -a public _site/public
+          touch _site/.nojekyll
+          du -sh _site _site/public/data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
