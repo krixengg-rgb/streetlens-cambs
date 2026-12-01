@@ -12,7 +12,7 @@ RAW=forces.RAW_NAT
 
 def build_tiles():
     pts=json.load(open(os.path.join(OUT,'points.json')))
-    CELL=0.05; tiles=defaultdict(list)
+    CELL=forces.CFG.get("tile_cell", 0.05); tiles=defaultdict(list)
     for p in pts:
         tiles[(math.floor(p[0]/CELL), math.floor(p[1]/CELL))].append(p)
     tdir=os.path.join(OUT,'tiles'); os.makedirs(tdir, exist_ok=True)

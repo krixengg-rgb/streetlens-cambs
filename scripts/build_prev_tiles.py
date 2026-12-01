@@ -16,7 +16,7 @@ RAW = forces.RAW
 TDIR = os.path.join(OUT, "prev_tiles")
 BFILE = os.path.join(RAW, "nb-boundaries.json")
 API = "https://data.police.uk/api"
-CELL = 0.05
+CELL = forces.CFG.get("tile_cell", 0.05)  # finer for dense forces (West Midlands)
 
 # Same neighbourhood list as refresh_data.py
 DIST = forces.DIST
