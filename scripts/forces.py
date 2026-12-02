@@ -1028,7 +1028,7 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (52.94, 53.49, -3.13, -1.97),
         "towns": ["Chester", "Warrington", "Crewe", "Macclesfield", "Widnes", "Runcorn", "Ellesmere Port", "Northwich", "Wilmslow", "Congleton", "Winsford", "Nantwich", "Sandbach", "Middlewich", "Alsager", "Knutsford", "Poynton", "Frodsham", "Neston", "Helsby", "Holmes Chapel", "Bollington", "Alderley Edge", "Handforth", "Disley", "Tarporley", "Malpas", "Audlem", "Great Sankey", "Birchwood", "Lymm", "Culcheth", "Penketh", "Stockton Heath", "Kelsall", "Upton", "Blacon", "Hoole", "Great Boughton", "Little Neston", "Whitby", "Barnton", "Hartford", "Davenham", "Prestbury", "Wistaston", "Shavington", "Haslington", "Hale", "Woolston"],
-        "town_alias": {},
+        "town_alias": {"Great Boughton": "Boughton"},
         "min_crimes": 50000,
         "max_crimes": 250000,
         "lsoa_range": (580, 740),
@@ -1037,7 +1037,7 @@ FORCES = {
         "min_stops": 6000,
         "max_stops": 12000,
         "min_rail": 25,
-        "max_rail": 150,
+        "max_rail": 300,  # the 3-mile buffer takes in Manchester and Liverpool stations
         "max_gp": 400,
         "max_dentists": 700,
         "max_stopsearch": 40000,
