@@ -353,3 +353,6 @@ nav .dd-btn[aria-expanded=true] svg{transform:rotate(180deg)}
 
 /* long team emails (e.g. TVP neighbourhood inboxes) must wrap on phones */
 a[href^="mailto:"]{overflow-wrap:anywhere}
+
+.pubgap{max-width:1140px;margin:12px 20px 0;padding:10px 16px}
+@media(min-width:1220px){.pubgap{margin:12px auto 0}}

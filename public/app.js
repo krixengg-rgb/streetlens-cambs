@@ -1266,6 +1266,7 @@ function ensureForce(f){if(!f)f=FORCES[0];
  const load=_fdata[f.id]||(_fdata[f.id]=Promise.all([fetch('data/'+f.base+'summary.json').then(r=>{if(!r.ok)throw Error('summary');return r.json()}),fetch('data/'+f.base+'prices.json').then(r=>{if(!r.ok)throw Error('prices');return r.json()})]).catch(e=>{delete _fdata[f.id];throw e}));
  return load.then(([s,pr])=>{F=f;S=s;PR=pr;try{localStorage.setItem(FKEY,f.id)}catch{}
   const g=$('#gen'); if(g) g.textContent=`Data updated: ${s.generated}, covering ${mname(s.months[0])} – ${mname(s.months.at(-1))}.`;
+  const pg=$('#pubgap'); if(pg){const gap=s.nationalLatest&&s.nationalLatest>s.months.at(-1);pg.hidden=!gap;pg.innerHTML=gap?`<b>Data gap.</b> ${esc(f.police)} has not published crime records to police.uk after ${mname(s.months.at(-1))} (other forces run to ${mname(s.nationalLatest)}), so figures here cover ${mname(s.months[0])} – ${mname(s.months.at(-1))} and will move on when the force publishes again.`:''}
   document.documentElement.dataset.force=f.id})}
 /* Which force should this URL show? ?f=, a district slug, or the force a postcode sits in (postcodes.io). */
 async function routeForce(q){

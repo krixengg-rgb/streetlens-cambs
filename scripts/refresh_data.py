@@ -62,7 +62,29 @@ def main(force=False):
     if len(pop) != len(DIST):
         die(f"population missing for districts: have {list(pop)} need {list(DIST)}")
 
-    months_all = sorted(all_dates)[-24:]  # up to 24 for YoY aggregates
+    # A force can stop sending crime records to police.uk for a while (Gloucestershire published nothing after
+    # January 2026 at the time of writing). Probe a few busy neighbourhoods from the latest month back and end the
+    # window at the force's own last published month, so the 12-month figures are not silently short.
+    nb_probe = [n for _, ns in DIST.values() for n in ns]
+    probe_polys = {}
+    def has_data(m):
+        tot = 0
+        for n in nb_probe[:: max(1, len(nb_probe) // 4)][:4]:
+            if n not in probe_polys:
+                b = json.loads(get(f"{API}/{forces.ID}/{n}/boundary"))
+                probe_polys[n] = ":".join(f"{p['latitude']},{p['longitude']}" for p in b)
+            tot += len(json.loads(get(API + "/crimes-street/all-crime", urllib.parse.urlencode({"poly": probe_polys[n], "date": m}).encode())))
+            if tot >= 20:
+                return True
+        return False  # a trickle of late records (a handful) does not count as a published month
+    dates_sorted = sorted(all_dates)
+    national_latest = dates_sorted[-1]
+    while len(dates_sorted) > 24 and not has_data(dates_sorted[-1]):
+        print("no crimes published for", forces.ID, "in", dates_sorted[-1], "- ending window earlier")
+        dates_sorted.pop()
+    if len(dates_sorted) < len(all_dates) and len(all_dates) - len(dates_sorted) > 12:
+        die("force has no crimes in the last 12 national months")
+    months_all = dates_sorted[-24:]  # up to 24 for YoY aggregates
     if len(months_all) < 12:
         die(f"expected at least 12 months, got {months_all}")
     months = months_all[-12:]  # map points stay on latest 12
@@ -232,6 +254,7 @@ def main(force=False):
         "generated": time.strftime("%Y-%m-%d"),
         "months": months,
         "monthsAll": months_all,
+        "nationalLatest": national_latest,  # later than months[-1] when this force has stopped publishing
         "popYear": popyear,
         "categories": [{"id": k, "name": catname.get(k, k)} for k in catlist],
         "stopsNoLocation": ss_noloc,
