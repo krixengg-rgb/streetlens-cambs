@@ -693,7 +693,7 @@ FORCES = {
         "bbox": (50.93, 51.71, -2.37, -1.47),
         "service_buffer_mi": 3,
         "collision_bbox": (50.93, 51.71, -2.37, -1.47),
-        "towns": ["Swindon", "Salisbury", "Chippenham", "Trowbridge", "Devizes", "Melksham", "Calne", "Warminster", "Royal Wootton Bassett", "Corsham", "Westbury", "Amesbury", "Marlborough", "Bradford-on-Avon", "Malmesbury", "Tidworth", "Ludgershall", "Highworth", "Wroughton", "Pewsey", "Cricklade", "Purton", "Mere", "Tisbury", "Downton", "Wilton", "Durrington", "Bulford", "Market Lavington", "Box", "Lyneham", "Stratton St Margaret", "Blunsdon", "Hilperton", "Holt", "Bowerhill", "Larkhill", "Ludwell", "Great Bedwyn", "Aldbourne", "Ramsbury", "Sherston", "Colerne", "Atworth", "Codford", "Laverstock", "Old Sarum", "Penhill"],
+        "towns": ["Swindon", "Salisbury", "Chippenham", "Trowbridge", "Devizes", "Melksham", "Calne", "Warminster", "Royal Wootton Bassett", "Corsham", "Westbury", "Amesbury", "Marlborough", "Bradford-on-Avon", "Malmesbury", "Tidworth", "Ludgershall", "Highworth", "Wroughton", "Pewsey", "Cricklade", "Purton", "Mere", "Tisbury", "Downton", "Wilton", "Durrington", "Bulford", "Market Lavington", "Box", "Lyneham", "Stratton St Margaret", "Hilperton", "Holt", "Bowerhill", "Larkhill", "Ludwell", "Great Bedwyn", "Aldbourne", "Ramsbury", "Sherston", "Colerne", "Atworth", "Laverstock", "Old Sarum", "Penhill"],
         "town_alias": {},
         "min_crimes": 30000,
         "max_crimes": 120000,
