@@ -597,6 +597,47 @@ FORCES = {
         "max_stopsearch": 60000,  # ~25k located records a year, far more than smaller forces
         "alerts": ("WMNow", "https://www.wmnow.co.uk/"),
     },
+    "west-mercia": {
+        "name": "West Mercia (Worcestershire, Herefordshire & Shropshire)",
+        "police": "West Mercia Police",
+        "districts": {
+            "E07000234": ("Bromsgrove", ["E05009827", "E05009829", "E05009831", "E05009835", "E05009849"]),
+            "E07000235": ("Malvern Hills", ["E05007850", "E05007851", "E05007855", "E05007858", "E05007859", "E05007865"]),
+            "E07000236": ("Redditch", ["E05007868", "E05007869", "E05007870", "E05007872", "E05007874", "E05007875", "E05007879"]),
+            "E07000237": ("Worcester", ["E05007882", "E05007883", "E05007884", "E05007885", "E05007886", "E05007893"]),
+            "E07000238": ("Wychavon", ["E05007895", "E05007899", "E05007908", "E05007917", "E05007921", "E05007922", "E05007923"]),
+            "E07000239": ("Wyre Forest", ["E05010502", "E05010503", "E05010504", "E05010506", "E05010507", "E05010508", "E05010511"]),
+            "E06000019": ("Herefordshire", ["E05009438", "E05009440", "E05009441", "E05009446", "E05009449", "E05009452", "E05009455", "E05009465", "E05009468", "E05009479"]),
+            "E06000051": ("Shropshire", ["E05008137", "E05008141", "E05008143", "E05008145", "E05008150", "E05008153", "E05008154", "E05008159", "E05008164", "E05008169", "E05008174", "E05008178", "E05008188", "E05008190", "E05008191", "E05008194", "E05008196", "E05009281", "E05009282", "E05009286"]),
+            "E06000020": ("Telford and Wrekin", ["E05009966", "E05009968", "E05009969", "E05009972", "E05009973", "E05009974", "E05009975", "E05009977", "E05009981", "E05009982", "E05009985", "E05009989", "E05009992", "E05009993"]),
+        },
+        # police neighbourhoods follow wards but towns sprawl across council lines (Redditch/Bromsgrove, Worcester's
+        # edges in Malvern Hills and Wychavon), so district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "ad_alias": {"Herefordshire, County of": "Herefordshire"},
+        "lr_districts": {"BROMSGROVE": "E07000234", "MALVERN HILLS": "E07000235", "REDDITCH": "E07000236", "WORCESTER": "E07000237", "WYCHAVON": "E07000238", "WYRE FOREST": "E07000239", "HEREFORDSHIRE": "E06000019", "COUNTY OF HEREFORDSHIRE": "E06000019", "SHROPSHIRE": "E06000051", "WREKIN": "E06000020", "TELFORD AND WREKIN": "E06000020"},
+        "gias_las": ["Worcestershire", "Herefordshire, County of", "Shropshire", "Telford and Wrekin"],
+        "naptan_areas": ["200", "209", "350", "359"],
+        "pc_areas": ["WR", "HR", "SY", "TF", "DY", "B", "WV", "GL", "NP", "LD", "CW", "ST"],
+        "nhs_pc_re": r"^(WR|HR|SY([1-9]|1[0-5])\s|TF|DY1[0-4]|DY[59]\s|B4[578]\s|B6[01]\s|B9[678]\s|WV1[56]\s|WV[57]\s|GL1[89]\s|NP25\s|LD[78]\s)",
+        "bbox": (51.82, 53.00, -3.25, -1.75),
+        "service_buffer_mi": 3,
+        "collision_bbox": (51.82, 53.00, -3.25, -1.75),
+        "towns": ["Worcester", "Telford", "Shrewsbury", "Hereford", "Redditch", "Kidderminster", "Bromsgrove", "Malvern", "Oswestry", "Evesham", "Droitwich Spa", "Bridgnorth", "Ludlow", "Leominster", "Ross-on-Wye", "Stourport-on-Severn", "Market Drayton", "Wellington", "Newport", "Whitchurch", "Ledbury", "Pershore", "Bewdley", "Madeley", "Oakengates", "Donnington", "Shifnal", "Wem", "Ellesmere", "Church Stretton", "Much Wenlock", "Broseley", "Craven Arms", "Bishop's Castle", "Cleobury Mortimer", "Tenbury Wells", "Bromyard", "Kington", "Upton-upon-Severn", "Hagley", "Rubery", "Wythall", "Alvechurch", "Broadway", "Highley", "Albrighton", "Dawley", "Hadley", "Ironbridge", "Belmont"],
+        "town_alias": {"Upton-upon-Severn": "Upton upon Severn"},
+        "min_crimes": 60000,
+        "max_crimes": 250000,
+        "lsoa_range": (700, 900),
+        "min_schools": 500,
+        "max_schools": 2000,
+        "min_stops": 7000,
+        "max_stops": 16000,
+        "min_rail": 20,
+        "max_rail": 200,
+        "max_gp": 600,
+        "max_dentists": 900,
+        "alerts": ("Neighbourhood Matters", "https://www.neighbourhoodmatters.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
@@ -661,7 +702,7 @@ def postcode_filter(candidates):
         import json, urllib.request, time
         cf = os.path.join(RAW, "outcodes.json")
         cache = json.load(open(cf)) if os.path.exists(cf) else {}
-        names = {v[0] for v in DIST.values()}
+        names = {v[0] for v in DIST.values()} | set(CFG.get("ad_alias", {}))  # postcodes.io formal names
         todo = sorted({c for c in candidates if c and in_pc_areas(c) and c not in cache})
         for oc in todo:
             for i in range(4):

@@ -12,7 +12,7 @@ OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
 _BASE = {v[0] for v in forces.DIST.values()} | set(forces.CFG.get("gias_las", []))
-LAS = _BASE | {"City of " + x for x in _BASE}  # this force only (same-name places elsewhere must not match); OS Open Names says "City of Leicester"
+LAS = _BASE | {"City of " + x for x in _BASE} | {"County of " + x for x in _BASE}  # this force only (same-name places elsewhere must not match); OS Open Names says "City of Leicester"
 
 
 def get(url):
@@ -81,7 +81,7 @@ def main():
         row = lr.get(pc["codes"].get("lsoa21") or pc["codes"].get("lsoa") or "")
         out.append({
             "name": name, "postcode": pc["postcode"], "lat": round(pc["latitude"], 5), "lon": round(pc["longitude"], 5),
-            "district": pc["admin_district"], "ward": pc.get("admin_ward"), "n": len(near), "prev": pn,
+            "district": forces.CFG.get("ad_alias", {}).get(pc["admin_district"], pc["admin_district"]), "ward": pc.get("admin_ward"), "n": len(near), "prev": pn,
             "yoy": round((len(near) - pn) / pn * 100, 1) if pn >= 50 else None,
             "top": top, "solve": round((oc[0] + oc[1]) / non * 100, 1) if non else None,
             "band": row.get("band") if row else None, "rate": row.get("rate") if row else None,
