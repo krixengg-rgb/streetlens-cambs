@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>StreetLens embed</title>
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="style.css?v=60">
 <style>
   html,body{background:transparent;margin:0}
   .emb{font-family:Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);max-width:420px}
@@ -40,7 +40,8 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
  {id:'derbyshire',base:'f/derbyshire/',name:'Derby & Derbyshire',dists:['Derby','Amber Valley','Bolsover','Chesterfield','Derbyshire Dales','Erewash','High Peak','North East Derbyshire','South Derbyshire']},
  {id:'warwickshire',base:'f/warwickshire/',name:'Warwickshire',dists:['North Warwickshire','Nuneaton and Bedworth','Rugby','Stratford-on-Avon','Warwick']},
  {id:'staffordshire',base:'f/staffordshire/',name:'Staffordshire & Stoke-on-Trent',dists:['Stoke-on-Trent','Cannock Chase','East Staffordshire','Lichfield','Newcastle-under-Lyme','South Staffordshire','Stafford','Staffordshire Moorlands','Tamworth']},
- {id:'west-midlands',base:'f/west-midlands/',name:'West Midlands',dists:['Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton']}];
+ {id:'west-midlands',base:'f/west-midlands/',name:'West Midlands',dists:['Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton']},
+ {id:'west-mercia',base:'f/west-mercia/',name:'West Mercia (Worcestershire, Herefordshire & Shropshire)',dists:['Bromsgrove','Malvern Hills','Redditch','Worcester','Wychavon','Wyre Forest','Herefordshire','Shropshire','Telford and Wrekin']}];
 (async()=>{
   const el=document.getElementById('e');
   try{
@@ -49,6 +50,7 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
     if(pc){
       r=await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc.replace(/\s+/g,''))).then(x=>x.json());
       if(!r||r.status!=200){el.innerHTML='<p>Postcode not found.</p>';return}
+      if(r.result.admin_district==='Herefordshire, County of')r.result.admin_district='Herefordshire';
       F=FORCES.find(f=>f.dists.includes(r.result.admin_district))||null;
       if(!F){el.innerHTML='<p>This postcode is not covered by StreetLens yet. Covered so far: '+FORCES.map(f=>f.name.replace('&','&amp;')).join(' and ')+'.</p>';return}
     }

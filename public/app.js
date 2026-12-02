@@ -69,9 +69,17 @@ const FORCES=[
  {id:'west-midlands',name:'West Midlands',short:'West Midlands',base:'f/west-midlands/',police:'West Midlands Police',alerts:['WMNow','https://www.wmnow.co.uk/'],site:'https://www.west-midlands.police.uk/',
   las:['West Midlands','Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton'],
   dists:['Birmingham','Coventry','Dudley','Sandwell','Solihull','Walsall','Wolverhampton'],
-  samples:[['Birmingham city centre','B1 1BB'],['Coventry','CV1 2GT'],['Wolverhampton','WV1 1TQ'],['Walsall','WS1 1QL']],place:'Sutton Coldfield'}];
+  samples:[['Birmingham city centre','B1 1BB'],['Coventry','CV1 2GT'],['Wolverhampton','WV1 1TQ'],['Walsall','WS1 1QL']],place:'Sutton Coldfield'},
+ {id:'west-mercia',name:'West Mercia (Worcestershire, Herefordshire & Shropshire)',short:'West Mercia',base:'f/west-mercia/',police:'West Mercia Police',alerts:['Neighbourhood Matters','https://www.neighbourhoodmatters.co.uk/'],site:'https://www.westmercia.police.uk/',
+  las:['Worcestershire','Herefordshire','Herefordshire, County of','County of Herefordshire','Shropshire','Telford and Wrekin','Bromsgrove','Malvern Hills','Redditch','Worcester','Wychavon','Wyre Forest','Herefordshire','Shropshire','Telford and Wrekin'],
+  dists:['Bromsgrove','Malvern Hills','Redditch','Worcester','Wychavon','Wyre Forest','Herefordshire','Shropshire','Telford and Wrekin'],
+  samples:[['Worcester','WR1 2EY'],['Telford','TF3 4BW'],['Shrewsbury','SY1 1SL'],['Hereford','HR4 9AB']],place:'Ludlow'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands'};
+/* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
+const ADN={'Herefordshire, County of':'Herefordshire'};
+const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
+const pcj=x=>x.json().then(fixAD);
 let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
@@ -81,7 +89,7 @@ const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','n
 const forcesList=()=>{const n=FORCES.map(f=>f.name);return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)};
 const _lj={};const lj=n=>{const k=F.base+n;return _lj[k]||(_lj[k]=fetch('data/'+k+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}))};
 const dpath=n=>'data/'+F.base+n;
-const _pcl={};const pcLookup=pcq=>_pcl[pcq]||(_pcl[pcq]=fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq)).then(x=>x.json()).catch(e=>{delete _pcl[pcq];throw e}));
+const _pcl={};const pcLookup=pcq=>_pcl[pcq]||(_pcl[pcq]=fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq)).then(pcj).catch(e=>{delete _pcl[pcq];throw e}));
 
 /* Stage Q: Chart.js loads only when a chart canvas comes near the viewport; canvases already sit in fixed-height boxes, so nothing shifts. */
 let _chartP=null;
@@ -156,7 +164,7 @@ function nearbyLsoa(lr,code,la,lo){const cur=lr&&lr.lsoa&&lr.lsoa[code]; if(!cur
 function nearestLsoa(lr,code,la,lo,n){const cur=lr&&lr.lsoa&&lr.lsoa[code]; if(!cur||la==null)return [];
  const out=[]; for(const [id,v] of Object.entries(lr.lsoa)){ if(id===code||v.lat==null||v.rate==null)continue; const d=hav(la,lo,v.lat,v.lon); if(d>5)continue; out.push({id,...v,dist:d}); }
  out.sort((a,b)=>a.dist-b.dist); return out.slice(0,n||4)}
-async function postcodeNearPoint(lat,lon){const r=await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=5`).then(x=>x.json()); const rs=r.result||[]; return rs.find(p=>S.districts.some(d=>d.name===p.admin_district))||null}
+async function postcodeNearPoint(lat,lon){const r=await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=5`).then(pcj); const rs=r.result||[]; return rs.find(p=>S.districts.some(d=>d.name===p.admin_district))||null}
 function crimeTable(nearAll,cats,wm){const map={}; nearAll.forEach(p=>{const m=S.months[p[3]]; if(wm&&!wm.includes(m))return; const key=m+'|'+cats[p[2]]+'|'+(p[4]??''); map[key]=(map[key]||0)+1});
  const rows=Object.entries(map).map(([k,n])=>{const [m,ty,o]=k.split('|');return {m,ty,o:+o,n}}).sort((a,b)=>a.m.localeCompare(b.m)||b.n-a.n);
  const mk=()=>rows.map(r=>'<tr><td>'+mname(r.m)+'</td><td>'+cn(r.ty)+'</td><td>'+(S.outcomeBuckets[r.o]||'–')+'</td><td class="n">'+fmt(r.n)+'</td></tr>').join('');
@@ -1172,7 +1180,7 @@ function useMyLocation(){
   err('Finding your location…');
   navigator.geolocation.getCurrentPosition(async p=>{
     try{
-      const r=await fetch(`https://api.postcodes.io/postcodes?lon=${p.coords.longitude}&lat=${p.coords.latitude}&limit=5`).then(x=>x.json());
+      const r=await fetch(`https://api.postcodes.io/postcodes?lon=${p.coords.longitude}&lat=${p.coords.latitude}&limit=5`).then(pcj);
       const hit=(r.result||[]).find(pc=>forceOfDistrict(pc.admin_district));
       if(hit) go('pc='+encodeURIComponent(hit.postcode));
       else err('You do not appear to be in '+forcesList()+'. Type a local postcode instead.');
@@ -1231,14 +1239,14 @@ async function borderNote(la,lo,dist,el){
  try{
   if(!_bn[key]){const dLa=1/69.0,dLo=1/(69.0*Math.cos(la*Math.PI/180));
    const geos=[[1,0],[-1,0],[0,1],[0,-1],[.71,.71],[.71,-.71],[-.71,.71],[-.71,-.71]].map(([a,b])=>({latitude:la+a*dLa,longitude:lo+b*dLo,radius:800,limit:1}));
-   _bn[key]=fetch('https://api.postcodes.io/postcodes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({geolocations:geos})}).then(x=>x.json())}
+   _bn[key]=fetch('https://api.postcodes.io/postcodes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({geolocations:geos})}).then(pcj)}
   const r=await _bn[key]; if(gen!==_routeGen||!el.isConnected)return;
-  const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&q.country==='England'&&!seen[q.admin_district])seen[q.admin_district]=q});
+  const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&(q.country==='England'||q.country==='Wales')&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
-  const ldn=n=>seen[n].region==='London';
-  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:q.admin_county&&q.pfa&&q.pfa!==q.admin_county?`${esc(n)} (${esc(q.admin_county)}, ${esc(q.pfa)} Police area)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
+  const ldn=n=>seen[n].region==='London',wal=n=>seen[n].country==='Wales';
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:wal(n)?`${esc(n)} (Wales, policed by ${esc(seen[n].pfa||'a Welsh force')}${seen[n].pfa?' Police':''})`:q.admin_county&&q.pfa&&q.pfa!==q.admin_county?`${esc(n)} (${esc(q.admin_county)}, ${esc(q.pfa)} Police area)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
   const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn);
-  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>{const q=seen[n];return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
+  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>{const q=seen[n];if(wal(n))return q.pfa?q.pfa+' Police, a Welsh force,':'that Welsh force';return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
   const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');
   if(unc.length)tail.push(unc.every(Boolean)?`StreetLens does not cover ${unc.map(esc).join(' or ')} yet`:'StreetLens does not cover that force yet');
   el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts; ${tail.join(', and ')}.`;
@@ -1327,7 +1335,7 @@ function wireSearch(){const f=$('#sf'),i=$('#pc'),ac=$('#ac');if(!f||!i)return;l
 async function goPlace(it){try{
   let lat=it.lat,lon=it.lon;
   if(lat==null){const pl=await fetch('https://api.postcodes.io/places?q='+encodeURIComponent(it.name||it.label)+'&limit=8').then(r=>r.json()); const hit=(pl.result||[]).find(placeInArea); if(!hit){$('#serr').textContent='No matching place in '+forcesList()+'.';return} lat=hit.latitude; lon=hit.longitude}
-  const r=await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=5`).then(x=>x.json());
+  const r=await fetch(`https://api.postcodes.io/postcodes?lon=${lon}&lat=${lat}&limit=5`).then(pcj);
   const hit=(r.result||[]).find(p=>S.districts.some(d=>d.name===p.admin_district))|| (r.result&&r.result[0]);
   if(!hit){$('#serr').textContent='Could not find a postcode for that place.';return}
   go('pc='+encodeURIComponent(hit.postcode));
@@ -1525,7 +1533,7 @@ async function dashboardSimple(raw){
   app.innerHTML=`<div class="wrap simple-view"><h1>${esc(raw.toUpperCase())}</h1><div class="sk" style="height:160px;margin:16px 0"></div><div class="sk" style="height:320px"></div></div>`;
   let r;try{r=await pcLookup(pcq)}catch{if(gen!==_routeGen)return;return stateView('Could not reach the postcode service','Check your connection and try again.')}
   if(gen!==_routeGen)return;
-  if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(x=>x.json())).result||[]}catch{}
+  if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(pcj)).result||[]}catch{}
     if(gen!==_routeGen)return;
     return stateView(`We couldn't find “${esc(raw)}”`,'Check the postcode is complete and spelled correctly, for example '+F.samples[0][1]+'.'+(sug.length?' Did you mean: '+sug.map(s=>`<a href="?pc=${encodeURIComponent(s)}" data-q="pc=${encodeURIComponent(s)}">${s}</a>`).join(', ')+'?':''),'search')}
   const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
@@ -1737,7 +1745,7 @@ const LAYERS={crimes:{n:'Crimes',c:'#f59e0b',i:'shield',t:'Crime points within t
 async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  const pcq=raw.replace(/\s+/g,'').toUpperCase();skeleton(raw.toUpperCase());lj('tiles/meta').catch(()=>{});
  let r;try{r=await pcLookup(pcq)}catch{return stateView('Could not reach the postcode service','Check your connection and try again.')}
- if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(x=>x.json())).result||[]}catch{}
+ if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(pcj)).result||[]}catch{}
   return stateView(`We couldn't find “${esc(raw)}”`,'Check the postcode is complete and spelled correctly, for example '+F.samples[0][1]+'.'+(sug.length?' Did you mean: '+sug.map(s=>`<a href="?pc=${encodeURIComponent(s)}" data-q="pc=${encodeURIComponent(s)}">${s}</a>`).join(', ')+'?':''),'search')}
  const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
  if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg()}`,'map');
@@ -1942,7 +1950,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    if(nb&&row){const list=nearbyLsoa(lr,code,la,lo);
     nb.innerHTML=list.length?`<div class="row"><h3>Nearby, lower recorded rate</h3>${tipI('Other neighbourhoods (LSOAs) within about 5 miles whose approximate recorded rate is lower than this one. Same-district areas are listed first. This is not a recommendation to move, and rates are estimates because police anonymise locations.')}</div>
       <ul class="nearish">${list.map(v=>`<li><button type="button" class="tlink near-go" data-lat="${v.lat}" data-lon="${v.lon}">${esc(v.name||v.id)}</button> <span class="muted">${esc(v.la||'')} · ${v.dist.toFixed(1)} mi · ${v.rate} / 1,000</span></li>`).join('')}</ul>`:`<p class="muted">No nearby neighbourhoods with a lower approximate recorded rate within about 5 miles.</p>`;
-    document.querySelectorAll('.near-go').forEach(b=>b.onclick=async()=>{const lab=b.textContent;b.textContent='Looking up…';try{const r=await fetch(`https://api.postcodes.io/postcodes?lon=${b.dataset.lon}&lat=${b.dataset.lat}&limit=5`).then(x=>x.json());const hit=(r.result||[]).find(p=>S.districts.some(d=>d.name===p.admin_district))||(r.result&&r.result[0]); if(hit) go('pc='+encodeURIComponent(hit.postcode)); else b.textContent='No postcode found'}catch{b.textContent=lab}});}
+    document.querySelectorAll('.near-go').forEach(b=>b.onclick=async()=>{const lab=b.textContent;b.textContent='Looking up…';try{const r=await fetch(`https://api.postcodes.io/postcodes?lon=${b.dataset.lon}&lat=${b.dataset.lat}&limit=5`).then(pcj);const hit=(r.result||[]).find(p=>S.districts.some(d=>d.name===p.admin_district))||(r.result&&r.result[0]); if(hit) go('pc='+encodeURIComponent(hit.postcode)); else b.textContent='No postcode found'}catch{b.textContent=lab}});}
    else if(nb) nb.innerHTML='';
    const nc=$('#nearcmp');
    if(nc){const ls=row?nearestLsoa(lr,code,la,lo,4):[];
