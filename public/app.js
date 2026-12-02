@@ -120,6 +120,8 @@ let F=FORCES[0];
 const forceById=id=>FORCES.find(f=>f.id===id);
 const forceOfDistrict=name=>FORCES.find(f=>f.dists.includes(name));
 const FNAME=()=>esc(F.name);
+/* tiny districts (the Isles of Scilly, about 2,100 residents): a few crimes swing the rate, so say so */
+const SMALLPOP=10000,smallPop=d=>d&&d.population&&d.population<SMALLPOP?` ${esc(d.name)} has only about ${fmt(Math.round(d.population/100)*100)} residents, so a handful of crimes moves its rate a lot: treat its rate and rank as rough.`:'';
 const hiNote=r=>r&&r.rate>=300?` At ${r.rate} per 1,000 this neighbourhood is far above typical: it holds a town centre, station, shopping or airport area that draws many more visitors than residents, and visitors are not in the population. Read it as busyness, not as risk to people who live there.`:'';
 const nWord=n=>(['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen'][n]??String(n));
 const forcesList=()=>{const n=FORCES.map(f=>f.name);return n.length<3?n.join(' and '):n.slice(0,-1).join(', ')+' and '+n.at(-1)};
@@ -734,7 +736,7 @@ function cardBtn(id){return `<button class="btn ghost" id="${id}" type="button" 
 function leagueView(){
   setMeta('District and neighbourhood league — StreetLens','Sortable recorded-crime rates for '+F.name+' districts and neighbourhoods (LSOAs). The neighbourhood rank is not a safety score.',location.origin+location.pathname+'?view=league'+(F.id===FORCES[0].id?'':'&f='+F.id));
   const dists=[...S.districts].sort((a,b)=>b.rate-a.rate);
-  app.innerHTML=`<div class="wrap league"><section class="sec"><div class="sec-h"><div><h1>District and neighbourhood league</h1><p>Recorded crime rates for the ${nWord(S.districts.length)} districts and for neighbourhoods (LSOAs) across ${FNAME()}. Sort any column. Ranks are within ${FNAME()} only, never across police force areas. This is a rank, not a safety score — town centres look higher because rates use resident population.</p>${forceSwitch('view=league')}</div>
+  app.innerHTML=`<div class="wrap league"><section class="sec"><div class="sec-h"><div><h1>District and neighbourhood league</h1><p>Recorded crime rates for the ${nWord(S.districts.length)} districts and for neighbourhoods (LSOAs) across ${FNAME()}. Sort any column. Ranks are within ${FNAME()} only, never across police force areas. This is a rank, not a safety score — town centres look higher because rates use resident population.${S.districts.filter(d=>d.population&&d.population<SMALLPOP).map(d=>smallPop(d)).join('')}</p>${forceSwitch('view=league')}</div>
   ${cardBtn('leaguecard')}</div>
   <div class="card"><div class="row"><h2>Districts</h2><span class="ctl">${csvBtn('leaguedist',[['District','Crimes','Population','Per 1,000','Solve rate %','YoY %'],...dists.map(d=>[d.name,d.total,d.population,d.rate,solveOf(d).toFixed(1),d.yoy==null?'':d.yoy])],'the district league')}</span></div>
   <div style="overflow-x:auto"><table class="sortable" id="ldist"><thead><tr>${[['name','District',0],['total','Crimes',1],['population','Residents',1],['rate','Per 1,000',1],['solve','Solved',1],['yoy','YoY',1]].map(([k,l,n],i)=>`<th class="${n?'n':''}" aria-sort="${k==='rate'?'descending':'none'}"><button type="button" data-k="${k}" data-n="${n}">${l}</button></th>`).join('')}</tr></thead>
@@ -1703,7 +1705,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
  const price=isAll?null:PR.districts[a.code],cp=countyMedian();
  app.innerHTML=`<section class="hero"><div class="in"><span class="eyebrow">${ic('pin',16)} ${isAll?FNAME():'District profile'} · ${period}</span>
  <h1>${isAll?'Know your area before you move, rent or report.':esc(a.name)+': crime, outcomes &amp; homes'}</h1>
- <p class="lead">${isAll?'Police-recorded crime, how often crimes get solved, nearby GPs, dentists, schools, transport and house prices, all for any postcode.':'How '+esc(a.name)+' compares with the rest of the county. Search a postcode for street-level detail.'}</p>${searchBox()}${isAll?forceSwitch():''}</div></section>
+ <p class="lead">${isAll?'Police-recorded crime, how often crimes get solved, nearby GPs, dentists, schools, transport and house prices, all for any postcode.':'How '+esc(a.name)+' compares with the rest of the county. Search a postcode for street-level detail.'+smallPop(a)}</p>${searchBox()}${isAll?forceSwitch():''}</div></section>
  <div class="wrap lift"><div class="kpis">
  ${kpi('shield','Recorded crimes',fmt(a.total),`12 months · ${fmt(Math.round(a.total/12))} a month`+(a.yoy!=null?` · YoY ${a.yoy>0?'+':''}${a.yoy}%`:''),'Year-on-year compares the latest 12 months with the 12 months before, when available.',spark(mv))}
  ${kpi('people','Per 1,000 residents',a.rate,isAll?'County benchmark':badge(a.rate,S.overview.rate,'county'),'Crimes in 12 months divided by residents (ONS mid-'+S.popYear+'), times 1,000. Busy town centres score higher because visitors are not counted.')}
