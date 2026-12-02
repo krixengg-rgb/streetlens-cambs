@@ -73,7 +73,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tbody tr:hover td{b
 .schips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0;padding:2px}
 .schip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-size:14px;cursor:pointer;color:var(--ink);font-family:inherit}
 .schip:hover{border-color:var(--teal)}.schip svg{color:var(--teal)}.schip b{font-size:15px}
-.dash{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;max-width:1440px;margin:18px auto;padding:0 20px}
+.dash{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;max-width:1440px;margin:18px auto;padding:0 20px;width:100%}
 .mapcol{position:sticky;top:calc(var(--hdr) + 84px);height:calc(100vh - var(--hdr) - 104px);min-height:480px;display:flex;flex-direction:column;gap:10px}
 .mapbox{position:relative;flex:1;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:var(--sk)}
 #map{position:absolute;inset:0}
