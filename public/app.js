@@ -101,11 +101,15 @@ const FORCES=[
  {id:'kent',name:'Kent',short:'Kent',base:'f/kent/',police:'Kent Police',alerts:['My Community Voice','https://www.mycommunityvoicekent.co.uk/'],site:'https://www.kent.police.uk/',
   las:['Kent','Ashford','Canterbury','Dartford','Dover','Folkestone and Hythe','Gravesham','Maidstone','Medway','Sevenoaks','Swale','Thanet','Tonbridge and Malling','Tunbridge Wells'],
   dists:['Ashford','Canterbury','Dartford','Dover','Folkestone and Hythe','Gravesham','Maidstone','Medway','Sevenoaks','Swale','Thanet','Tonbridge and Malling','Tunbridge Wells'],
-  samples:[['Maidstone','ME14 1SD'],['Canterbury','CT1 2TH'],['Chatham','ME4 4RY'],['Margate','CT9 1PU']],place:'Maidstone'}];
+  samples:[['Maidstone','ME14 1SD'],['Canterbury','CT1 2TH'],['Chatham','ME4 4RY'],['Margate','CT9 1PU']],place:'Maidstone'},
+ {id:'avon-and-somerset',name:'Avon & Somerset',short:'Avon & Somerset',base:'f/avon-and-somerset/',police:'Avon and Somerset Police',alerts:['Community Alerts','https://www.avonandsomerset.police.uk/apply/community-alerts/'],site:'https://www.avonandsomerset.police.uk/',
+  las:['Bristol','Bath and North East Somerset','North Somerset','South Gloucestershire','Somerset'],
+  dists:['Bristol','Bath and North East Somerset','North Somerset','South Gloucestershire','Somerset'],
+  samples:[['Bristol','BS1 6WS'],['Bath','BA1 1NN'],['Taunton','TA1 1HP'],['Weston-super-Mare','BS23 1UJ']],place:'Bristol'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
-const ADN={'Herefordshire, County of':'Herefordshire'};
+const ADN={'Herefordshire, County of':'Herefordshire','Bristol, City of':'Bristol'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
 const pcj=x=>x.json().then(fixAD);
 let F=FORCES[0];

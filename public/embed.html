@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>StreetLens embed</title>
-<link rel="stylesheet" href="style.css?v=69">
+<link rel="stylesheet" href="style.css?v=70">
 <style>
   html,body{background:transparent;margin:0}
   .emb{font-family:Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);max-width:420px}
@@ -48,7 +48,8 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
  {id:'dorset',base:'f/dorset/',name:'Dorset',dists:['Bournemouth, Christchurch and Poole','Dorset']},
  {id:'surrey',base:'f/surrey/',name:'Surrey',dists:['Elmbridge','Epsom and Ewell','Guildford','Mole Valley','Reigate and Banstead','Runnymede','Spelthorne','Surrey Heath','Tandridge','Waverley','Woking']},
  {id:'sussex',base:'f/sussex/',name:'Sussex',dists:['Brighton and Hove','Adur','Arun','Chichester','Crawley','Horsham','Mid Sussex','Worthing','Eastbourne','Hastings','Lewes','Rother','Wealden']},
- {id:'kent',base:'f/kent/',name:'Kent',dists:['Ashford','Canterbury','Dartford','Dover','Folkestone and Hythe','Gravesham','Maidstone','Medway','Sevenoaks','Swale','Thanet','Tonbridge and Malling','Tunbridge Wells']}];
+ {id:'kent',base:'f/kent/',name:'Kent',dists:['Ashford','Canterbury','Dartford','Dover','Folkestone and Hythe','Gravesham','Maidstone','Medway','Sevenoaks','Swale','Thanet','Tonbridge and Malling','Tunbridge Wells']},
+ {id:'avon-and-somerset',base:'f/avon-and-somerset/',name:'Avon & Somerset',dists:['Bristol','Bath and North East Somerset','North Somerset','South Gloucestershire','Somerset']}];
 (async()=>{
   const el=document.getElementById('e');
   try{
@@ -57,7 +58,7 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
     if(pc){
       r=await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc.replace(/\s+/g,''))).then(x=>x.json());
       if(!r||r.status!=200){el.innerHTML='<p>Postcode not found.</p>';return}
-      if(r.result.admin_district==='Herefordshire, County of')r.result.admin_district='Herefordshire';
+      if(r.result.admin_district==='Herefordshire, County of')r.result.admin_district='Herefordshire';if(r.result.admin_district==='Bristol, City of')r.result.admin_district='Bristol';
       F=FORCES.find(f=>f.dists.includes(r.result.admin_district))||null;
       if(!F){el.innerHTML='<p>This postcode is not covered by StreetLens yet. Covered so far: '+FORCES.map(f=>f.name.replace('&','&amp;')).join(' and ')+'.</p>';return}
     }
