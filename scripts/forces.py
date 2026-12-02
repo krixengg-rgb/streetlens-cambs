@@ -879,7 +879,53 @@ FORCES = {
         # Brighton and Hove is dense: finer point tiles
         "tile_cell": 0.02,
         "alerts": ("In The Know", "https://www.intheknow.community/"),
+    },    "kent": {
+        "name": "Kent",
+        "police": "Kent Police",
+        "districts": {
+            "E07000105": ("Ashford", ["ZC11", "ZC14", "ZC15", "ZC16", "ZC17", "ZC18", "ZC19", "ZC21", "ZC22", "ZC23", "ZC24", "ZC25", "ZC26", "ZC28", "ZC29", "ZC32", "ZC36", "ZC37", "ZC38", "ZC41", "ZC42", "ZC43", "ZC44", "ZC46", "ZC51", "ZC60", "ZC61", "ZC62", "ZC63", "ZC64", "ZC65", "ZC66", "ZC67", "ZC68", "ZC69", "ZC70", "ZC71", "ZC72", "ZC73"]),
+            "E07000106": ("Canterbury", ["ZA60", "ZA61", "ZA62", "ZA63", "ZA64", "ZA65", "ZA66", "ZA67", "ZA68", "ZA69", "ZA70", "ZA71", "ZA72", "ZA73", "ZA74", "ZA75", "ZA76", "ZA77", "ZA78", "ZA79", "ZA80"]),
+            "E07000107": ("Dartford", ["XD12", "XD13", "XD14", "XD16", "XD17", "XD18", "XD35", "XD36", "XD60", "XD61", "XD62", "XD63", "XD64", "XD65", "XD66", "XD67", "XD68", "XD69", "XD70", "XD71"]),
+            "E07000108": ("Dover", ["ZD11", "ZD12", "ZD13", "ZD19", "ZD24", "ZD27", "ZD28", "ZD32", "ZD33", "ZD34", "ZD60", "ZD61", "ZD62", "ZD63", "ZD64", "ZD65", "ZD66"]),
+            "E07000109": ("Gravesham", ["XC11", "XC15", "XC16", "XC17", "XC21", "XC22", "XC32", "XC33", "XC35", "XC36", "XC37", "XC38", "XC39", "XC40", "XC41", "XC42", "XC43"]),
+            "E07000110": ("Maidstone", ["YA11", "YA12", "YA13", "YA15", "YA16", "YA17", "YA18", "YA19", "YA21", "YA22", "YA23", "YA24", "YA25", "YA27", "YA28", "YA29", "YA32", "YA33", "YA35", "YA36", "YA37", "YA38"]),
+            "E07000111": ("Sevenoaks", ["YC11", "YC12", "YC13", "YC14", "YC15", "YC23", "YC24", "YC25", "YC28", "YC29", "YC41", "YC43", "YC46", "YC53", "YC54", "YC60", "YC61", "YC62", "YC63", "YC64", "YC65", "YC66", "YC67", "YC68", "YC69", "YC74"]),
+            "E07000112": ("Folkestone and Hythe", ["ZE60", "ZE61", "ZE62", "ZE63", "ZE64", "ZE65", "ZE66", "ZE67", "ZE68", "ZE69", "ZE70", "ZE71", "ZE72"]),
+            "E07000113": ("Swale", ["XB13", "XB22", "XB25", "XB26", "XB27", "XB60", "XB61", "XB62", "XB63", "XB64", "XB65", "XB66", "XB67", "XB68", "XB69", "XB70", "XB71", "XB72", "XB73", "XB74", "XB75", "XB76", "XB77", "XB78"]),
+            "E07000114": ("Thanet", ["ZB11", "ZB12", "ZB13", "ZB14", "ZB15", "ZB16", "ZB17", "ZB18", "ZB19", "ZB21", "ZB31", "ZB32", "ZB33", "ZB34", "ZB35", "ZB36", "ZB37", "ZB38", "ZB39", "ZB51", "ZB52", "ZB53", "ZB54"]),
+            "E07000115": ("Tonbridge and Malling", ["YB11", "YB18", "YB23", "YB67", "YB68", "YB72", "YB73", "YB74", "YB77", "YB78", "YB79", "YB80", "YB81", "YB82", "YB83", "YB84", "YB85", "YB86", "YB87"]),
+            "E07000116": ("Tunbridge Wells", ["YD11", "YD12", "YD14", "YD15", "YD16", "YD17", "YD18", "YD23", "YD24", "YD25", "YD27", "YD28", "YD31", "YD32"]),
+            "E06000035": ("Medway", ["XA12", "XA14", "XA15", "XA19", "XA22", "XA32", "XA34", "XA35", "XA36", "XA37", "XA38", "XA52", "XA53", "XA54", "XA55", "XA56", "XA57", "XA58", "XA59", "XA60", "XA61", "XA62", "XA63", "XA64"]),
+        },
+        # Medway's towns run into Maidstone, Swale and Tonbridge and Malling, and some neighbourhoods straddle district
+        # edges, so district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"ASHFORD": "E07000105", "CANTERBURY": "E07000106", "DARTFORD": "E07000107", "DOVER": "E07000108", "GRAVESHAM": "E07000109", "MAIDSTONE": "E07000110", "SEVENOAKS": "E07000111", "FOLKESTONE AND HYTHE": "E07000112", "SWALE": "E07000113", "THANET": "E07000114", "TONBRIDGE AND MALLING": "E07000115", "TUNBRIDGE WELLS": "E07000116", "MEDWAY": "E06000035"},
+        "gias_las": ["Kent", "Medway"],
+        "naptan_areas": ["240", "249"],
+        "pc_areas": ["ME", "CT", "TN", "DA", "BR"],
+        "nhs_pc_re": r"^(ME([1-9]|1[0-9]|20)\s|CT([1-9]|1[0-9]|2[01])\s|TN([1-4]|[89]|1[0-8]|2[3-9]|30)\s|DA([1-4]|9|1[0-3])\s|BR8\s)",
+        "bbox": (50.90, 51.50, -0.06, 1.46),
+        "service_buffer_mi": 3,
+        "collision_bbox": (50.90, 51.50, -0.06, 1.46),
+        "towns": ["Maidstone", "Canterbury", "Chatham", "Rochester", "Gillingham", "Strood", "Dartford", "Gravesend", "Sevenoaks", "Tonbridge", "Royal Tunbridge Wells", "Ashford", "Folkestone", "Hythe", "Dover", "Deal", "Sandwich", "Margate", "Ramsgate", "Broadstairs", "Herne Bay", "Whitstable", "Faversham", "Sittingbourne", "Sheerness", "Minster", "Swanley", "Edenbridge", "West Malling", "Snodland", "Larkfield", "Aylesford", "Paddock Wood", "Cranbrook", "Tenterden", "New Romney", "Lydd", "Hawkinge", "Westgate-on-Sea", "Birchington", "Swanscombe", "Greenhithe", "Northfleet", "Rainham", "Walderslade", "Hoo", "Headcorn", "Westerham", "Southborough", "Queenborough"],
+        "town_alias": {},
+        "min_crimes": 80000,
+        "max_crimes": 400000,
+        "lsoa_range": (1050, 1300),
+        "min_schools": 600,
+        "max_schools": 2200,
+        "min_stops": 9000,
+        "max_stops": 20000,
+        "min_rail": 60,
+        "max_rail": 350,
+        "max_gp": 700,
+        "max_dentists": 1100,
+        "max_stopsearch": 40000,
+        "tile_cell": 0.02,
+        "alerts": ("My Community Voice", "https://www.mycommunityvoicekent.co.uk/"),
     },
+
 }
 DEFAULT = "cambridgeshire"
 
