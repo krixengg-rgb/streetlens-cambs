@@ -926,7 +926,7 @@ FORCES = {
         "alerts": ("My Community Voice", "https://www.mycommunityvoicekent.co.uk/"),
     },    "avon-and-somerset": {
         "name": "Avon & Somerset",
-        "police": "Avon and Somerset Constabulary",
+        "police": "Avon and Somerset Police",
         "districts": {
             "E06000023": ("Bristol", ["BE110", "BE111", "BE161", "BE162", "BE163", "BE164", "BE165", "BE166", "BE182", "BE183", "BE185", "BE186", "BE190", "BE191", "BE192", "BE193", "BE194", "BN120", "BN121", "BN123", "BN151", "BN152", "BN153", "BN154", "BN170", "BN173", "BN174", "BN175", "BN195", "BN196", "BS104", "BS107", "BS108", "BS132", "BS133", "BS134", "BS135", "BS140", "BS141", "BS142", "BS143"]),
             "E06000022": ("Bath and North East Somerset", ["CS218", "CS219", "CS220", "CS221", "CS222", "CS223", "CS224", "CS225", "CS226"]),
