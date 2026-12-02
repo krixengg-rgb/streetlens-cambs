@@ -85,9 +85,13 @@ const FORCES=[
  {id:'hampshire',name:'Hampshire & Isle of Wight',short:'Hampshire & IoW',base:'f/hampshire/',police:'Hampshire & Isle of Wight Constabulary',alerts:['Hampshire Alert','https://www.hampshirealert.co.uk/'],site:'https://www.hampshire.police.uk/',
   las:['Hampshire','Basingstoke and Deane','East Hampshire','Eastleigh','Fareham','Gosport','Hart','Havant','New Forest','Rushmoor','Test Valley','Winchester','Southampton','Portsmouth','Isle of Wight'],
   dists:['Basingstoke and Deane','East Hampshire','Eastleigh','Fareham','Gosport','Hart','Havant','New Forest','Rushmoor','Test Valley','Winchester','Southampton','Portsmouth','Isle of Wight'],
-  samples:[['Southampton','SO14 7DZ'],['Portsmouth','PO1 1FD'],['Basingstoke','RG21 7QD'],['Newport (IoW)','PO30 1TY']],place:'Winchester'}];
+  samples:[['Southampton','SO14 7DZ'],['Portsmouth','PO1 1FD'],['Basingstoke','RG21 7QD'],['Newport (IoW)','PO30 1TY']],place:'Winchester'},
+ {id:'dorset',name:'Dorset',short:'Dorset',base:'f/dorset/',police:'Dorset Police',alerts:['Dorset Alert','https://www.dorsetalert.co.uk/'],site:'https://www.dorset.police.uk/',
+  las:['Dorset','Bournemouth, Christchurch and Poole'],
+  dists:['Bournemouth, Christchurch and Poole','Dorset'],
+  samples:[['Bournemouth','BH1 1DU'],['Poole','BH15 1SZ'],['Weymouth','DT4 8PY'],['Dorchester','DT1 1XJ']],place:'Dorchester'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
 const ADN={'Herefordshire, County of':'Herefordshire'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
