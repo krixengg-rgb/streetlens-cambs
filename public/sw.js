@@ -1,10 +1,10 @@
 /* StreetLens service worker — cache the shell so the app can open offline. Live data still prefers the network. */
-const CACHE = 'streetlens-v60';
+const CACHE = 'streetlens-v61';
 const PRECACHE = [
   './',
   './index.html',
-  './style.css?v=60',
-  './app.js?v=60',
+  './style.css?v=61',
+  './app.js?v=61',
   './method.html',
   './favicon.svg',
   './manifest.webmanifest'
