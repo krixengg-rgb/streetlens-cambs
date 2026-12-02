@@ -924,7 +924,47 @@ FORCES = {
         "max_stopsearch": 40000,
         "tile_cell": 0.02,
         "alerts": ("My Community Voice", "https://www.mycommunityvoicekent.co.uk/"),
+    },    "avon-and-somerset": {
+        "name": "Avon & Somerset",
+        "police": "Avon and Somerset Constabulary",
+        "districts": {
+            "E06000023": ("Bristol", ["BE110", "BE111", "BE161", "BE162", "BE163", "BE164", "BE165", "BE166", "BE182", "BE183", "BE185", "BE186", "BE190", "BE191", "BE192", "BE193", "BE194", "BN120", "BN121", "BN123", "BN151", "BN152", "BN153", "BN154", "BN170", "BN173", "BN174", "BN175", "BN195", "BN196", "BS104", "BS107", "BS108", "BS132", "BS133", "BS134", "BS135", "BS140", "BS141", "BS142", "BS143"]),
+            "E06000022": ("Bath and North East Somerset", ["CS218", "CS219", "CS220", "CS221", "CS222", "CS223", "CS224", "CS225", "CS226"]),
+            "E06000024": ("North Somerset", ["AN001", "AN002", "AN003", "AN004", "AN005", "AN006", "AN007", "AN008", "AN009", "AN010", "AN011", "AN012", "AN013", "AN014", "AN015"]),
+            "E06000025": ("South Gloucestershire", ["CN201", "CN202", "CN203", "CN204", "CN205", "CN206", "CN207", "CN208", "CN209", "CN210", "CN211", "CN212", "CN213", "CN214", "CN215", "CN216", "CN217"]),
+            "E06000066": ("Somerset", ["AE016", "AE017", "AE018", "AE019", "AE020", "AE021", "AE022", "AE023", "AE024", "AE025", "AE026", "AE027", "AE028", "AE029", "AE030", "AE031", "AE032", "AE033", "AE034", "AE035", "AE036", "AE037", "AW038", "AW039", "AW040", "AW041", "AW042", "AW043", "AW044", "AW045", "AW046", "AW047", "AW048", "AW049", "AW050", "AW051", "AW052", "AW053", "AW054", "AW055", "AW056"]),
+        },
+        # Bristol's suburbs run into South Gloucestershire and North Somerset, so district totals use each crime's
+        # nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"BRISTOL": "E06000023", "CITY OF BRISTOL": "E06000023", "BATH AND NORTH EAST SOMERSET": "E06000022", "NORTH SOMERSET": "E06000024", "SOUTH GLOUCESTERSHIRE": "E06000025", "SOMERSET": "E06000066"},
+        "ad_alias": {"Bristol, City of": "Bristol"},
+        "gias_las": ["Bristol, City of", "Bath and North East Somerset", "North Somerset", "South Gloucestershire", "Somerset"],
+        "naptan_areas": ["010", "017", "018", "019", "360"],
+        "pc_areas": ["BS", "BA", "TA", "GL", "DT", "EX"],
+        "nhs_pc_re": r"^(BS\d+\s|BA([1-9]|1[01]|16|2[0-2])\s|TA\d+\s)",
+        "bbox": (50.82, 51.69, -3.86, -2.23),
+        "service_buffer_mi": 3,
+        "collision_bbox": (50.82, 51.69, -3.86, -2.23),
+        "towns": ["Bristol", "Bath", "Weston-super-Mare", "Taunton", "Yeovil", "Bridgwater", "Clevedon", "Portishead", "Nailsea", "Keynsham", "Midsomer Norton", "Radstock", "Frome", "Wells", "Glastonbury", "Street", "Shepton Mallet", "Burnham-on-Sea", "Highbridge", "Minehead", "Chard", "Crewkerne", "Ilminster", "Wellington", "Wincanton", "Castle Cary", "Somerton", "Langport", "Cheddar", "Axbridge", "Thornbury", "Yate", "Chipping Sodbury", "Kingswood", "Filton", "Bradley Stoke", "Patchway", "Emersons Green", "Downend", "Winterbourne", "Saltford", "Congresbury", "Winscombe", "Watchet", "Williton", "Dulverton", "Bruton", "Avonmouth", "Clifton", "Bedminster"],
+        "town_alias": {},
+        "min_crimes": 70000,
+        "max_crimes": 350000,
+        "lsoa_range": (950, 1200),
+        "min_schools": 600,
+        "max_schools": 2200,
+        "min_stops": 8000,
+        "max_stops": 20000,
+        "min_rail": 30,
+        "max_rail": 250,
+        "max_gp": 600,
+        "max_dentists": 1000,
+        "max_stopsearch": 40000,
+        # Bristol is dense: finer point tiles
+        "tile_cell": 0.02,
+        "alerts": ("Community Alerts", "https://www.avonandsomerset.police.uk/apply/community-alerts/"),
     },
+
 
 }
 DEFAULT = "cambridgeshire"
