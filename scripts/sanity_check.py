@@ -244,7 +244,8 @@ if tw not in (None, "__EMPTY__") and isinstance(tw, dict):
 
 # Stage T: every district needs a real population, and every area layer must exist (never zeros or blanks)
 for d in summary["districts"]:
-    if not d.get("population") or d["population"] < 10000:
+    # the Isles of Scilly (about 2,300 residents) is the one genuinely tiny council
+    if not d.get("population") or d["population"] < (1500 if d.get("name") == "Isles of Scilly" else 10000):
         errs.append(f"district {d.get('name')} population {d.get('population')} missing or implausible")
 for name, lo in (("greenspace.json", 100), ("imd.json", 50), ("flood.json", 50), ("broadband.json", 50)):
     x = load(NEW, name)
