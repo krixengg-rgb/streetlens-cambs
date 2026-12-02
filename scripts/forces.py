@@ -946,7 +946,7 @@ FORCES = {
         "bbox": (50.82, 51.69, -3.86, -2.23),
         "service_buffer_mi": 3,
         "collision_bbox": (50.82, 51.69, -3.86, -2.23),
-        "towns": ["Bristol", "Bath", "Weston-super-Mare", "Taunton", "Yeovil", "Bridgwater", "Clevedon", "Portishead", "Nailsea", "Keynsham", "Midsomer Norton", "Radstock", "Frome", "Wells", "Glastonbury", "Street", "Shepton Mallet", "Burnham-on-Sea", "Highbridge", "Minehead", "Chard", "Crewkerne", "Ilminster", "Wellington", "Wincanton", "Castle Cary", "Somerton", "Langport", "Cheddar", "Axbridge", "Thornbury", "Yate", "Chipping Sodbury", "Kingswood", "Filton", "Bradley Stoke", "Patchway", "Emersons Green", "Downend", "Winterbourne", "Saltford", "Congresbury", "Winscombe", "Watchet", "Williton", "Dulverton", "Bruton", "Avonmouth", "Clifton", "Bedminster"],
+        "towns": ["Bristol", "Bath", "Weston-super-Mare", "Taunton", "Yeovil", "Bridgwater", "Clevedon", "Portishead", "Nailsea", "Keynsham", "Midsomer Norton", "Radstock", "Frome", "Wells", "Glastonbury", "Street", "Shepton Mallet", "Burnham-on-Sea", "Highbridge", "Minehead", "Chard", "Crewkerne", "Ilminster", "Wellington", "Wincanton", "Castle Cary", "Somerton", "Langport", "Cheddar", "Axbridge", "Thornbury", "Yate", "Chipping Sodbury", "Kingswood", "Filton", "Bradley Stoke", "Patchway", "Hanham", "Downend", "Winterbourne", "Saltford", "Congresbury", "Winscombe", "Watchet", "Williton", "Dulverton", "Bruton", "Avonmouth", "Clifton", "Bedminster"],
         "town_alias": {},
         "min_crimes": 70000,
         "max_crimes": 350000,
