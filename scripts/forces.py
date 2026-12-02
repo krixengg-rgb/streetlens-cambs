@@ -756,6 +756,40 @@ FORCES = {
         "tile_cell": 0.02,
         "alerts": ("Hampshire Alert", "https://www.hampshirealert.co.uk/"),
     },
+    "dorset": {
+        "name": "Dorset",
+        "police": "Dorset Police",
+        "districts": {
+            "E06000058": ("Bournemouth, Christchurch and Poole", ["55.CB3001", "55.CE3001", "55.CE3002", "55.CN3001", "55.CN3002", "55.CP3001", "55.CR3001", "55.DK3001", "55.DK3002"]),
+            "E06000059": ("Dorset", ["55.DF3001", "55.DF3002", "55.DH3001", "55.DH3002", "55.DS3001", "55.DS3002", "55.DT3001", "55.DU3001", "55.DU3002", "55.DU3003", "55.DW3001", "55.DW3002"]),
+        },
+        # BCP's edges (Corfe Mullen, Ferndown, West Parley, Highcliffe fringe) run into Dorset council area, so
+        # district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"BOURNEMOUTH, CHRISTCHURCH AND POOLE": "E06000058", "DORSET": "E06000059"},
+        "gias_las": ["Bournemouth, Christchurch and Poole", "Dorset"],
+        "naptan_areas": ["120", "128", "129"],
+        "pc_areas": ["BH", "DT", "SP", "BA", "TA", "EX"],
+        "nhs_pc_re": r"^(BH([1-9]|1[0-9]|2[0-3]|31)\s|DT([1-9]|1[01])\s|SP[78]\s)",
+        "bbox": (50.50, 51.09, -2.97, -1.67),
+        "service_buffer_mi": 3,
+        "collision_bbox": (50.50, 51.09, -2.97, -1.67),
+        "towns": ["Bournemouth", "Poole", "Christchurch", "Weymouth", "Dorchester", "Bridport", "Wimborne Minster", "Ferndown", "Verwood", "Swanage", "Wareham", "Shaftesbury", "Gillingham", "Sherborne", "Blandford Forum", "Lyme Regis", "Fortuneswell", "Sturminster Newton", "Corfe Mullen", "West Moors", "Highcliffe", "Boscombe", "Westbourne", "Kinson", "Parkstone", "Broadstone", "Hamworthy", "Upton", "Lytchett Matravers", "Wool", "Beaminster", "Crossways", "Bere Regis", "Puddletown", "Charminster", "Chickerell", "Stalbridge", "Wyke Regis", "Southbourne", "Winton", "Canford Heath", "Sandbanks", "Littlemoor", "Easton", "St Leonards", "Alderholt", "Burton Bradstock", "Charmouth", "Portesham", "Preston"],
+        "town_alias": {},
+        "min_crimes": 30000,
+        "max_crimes": 150000,
+        "lsoa_range": (420, 560),
+        "min_schools": 250,
+        "max_schools": 1000,
+        "min_stops": 4000,
+        "max_stops": 9000,
+        "min_rail": 10,
+        "max_rail": 80,
+        "max_gp": 300,
+        "max_dentists": 450,
+        "tile_cell": 0.02,
+        "alerts": ("Dorset Alert", "https://www.dorsetalert.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
