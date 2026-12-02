@@ -963,7 +963,52 @@ FORCES = {
         # Bristol is dense: finer point tiles
         "tile_cell": 0.02,
         "alerts": ("Community Alerts", "https://www.avonandsomerset.police.uk/apply/community-alerts/"),
+    },    "devon-and-cornwall": {
+        "name": "Devon & Cornwall",
+        "police": "Devon & Cornwall Police",
+        "districts": {
+            "E07000040": ("East Devon", ["DEV.4065", "DEV.4066", "DEV.4067", "DEV.4068", "DEV.4069", "DEV.4070", "DEV.4083", "DEV.4084", "DEV.4085", "DEV.4086", "DEV.4087", "DEV.4088", "DEV.4089", "DEV.4090", "DEV.4091"]),
+            "E07000041": ("Exeter", ["DEV.4050", "DEV.4051", "DEV.4052", "DEV.4053", "DEV.4054", "DEV.4055", "DEV.4056", "DEV.4057", "DEV.4058", "DEV.4059", "DEV.4060", "DEV.4061", "DEV.4062", "DEV.4063", "DEV.4064"]),
+            "E07000042": ("Mid Devon", ["DEV.4071", "DEV.4072", "DEV.4073", "DEV.4074", "DEV.4075", "DEV.4076", "DEV.4077", "DEV.4078", "DEV.4079", "DEV.4080", "DEV.4081", "DEV.4082"]),
+            "E07000043": ("North Devon", ["DEV.4092", "DEV.4093", "DEV.4094", "DEV.4095", "DEV.4096", "DEV.4097", "DEV.4098", "DEV.4099", "DEV.4100", "DEV.4101", "DEV.4102", "DEV.4103", "DEV.4104", "DEV.4105", "DEV.4106", "DEV.4107", "DEV.4108"]),
+            "E07000044": ("South Hams", ["DEV.4001", "DEV.4002", "DEV.4003", "DEV.4004", "DEV.4005", "DEV.4006", "DEV.4007", "DEV.4008", "DEV.4009", "DEV.4010", "DEV.4011", "DEV.4012", "DEV.4039"]),
+            "E07000045": ("Teignbridge", ["DEV.4037", "DEV.4038", "DEV.4040", "DEV.4041", "DEV.4042", "DEV.4043", "DEV.4044", "DEV.4045", "DEV.4046", "DEV.4047", "DEV.4048", "DEV.4049"]),
+            "E07000046": ("Torridge", ["DEV.4109", "DEV.4110", "DEV.4111", "DEV.4112", "DEV.4113"]),
+            "E07000047": ("West Devon", ["DEV.4013", "DEV.4014", "DEV.4015", "DEV.4016", "DEV.4017", "DEV.4018", "DEV.4019"]),
+            "E06000026": ("Plymouth", ["PLY.4001", "PLY.4002", "PLY.4003", "PLY.4004", "PLY.4006", "PLY.4007", "PLY.4008", "PLY.4010", "PLY.4011", "PLY.4012", "PLY.4013", "PLY.4014", "PLY.4015", "PLY.4016", "PLY.4017", "PLY.4018", "PLY.4019", "PLY.4020", "PLY.4021", "PLY.4022", "PLY.4023", "PLY.4024", "PLY.4025", "PLY.4026", "PLY.4027", "PLY.4028", "PLY.4029", "PLY.4030", "PLY.4031", "PLY.4032", "PLY.4033", "PLY.4034", "PLY.4035", "PLY.4036", "PLY.4037", "PLY.4038", "PLY.4039", "PLY.4040", "PLY.4041"]),
+            "E06000027": ("Torbay", ["DEV.4020", "DEV.4021", "DEV.4022", "DEV.4023", "DEV.4024", "DEV.4025", "DEV.4026", "DEV.4027", "DEV.4028", "DEV.4029", "DEV.4030", "DEV.4031", "DEV.4032", "DEV.4033", "DEV.4034", "DEV.4035", "DEV.4036"]),
+            "E06000052": ("Cornwall", ["CIOS.4001", "CIOS.4002", "CIOS.4003", "CIOS.4004", "CIOS.4005", "CIOS.4006", "CIOS.4007", "CIOS.4008", "CIOS.4009", "CIOS.4010", "CIOS.4011", "CIOS.4012", "CIOS.4013", "CIOS.4014", "CIOS.4015", "CIOS.4016", "CIOS.4017", "CIOS.4018", "CIOS.4020", "CIOS.4021", "CIOS.4025", "CIOS.4026", "CIOS.4028", "CIOS.4030", "CIOS.4031", "CIOS.4032", "CIOS.4033", "CIOS.4034", "CIOS.4035", "CIOS.4036", "CIOS.4037", "CIOS.4038", "CIOS.4039", "CIOS.4040", "CIOS.4042", "CIOS.4044", "CIOS.4045", "CIOS.4046", "CIOS.4047", "CIOS.4048", "CIOS.4049", "CIOS.4050", "CIOS.4051", "CIOS.4052", "CIOS.4053", "CIOS.4054", "CIOS.4055", "CIOS.4056", "CIOS.4057", "CIOS.4058", "CIOS.4059", "CIOS.4060", "CIOS.4061", "CIOS.4062", "CIOS.4063", "CIOS.4064", "CIOS.4065", "CIOS.4066", "CIOS.4067", "CIOS.4068"]),
+            "E06000053": ("Isles of Scilly", ["CIOS.4019"]),
+        },
+        # Exeter, Plymouth and Torbay suburbs run into neighbouring districts, so district totals use each crime's
+        # nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"EAST DEVON": "E07000040", "EXETER": "E07000041", "MID DEVON": "E07000042", "NORTH DEVON": "E07000043", "SOUTH HAMS": "E07000044", "TEIGNBRIDGE": "E07000045", "TORRIDGE": "E07000046", "WEST DEVON": "E07000047", "PLYMOUTH": "E06000026", "TORBAY": "E06000027", "CORNWALL": "E06000052", "ISLES OF SCILLY": "E06000053", "CITY OF PLYMOUTH": "E06000026"},
+        "gias_las": ["Devon", "Plymouth", "Torbay", "Cornwall", "Isles of Scilly"],
+        "naptan_areas": ["080", "110", "118", "119"],
+        "pc_areas": ["EX", "PL", "TQ", "TR", "TA", "DT"],
+        "nhs_pc_re": r"^(EX\d+\s|PL\d+\s|TQ\d+\s|TR\d+\s)",
+        # includes the Isles of Scilly (about 28 miles off Land's End)
+        "bbox": (49.86, 51.25, -6.45, -2.88),
+        "service_buffer_mi": 3,
+        "collision_bbox": (49.86, 51.25, -6.45, -2.88),
+        "towns": ["Exeter", "Plymouth", "Torquay", "Paignton", "Brixham", "Newton Abbot", "Teignmouth", "Dawlish", "Exmouth", "Sidmouth", "Honiton", "Axminster", "Seaton", "Cullompton", "Tiverton", "Crediton", "Barnstaple", "Bideford", "Ilfracombe", "Northam", "Great Torrington", "Holsworthy", "Okehampton", "Tavistock", "Totnes", "Dartmouth", "Kingsbridge", "Ivybridge", "Truro", "Newquay", "Falmouth", "Penzance", "St Ives", "Camborne", "Redruth", "St Austell", "Bodmin", "Liskeard", "Launceston", "Bude", "Saltash", "Torpoint", "Helston", "Hayle", "Wadebridge", "Padstow", "Looe", "Newlyn", "Hugh Town", "Ottery St Mary", "Cranbrook"],
+        "town_alias": {},
+        "min_crimes": 60000,
+        "max_crimes": 300000,
+        "lsoa_range": (950, 1250),
+        "min_schools": 600,
+        "max_schools": 2200,
+        "min_stops": 12000,
+        "max_stops": 25000,
+        "min_rail": 40,
+        "max_rail": 250,
+        "max_gp": 600,
+        "max_dentists": 1000,
+        "max_stopsearch": 40000,
+        "alerts": ("Devon and Cornwall Community Messaging", "https://community-messaging.dc.police.uk/"),
     },
+
 
 
 }
