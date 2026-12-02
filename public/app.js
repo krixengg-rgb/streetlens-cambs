@@ -77,9 +77,13 @@ const FORCES=[
  {id:'gloucestershire',name:'Gloucestershire',short:'Gloucestershire',base:'f/gloucestershire/',police:'Gloucestershire Constabulary',alerts:['Your Community Alerts','https://www.yourcommunityalerts.co.uk/'],site:'https://www.gloucestershire.police.uk/',
   las:['Gloucestershire','Cheltenham','Cotswold','Forest of Dean','Gloucester','Stroud','Tewkesbury'],
   dists:['Cheltenham','Cotswold','Forest of Dean','Gloucester','Stroud','Tewkesbury'],
-  samples:[['Gloucester','GL1 1PU'],['Cheltenham','GL50 1PJ'],['Stroud','GL5 3DE'],['Cirencester','GL7 2QU']],place:'Tewkesbury'}];
+  samples:[['Gloucester','GL1 1PU'],['Cheltenham','GL50 1PJ'],['Stroud','GL5 3DE'],['Cirencester','GL7 2QU']],place:'Tewkesbury'},
+ {id:'wiltshire',name:'Wiltshire & Swindon',short:'Wiltshire',base:'f/wiltshire/',police:'Wiltshire Police',alerts:['Wiltshire and Swindon Community Messaging','https://www.wiltsmessaging.co.uk/'],site:'https://www.wiltshire.police.uk/',
+  las:['Swindon','Wiltshire'],
+  dists:['Swindon','Wiltshire'],
+  samples:[['Swindon','SN1 1RT'],['Salisbury','SP1 1EX'],['Chippenham','SN15 3EP'],['Trowbridge','BA14 8BD']],place:'Marlborough'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
 const ADN={'Herefordshire, County of':'Herefordshire'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
