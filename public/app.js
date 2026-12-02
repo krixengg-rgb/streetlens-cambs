@@ -1951,7 +1951,8 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    const chipUp0=(lab,val,tip)=>{const b=[...document.querySelectorAll('.schip')].find(x=>x.textContent.includes(lab));if(!b)return;const bb=b.querySelector('b');if(bb)bb.innerHTML=val;if(tip)b.setAttribute('data-tip',tip)};
    if(gps[0]) chipUp0('GP',gps[0].d.toFixed(1)+' mi','Nearest GP: '+gps[0][2]+'. Open the Health tab.'); else chipUp0('GP','–');
    if(scs[0]) chipUp0('School',scs[0].d.toFixed(1)+' mi','Nearest school: '+scs[0][2]+'. Open the Schools tab.'); else chipUp0('School','–');
-   if(rails[0]) chipUp0('Station',rails[0].d.toFixed(1)+' mi','Nearest rail station: '+rails[0][2]+'. Open the Transport tab.'); else chipUp0('Station','–');
+   if(rails[0]&&rails[0].d>25) chipUp0('Station','None','No rail station within 25 miles. The nearest is '+rails[0][2]+', '+Math.round(rails[0].d)+' mi in a straight line, across the sea from the Isles of Scilly (ferry or flight to the mainland). Open the Transport tab.')
+   else if(rails[0]) chipUp0('Station',rails[0].d.toFixed(1)+' mi','Nearest rail station: '+rails[0][2]+'. Open the Transport tab.'); else chipUp0('Station','–');
    if(parks[0]){
      const host=document.querySelector('.schips');
      if(host&&![...host.querySelectorAll('.schip')].some(x=>x.textContent.includes('Park'))){
