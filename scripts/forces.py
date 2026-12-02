@@ -827,7 +827,8 @@ FORCES = {
         "min_stops": 5000,
         "max_stops": 11000,
         "min_rail": 30,
-        "max_rail": 200,
+        # the 3-mile buffer takes in many south-west London stations
+        "max_rail": 350,
         "max_gp": 400,
         "max_dentists": 650,
         "tile_cell": 0.02,
