@@ -84,7 +84,8 @@ def enrich_lsoa():
         if info.get("name"):
             v["name"] = info["name"]
         if info.get("la"):
-            v["la"] = info["la"]
+            # postcodes.io/ONS formal names such as "Bristol, City of" -> the district name used everywhere else
+            v["la"] = forces.CFG.get("ad_alias", {}).get(info["la"], info["la"])
         if code in cents:
             v["lat"], v["lon"] = cents[code]
         v["pct"] = percentile_lower_than(v.get("rate"), rates)
