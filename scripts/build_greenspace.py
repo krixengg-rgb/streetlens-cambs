@@ -42,7 +42,7 @@ def grid_letters(e, n):
 
 def ensure_tiles(lat0, lat1, lon0, lon1):
     """Download (once) every OS Open Greenspace 100 km tile the force bbox touches. Keyless OS OpenData, OGL."""
-    import urllib.request, zipfile
+    import urllib.request, urllib.error, zipfile
     to_bng = Transformer.from_crs(4326, 27700, always_xy=True)
     sq = set()
     for k in range(11):
@@ -56,7 +56,13 @@ def ensure_tiles(lat0, lat1, lon0, lon1):
         if not z.exists():
             url = f"https://api.os.uk/downloads/v1/products/OpenGreenspace/downloads?area={s}&format=ESRI%C2%AE+Shapefile&redirect"
             print("download greenspace", s)
-            z.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreetLens/1.0"}), timeout=300).read())
+            try:
+                z.write_bytes(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreetLens/1.0"}), timeout=300).read())
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                print("no greenspace tile for", s, "(sea only)")  # e.g. TW off the Sussex coast
+                continue
         dest = UNPACKED / f"OS Open Greenspace (ESRI Shape File) {s}"
         if not dest.exists():
             with zipfile.ZipFile(z) as zf:

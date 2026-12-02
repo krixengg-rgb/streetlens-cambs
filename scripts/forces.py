@@ -864,7 +864,7 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (50.71, 51.18, -0.97, 0.88),
         "towns": ["Brighton", "Hove", "Crawley", "Worthing", "Eastbourne", "Hastings", "Bognor Regis", "Chichester", "Horsham", "Haywards Heath", "Burgess Hill", "Littlehampton", "Lewes", "Bexhill-on-Sea", "Shoreham-by-Sea", "East Grinstead", "Uckfield", "Seaford", "Newhaven", "Peacehaven", "Hailsham", "Crowborough", "Lancing", "Rustington", "Southwick", "Portslade", "Rottingdean", "Saltdean", "Battle", "Rye", "Arundel", "Midhurst", "Petworth", "Selsey", "Steyning", "Henfield", "Billingshurst", "Storrington", "Pulborough", "Heathfield", "Polegate", "Hurstpierpoint", "Cuckfield", "Ferring", "Angmering", "East Wittering", "Bosham", "Southwater", "Ringmer", "Wadhurst"],
-        "town_alias": {},
+        "town_alias": {"Portslade": "Portslade-by-Sea"},
         "min_crimes": 60000,
         "max_crimes": 300000,
         "lsoa_range": (950, 1200),

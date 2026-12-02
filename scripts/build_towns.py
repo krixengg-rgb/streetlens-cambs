@@ -12,7 +12,7 @@ OUT = forces.OUT
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
 R_MI = 1.0
 _BASE = {v[0] for v in forces.DIST.values()} | set(forces.CFG.get("gias_las", []))
-LAS = _BASE | {"City of " + x for x in _BASE} | {"County of " + x for x in _BASE}  # this force only (same-name places elsewhere must not match); OS Open Names says "City of Leicester"
+LAS = _BASE | {"City of " + x for x in _BASE} | {"County of " + x for x in _BASE} | {"The City of " + x for x in _BASE}  # also "The City of Brighton and Hove"; this force only (same-name places elsewhere must not match); OS Open Names says "City of Leicester"
 
 
 def get(url):
