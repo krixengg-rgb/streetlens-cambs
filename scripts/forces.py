@@ -675,6 +675,39 @@ FORCES = {
         "max_dentists": 450,
         "alerts": ("Your Community Alerts", "https://www.yourcommunityalerts.co.uk/"),
     },
+    "wiltshire": {
+        "name": "Wiltshire & Swindon",
+        "police": "Wiltshire Police",
+        "districts": {
+            "E06000030": ("Swindon", ["DA11", "DA12", "DA13", "DA16", "DA17", "DA18", "DA19", "DC15", "DC16", "DC17", "DC18", "DC19", "DC20", "DC21", "DE16", "DE17", "DE18", "DE19", "DE20", "DE21", "DE22", "DE23", "DN18", "DN19", "DN20", "DN23", "DN24", "DN25", "DN26", "DS11", "DS12", "DS13", "DS14", "DS15", "DS16", "DT11", "DT12", "DT13", "DT14", "DT15", "DT16", "DT17", "DT18", "DW17", "DW18", "DW19", "DW20", "DW21", "DW22", "DW23"]),
+            "E06000054": ("Wiltshire", ["EA11", "EA12", "EB11", "EC11", "EC12", "ED11", "ED12", "ED13", "EF11", "EF12", "EG11", "EG12", "EH11", "EH12", "EH13", "EL11", "EL12", "EM11", "EM13", "EM14", "EN11", "EN12", "EO11", "EO12", "EO13", "EP11", "EP13", "EP14", "EP15", "EP16", "ER11", "ER12", "ES11", "ES12", "ES14", "ES15", "ES16", "ES17", "ET11", "ET12", "ET13", "ET14", "ET15", "ET16", "EU11", "EU12", "EV12", "EW11", "EW12", "EY11", "EY12", "EY13", "EZ11", "EZ13", "EZ14"]),
+        },
+        # Swindon's edges (e.g. Wroughton, Royal Wootton Bassett fringe) and Wiltshire neighbourhoods do not all follow
+        # the council line, so district totals use each crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"SWINDON": "E06000030", "WILTSHIRE": "E06000054"},
+        "gias_las": ["Swindon", "Wiltshire"],
+        "naptan_areas": ["460", "468"],
+        "pc_areas": ["SN", "SP", "BA", "RG", "GL", "BH", "OX"],
+        "nhs_pc_re": r"^(SN|SP[1-57-9]\s|BA1[2-5]\s|BA[3]\s|RG17\s|GL[78]\s|BH24\s)",
+        "bbox": (50.93, 51.71, -2.37, -1.47),
+        "service_buffer_mi": 3,
+        "collision_bbox": (50.93, 51.71, -2.37, -1.47),
+        "towns": ["Swindon", "Salisbury", "Chippenham", "Trowbridge", "Devizes", "Melksham", "Calne", "Warminster", "Royal Wootton Bassett", "Corsham", "Westbury", "Amesbury", "Marlborough", "Bradford-on-Avon", "Malmesbury", "Tidworth", "Ludgershall", "Highworth", "Wroughton", "Pewsey", "Cricklade", "Purton", "Mere", "Tisbury", "Downton", "Wilton", "Durrington", "Bulford", "Market Lavington", "Box", "Lyneham", "Stratton St Margaret", "Blunsdon", "Hilperton", "Holt", "Bowerhill", "Larkhill", "Ludwell", "Great Bedwyn", "Aldbourne", "Ramsbury", "Sherston", "Colerne", "Atworth", "Codford", "Laverstock", "Old Sarum", "Penhill"],
+        "town_alias": {},
+        "min_crimes": 30000,
+        "max_crimes": 120000,
+        "lsoa_range": (380, 480),
+        "min_schools": 250,
+        "max_schools": 1000,
+        "min_stops": 4000,
+        "max_stops": 10000,
+        "min_rail": 5,
+        "max_rail": 80,
+        "max_gp": 300,
+        "max_dentists": 450,
+        "alerts": ("Wiltshire and Swindon Community Messaging", "https://www.wiltsmessaging.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
