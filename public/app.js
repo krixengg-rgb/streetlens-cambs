@@ -1261,12 +1261,21 @@ async function borderNote(la,lo,dist,el){
 const FKEY='sl-force';
 function savedForce(){try{return forceById(localStorage.getItem(FKEY))}catch{return null}}
 const _fdata={};
+/* data-gap note for a force that has stopped publishing: added as the first thing in each rendered view, in the
+   same frame as the view itself (MutationObserver runs before paint), so it does not push painted content down */
+let _gapHTML='';
+(()=>{const app=document.getElementById('app');if(!app||!window.MutationObserver)return;
+ const mo=new MutationObserver(()=>{const cur=app.querySelector(':scope > .pubgap');
+  if(!_gapHTML||app.querySelector(':scope > .hero[aria-hidden=true]')){if(cur)cur.remove();return}
+  if(cur&&app.firstElementChild===cur){if(cur.innerHTML!==_gapHTML)cur.innerHTML=_gapHTML;return}
+  mo.disconnect();if(cur)cur.remove();const d=document.createElement('div');d.className='note pubgap';d.setAttribute('role','note');d.innerHTML=_gapHTML;app.prepend(d);mo.observe(app,{childList:true})});
+ mo.observe(app,{childList:true})})();
 function ensureForce(f){if(!f)f=FORCES[0];
  if(F===f&&S)return Promise.resolve();
  const load=_fdata[f.id]||(_fdata[f.id]=Promise.all([fetch('data/'+f.base+'summary.json').then(r=>{if(!r.ok)throw Error('summary');return r.json()}),fetch('data/'+f.base+'prices.json').then(r=>{if(!r.ok)throw Error('prices');return r.json()})]).catch(e=>{delete _fdata[f.id];throw e}));
  return load.then(([s,pr])=>{F=f;S=s;PR=pr;try{localStorage.setItem(FKEY,f.id)}catch{}
   const g=$('#gen'); if(g) g.textContent=`Data updated: ${s.generated}, covering ${mname(s.months[0])} – ${mname(s.months.at(-1))}.`;
-  const pg=$('#pubgap'); if(pg){const gap=s.nationalLatest&&s.nationalLatest>s.months.at(-1);pg.hidden=!gap;pg.innerHTML=gap?`<b>Data gap.</b> ${esc(f.police)} has not published crime records to police.uk after ${mname(s.months.at(-1))} (other forces run to ${mname(s.nationalLatest)}), so figures here cover ${mname(s.months[0])} – ${mname(s.months.at(-1))} and will move on when the force publishes again.`:''}
+  _gapHTML=s.nationalLatest&&s.nationalLatest>s.months.at(-1)?`<b>Data gap.</b> ${esc(f.police)} has not published crime records to police.uk after ${mname(s.months.at(-1))} (other forces run to ${mname(s.nationalLatest)}), so figures here cover ${mname(s.months[0])} – ${mname(s.months.at(-1))} and will move on when the force publishes again.`:'';
   document.documentElement.dataset.force=f.id})}
 /* Which force should this URL show? ?f=, a district slug, or the force a postcode sits in (postcodes.io). */
 async function routeForce(q){
