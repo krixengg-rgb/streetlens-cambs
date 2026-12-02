@@ -775,7 +775,7 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (50.50, 51.09, -2.97, -1.67),
         "towns": ["Bournemouth", "Poole", "Christchurch", "Weymouth", "Dorchester", "Bridport", "Wimborne Minster", "Ferndown", "Verwood", "Swanage", "Wareham", "Shaftesbury", "Gillingham", "Sherborne", "Blandford Forum", "Lyme Regis", "Fortuneswell", "Sturminster Newton", "Corfe Mullen", "West Moors", "Highcliffe", "Boscombe", "Westbourne", "Kinson", "Parkstone", "Broadstone", "Hamworthy", "Upton", "Lytchett Matravers", "Wool", "Beaminster", "Crossways", "Bere Regis", "Puddletown", "Charminster", "Chickerell", "Stalbridge", "Wyke Regis", "Southbourne", "Winton", "Canford Heath", "Sandbanks", "Littlemoor", "Easton", "St Leonards", "Alderholt", "Burton Bradstock", "Charmouth", "Portesham", "Preston"],
-        "town_alias": {},
+        "town_alias": {"Parkstone": "Upper Parkstone"},
         "min_crimes": 30000,
         "max_crimes": 150000,
         "lsoa_range": (420, 560),
