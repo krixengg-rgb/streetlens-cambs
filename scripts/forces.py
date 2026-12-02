@@ -661,7 +661,7 @@ FORCES = {
         "service_buffer_mi": 3,
         "collision_bbox": (51.57, 52.12, -2.69, -1.61),
         "towns": ["Gloucester", "Cheltenham", "Stroud", "Tewkesbury", "Cirencester", "Cinderford", "Coleford", "Lydney", "Dursley", "Stonehouse", "Nailsworth", "Wotton-under-Edge", "Bishop's Cleeve", "Winchcombe", "Moreton-in-Marsh", "Stow-on-the-Wold", "Bourton-on-the-Water", "Chipping Campden", "Tetbury", "Fairford", "Lechlade", "Newent", "Mitcheldean", "Quedgeley", "Brockworth", "Churchdown", "Hucclecote", "Longlevens", "Tuffley", "Painswick", "Minchinhampton", "Berkeley", "Cam", "Northleach", "Newnham", "Ruardean", "Bream", "Drybrook", "Longhope", "Charlton Kings", "Prestbury", "Up Hatherley", "Highnam", "Hardwicke", "Frampton on Severn", "Kingswood", "South Cerney", "Andoversford", "Toddington", "Sedbury"],
-        "town_alias": {},
+        "town_alias": {"Lechlade": "Lechlade-on-Thames"},
         "min_crimes": 30000,
         "max_crimes": 120000,
         "lsoa_range": (350, 450),
