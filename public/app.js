@@ -2009,7 +2009,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  // map
  window._ctx={la,lo,postcode,near,nearAll,cats,rMi,w,GP:within0(GP,la,lo,5),DE:within0(DE,la,lo,5),SC:within0(SC,la,lo,5),ST:within0(ST,la,lo,3),RA:within0(RA,la,lo,15),GS:within0(GS||[],la,lo,5),CO:nearCO.concat(nearProv)};
  const E=early?await early:null;
- if(E&&$('#map')){const nm=$('#map');E.adopted=true;E.el.removeAttribute('style');E.el.id='map';['role','aria-label'].forEach(a=>E.el.setAttribute(a,nm.getAttribute(a)));nm.replaceWith(E.el);map=E.m;map.invalidateSize({pan:false});map.setView([la,lo],z0,{animate:false});guardTargets(map);E.ready.then(()=>_mapRes())}
+ if(E&&$('#map')){const nm=$('#map');E.adopted=true;E.el.removeAttribute('style');E.el.id='map';['role','aria-label'].forEach(a=>E.el.setAttribute(a,nm.getAttribute(a)));nm.replaceWith(E.el);map=E.m;/* keep the early tiles: a non-animated setView fires viewreset, which rebuilds every tile (a second, later paint) */map.invalidateSize({animate:false});if(map.getZoom()!==z0||map.latLngToContainerPoint([la,lo]).distanceTo(map.getSize().divideBy(2))>2)map.panTo([la,lo],{animate:false});guardTargets(map);E.ready.then(()=>_mapRes())}
  else{await ensureLeaflet(); map=L.map('map',{zoomControl:true}).setView([la,lo],z0);guardTargets(map);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>_mapRes()).addTo(map);}
  const area=L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
