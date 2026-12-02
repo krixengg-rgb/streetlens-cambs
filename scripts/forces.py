@@ -1007,7 +1007,44 @@ FORCES = {
         "max_dentists": 1000,
         "max_stopsearch": 40000,
         "alerts": ("Devon and Cornwall Community Messaging", "https://community-messaging.dc.police.uk/"),
+    },    "cheshire": {
+        "name": "Cheshire",
+        "police": "Cheshire Constabulary",
+        "districts": {
+            "E06000049": ("Cheshire East", ["AD09AD10", "BA01", "BA02BA03", "BA04", "BB01", "BB02", "BB03", "BC01", "BC02", "BC03", "BC04", "BC05", "BD01BD06", "BD02BD03", "BD04", "BD05", "BE01", "BE02BE05", "BE03", "BE04", "BE06BE07", "BE08", "CA01", "CA02CC01", "CA03", "CB01", "CB02", "CB03", "CB04CD04", "CB05", "CB06", "CB07", "CC02CC04", "CC03", "CD01", "CD02CD05", "CD03", "CD06", "CE01", "CE02CE03", "CE04", "CE05", "CE06"]),
+            "E06000050": ("Cheshire West and Chester", ["AA01", "AA02", "AA03", "AB01AD08", "AB02", "AB03", "AB04", "AB05", "AB06", "AC01", "AC02AD01", "AC03", "AD02", "AD03", "AD04", "AD05AD06", "AD07", "IA01", "IA02", "IA03IB04", "IA04", "IB01", "IB02IB03", "IB05IB06", "IB07", "IB08", "IB09", "VA01", "VA02", "VA03", "VB01", "VB02", "VB03", "VB04", "VC01", "VC02", "VC03", "VC04"]),
+            "E06000007": ("Warrington", ["DA01", "DB01", "DB02", "DB03", "DB04", "DC01", "DC02", "DC03", "DC04", "DD01", "DD02", "DD03", "DD04", "DD05", "DD06", "DE01", "DE02", "DE03", "DE04", "DE05", "DF01", "DF02", "DF03"]),
+            "E06000006": ("Halton", ["GA01", "GA02", "GA03", "GB01", "GB02", "GB03GB04", "GB05", "GB06", "GB07", "KA01", "KA02", "KA03KB05", "KA04", "KB01KB02", "KB03", "KB04", "KB06", "KB07"]),
+        },
+        # Chester, Warrington and Runcorn/Widnes suburbs run across district lines, so district totals use each
+        # crime's nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"CHESHIRE EAST": "E06000049", "CHESHIRE WEST AND CHESTER": "E06000050", "WARRINGTON": "E06000007", "HALTON": "E06000006"},
+        "gias_las": ["Cheshire East", "Cheshire West and Chester", "Warrington", "Halton"],
+        "naptan_areas": ["060", "061", "068", "069"],
+        "pc_areas": ["CH", "CW", "WA", "SK", "ST", "SY", "L", "M"],
+        "nhs_pc_re": r"^(CH([1-4]|6[4-6])\s|CW([1-9]|1[0-2])\s|WA([1-8]|13|16)\s|SK(9|1[0-2])\s)",
+        "bbox": (52.94, 53.49, -3.13, -1.97),
+        "service_buffer_mi": 3,
+        "collision_bbox": (52.94, 53.49, -3.13, -1.97),
+        "towns": ["Chester", "Warrington", "Crewe", "Macclesfield", "Widnes", "Runcorn", "Ellesmere Port", "Northwich", "Wilmslow", "Congleton", "Winsford", "Nantwich", "Sandbach", "Middlewich", "Alsager", "Knutsford", "Poynton", "Frodsham", "Neston", "Helsby", "Holmes Chapel", "Bollington", "Alderley Edge", "Handforth", "Disley", "Tarporley", "Malpas", "Audlem", "Great Sankey", "Birchwood", "Lymm", "Culcheth", "Penketh", "Stockton Heath", "Kelsall", "Upton", "Blacon", "Hoole", "Great Boughton", "Little Neston", "Whitby", "Barnton", "Hartford", "Davenham", "Prestbury", "Wistaston", "Shavington", "Haslington", "Hale", "Woolston"],
+        "town_alias": {},
+        "min_crimes": 50000,
+        "max_crimes": 250000,
+        "lsoa_range": (580, 740),
+        "min_schools": 300,
+        "max_schools": 1200,
+        "min_stops": 6000,
+        "max_stops": 12000,
+        "min_rail": 25,
+        "max_rail": 150,
+        "max_gp": 400,
+        "max_dentists": 700,
+        "max_stopsearch": 40000,
+        "tile_cell": 0.02,
+        "alerts": ("Cheshire Police Alert", "https://www.cheshirepolicealert.co.uk/"),
     },
+
 
 
 
