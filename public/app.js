@@ -113,9 +113,13 @@ const FORCES=[
  {id:'cheshire',name:'Cheshire',short:'Cheshire',base:'f/cheshire/',police:'Cheshire Constabulary',alerts:['Cheshire Police Alert','https://www.cheshirepolicealert.co.uk/'],site:'https://www.cheshire.police.uk/',
   las:['Cheshire East','Cheshire West and Chester','Warrington','Halton'],
   dists:['Cheshire East','Cheshire West and Chester','Warrington','Halton'],
-  samples:[['Chester','CH1 2HG'],['Warrington','WA1 2LG'],['Crewe','CW1 2ET'],['Macclesfield','SK11 6NE']],place:'Chester'}];
+  samples:[['Chester','CH1 2HG'],['Warrington','WA1 2LG'],['Crewe','CW1 2ET'],['Macclesfield','SK11 6NE']],place:'Chester'},
+ {id:'merseyside',name:'Merseyside',short:'Merseyside',base:'f/merseyside/',police:'Merseyside Police',alerts:['Merseyside Police news','https://www.merseyside.police.uk/news/merseyside/'],site:'https://www.merseyside.police.uk/',
+  las:['Knowsley','Liverpool','Sefton','St. Helens','Wirral'],
+  dists:['Knowsley','Liverpool','Sefton','St. Helens','Wirral'],
+  samples:[['Liverpool','L1 4LN'],['Birkenhead','CH41 5BR'],['Southport','PR8 1DB'],['St Helens','WA10 1RR']],place:'Liverpool'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West',merseyside:'North West'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
 const ADN={'Herefordshire, County of':'Herefordshire','Bristol, City of':'Bristol'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
@@ -1285,11 +1289,11 @@ async function borderNote(la,lo,dist,el){
   const r=await _bn[key]; if(gen!==_routeGen||!el.isConnected)return;
   const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&(q.country==='England'||q.country==='Wales')&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
-  const ldn=n=>seen[n].region==='London',wal=n=>seen[n].country==='Wales';
+  const ldn=n=>seen[n].region==='London',wal=n=>seen[n].country==='Wales',gmp=n=>seen[n].pfa==='Greater Manchester'&&!forceOfDistrict(n);
   const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:wal(n)?`${esc(n)} (Wales, policed by ${esc(seen[n].pfa||'a Welsh force')}${seen[n].pfa?' Police':''})`:q.admin_county&&q.pfa&&q.pfa!==q.admin_county?`${esc(n)} (${esc(q.admin_county)}, ${esc(q.pfa)} Police area)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
-  const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn);
-  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)).map(n=>{const q=seen[n];if(wal(n))return q.pfa?q.pfa+' Police, a Welsh force,':'that Welsh force';return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
-  const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');
+  const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn),nogm=shown.some(gmp);
+  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)&&!gmp(n)).map(n=>{const q=seen[n];if(wal(n))return q.pfa?q.pfa+' Police, a Welsh force,':'that Welsh force';return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
+  const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');if(nogm)tail.push('Greater Manchester Police has not published street-level crime data to police.uk since July 2019, so StreetLens can’t show it yet');
   if(unc.length)tail.push(unc.every(Boolean)?`StreetLens does not cover ${unc.map(esc).join(' or ')} yet`:'StreetLens does not cover that force yet');
   el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts; ${tail.join(', and ')}.`;
   el.hidden=false;
@@ -1332,7 +1336,8 @@ function forceSwitch(extra){if(FORCES.length<2)return '';
  else opts=[...FORCES].sort(byName).map(o).join('');
  return `<nav class="fswitch" aria-label="Choose a police force area"><label class="fsel-l"><span class="lbl">Area:</span><select class="fsel">${opts}</select></label><span class="muted">${FORCES.length} police force areas covered so far; more are being added one at a time.</span></nav>`}
 document.addEventListener('change',e=>{const s=e.target.closest('select.fsel');if(s)go(s.value)});
-function notCoveredMsg(){return `StreetLens covers ${esc(forcesList())} so far, and is adding other police force areas one at a time. This postcode is not covered yet. Try one of these instead:`}
+const GMB=['Bolton','Bury','Manchester','Oldham','Rochdale','Salford','Stockport','Tameside','Trafford','Wigan'];
+function notCoveredMsg(ad){return (GMB.includes(ad)?'Greater Manchester Police has not published street-level crime data to police.uk since July 2019, so StreetLens can’t show it yet. ':'')+`StreetLens covers ${esc(forcesList())} so far, and is adding other police force areas one at a time. This postcode is not covered yet. Try one of these instead:`}
 function render(){hideTip();killCharts();if(map){map.remove();map=null}{const ep=window._earlyP;window._earlyP=null;if(ep)ep.then(E=>{if(E&&!E.adopted)E.m.remove()})}
  _routeGen++;const g=_routeGen;
  applyModeFromRoute();
@@ -1589,7 +1594,7 @@ async function dashboardSimple(raw){
     if(gen!==_routeGen)return;
     return stateView(`We couldn't find “${esc(raw)}”`,'Check the postcode is complete and spelled correctly, for example '+F.samples[0][1]+'.'+(sug.length?' Did you mean: '+sug.map(s=>`<a href="?pc=${encodeURIComponent(s)}" data-q="pc=${encodeURIComponent(s)}">${s}</a>`).join(', ')+'?':''),'search')}
   const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
-  if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg()}`,'map');
+  if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg(ad)}`,'map');
   nav(slug(dist.name));
   const rMi=getR(), period=`${mname(S.months[0])} – ${mname(S.months.at(-1))}`;
   setMeta(`${postcode} · ${ad} — StreetLens`,`A short look at recorded crime within ${rMi===0.5?'½':rMi} mile of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}).`,location.origin+location.pathname+pcUrl(postcode));
@@ -1800,7 +1805,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  if(!r||r.status!=200){let sug=[];try{sug=(await fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pcq.slice(0,-1))+'/autocomplete?limit=4').then(pcj)).result||[]}catch{}
   return stateView(`We couldn't find “${esc(raw)}”`,'Check the postcode is complete and spelled correctly, for example '+F.samples[0][1]+'.'+(sug.length?' Did you mean: '+sug.map(s=>`<a href="?pc=${encodeURIComponent(s)}" data-q="pc=${encodeURIComponent(s)}">${s}</a>`).join(', ')+'?':''),'search')}
  const R=r.result,{latitude:la,longitude:lo,postcode}=R,ad=R.admin_district,dist=S.districts.find(d=>d.name==ad);
- if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg()}`,'map');
+ if(!dist)return stateView(`${postcode} is not covered yet`,`${esc(postcode)} is in ${esc(ad||'an unknown area')}. ${notCoveredMsg(ad)}`,'map');
  nav(slug(dist.name));
  const rMi=getR(),w=getW(),wm=wMonths(w),degPad=rMi*0.02;const z0=rMi<=0.5?15:rMi<=1?14:13;preloadTiles(la,lo,z0);const early=window._earlyP=earlyMap(la,lo,z0);
  let _mapRes;const mapReady=new Promise(r=>{_mapRes=r;setTimeout(r,3500)});
