@@ -1043,7 +1043,47 @@ FORCES = {
         "max_stopsearch": 40000,
         "tile_cell": 0.02,
         "alerts": ("Cheshire Police Alert", "https://www.cheshirepolicealert.co.uk/"),
+    },    "merseyside": {
+        "name": "Merseyside",
+        "police": "Merseyside Police",
+        "districts": {
+            "E08000011": ("Knowsley", ["LPK1A", "LPK1B", "LPK1C", "LPK1D", "LPK1E", "LPK1F", "LPK1G", "LPK1H", "LPK1I", "LPK1J", "LPK1K", "LPK1L", "LPK1M", "LPK1N", "LPK1O", "LPL2M"]),
+            "E08000012": ("Liverpool", ["LPL1A", "LPL1B", "LPL1C", "LPL1D", "LPL1E", "LPL1F", "LPL1G", "LPL1H", "LPL1I", "LPL1J", "LPL1K", "LPL1L", "LPL1M", "LPL1N", "LPL1O", "LPL1P", "LPL1Q", "LPL1R", "LPL2A", "LPL2B", "LPL2C", "LPL2D", "LPL2E", "LPL2F", "LPL2G", "LPL2H", "LPL2I", "LPL2J", "LPL2K", "LPL2L", "LPL3A", "LPL3B", "LPL3C", "LPL3D", "LPL3E", "LPL3F", "LPL3G", "LPL3H", "LPL3I", "LPL3J", "LPL3K", "LPL3L", "LPL4A", "LPL4B", "LPL4C", "LPL4D", "LPL4E", "LPL4F", "LPL4G", "LPL4H", "LPL4I", "LPL4J", "LPL4K", "LPL4L", "LPL4M", "LPL4N", "LPL4O", "LPL5A", "LPL5B", "LPL5C", "LPL5D", "LPL5E", "LPL5F"]),
+            "E08000014": ("Sefton", ["LPS1A", "LPS1B", "LPS1C", "LPS1D", "LPS1E", "LPS1F", "LPS1G", "LPS1H", "LPS1I", "LPS1J", "LPS1K", "LPS1L", "LPS1M", "LPS2N", "LPS2O", "LPS2P", "LPS2Q", "LPS2R", "LPS2S", "LPS2T", "LPS2U", "LPS2V"]),
+            "E08000013": ("St. Helens", ["LPSH1A", "LPSH1B", "LPSH1C", "LPSH1D", "LPSH1E", "LPSH1F", "LPSH1G", "LPSH1H", "LPSH1I", "LPSH1J", "LPSH1K", "LPSH1L", "LPSH1M", "LPSH1N", "LPSH1O", "LPSH1P"]),
+            "E08000015": ("Wirral", ["LPW1A", "LPW1B", "LPW1C", "LPW1D", "LPW1E", "LPW1F", "LPW1G", "LPW1H", "LPW1I", "LPW1K", "LPW2J", "LPW2L", "LPW2M", "LPW2N", "LPW2O", "LPW2P", "LPW2Q", "LPW2R", "LPW2S", "LPW2T", "LPW2U", "LPW2V"]),
+        },
+        # Liverpool's suburbs run into Knowsley and Sefton with no gaps, so district totals use each crime's
+        # nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"KNOWSLEY": "E08000011", "LIVERPOOL": "E08000012", "CITY OF LIVERPOOL": "E08000012", "SEFTON": "E08000014", "ST HELENS": "E08000013", "ST. HELENS": "E08000013", "WIRRAL": "E08000015"},
+        "gias_las": ["Knowsley", "Liverpool", "Sefton", "St. Helens", "Wirral"],
+        "naptan_areas": ["280"],
+        "pc_areas": ["L", "CH", "PR", "WA", "WN"],
+        "nhs_pc_re": r"^(L([1-9]|[12]\d|3[0-8])\s|CH(4[1-9]|6[0-3])\s|PR[89]\s|WA(9|1[0-2])\s)",
+        "bbox": (53.29, 53.70, -3.25, -2.57),
+        "service_buffer_mi": 2,
+        "collision_bbox": (53.29, 53.70, -3.25, -2.57),
+        "towns": ["Liverpool", "Birkenhead", "Southport", "St Helens", "Bootle", "Wallasey", "Kirkby", "Huyton", "Prescot", "Halewood", "Crosby", "Formby", "Maghull", "Litherland", "Netherton", "Ainsdale", "Birkdale", "New Brighton", "Hoylake", "West Kirby", "Heswall", "Bebington", "Bromborough", "Moreton", "Upton", "Rock Ferry", "Newton-le-Willows", "Haydock", "Rainhill", "Eccleston", "Rainford", "Billinge", "Thatto Heath", "Garston", "Speke", "Allerton", "Woolton", "Toxteth", "Everton", "Anfield", "Walton", "Kirkdale", "Wavertree", "Childwall", "West Derby", "Croxteth", "Norris Green", "Aintree", "Waterloo", "Whiston"],
+        "town_alias": {},
+        "min_crimes": 80000,
+        "max_crimes": 450000,
+        "lsoa_range": (850, 1000),
+        "min_schools": 400,
+        "max_schools": 1500,
+        "min_stops": 6000,
+        "max_stops": 12000,
+        "min_rail": 30,
+        "max_rail": 250,
+        "max_gp": 600,
+        "max_dentists": 900,
+        # dense like West Midlands: 0.02-degree point tiles keep central Liverpool pages light
+        "tile_cell": 0.02,
+        # Merseyside records far more stop and search than most forces
+        "max_stopsearch": 150000,
+        "alerts": ("Merseyside Police news", "https://www.merseyside.police.uk/news/merseyside/"),
     },
+
 
 
 
