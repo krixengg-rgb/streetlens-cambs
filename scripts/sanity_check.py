@@ -14,6 +14,16 @@ if PREV and forces.WEB_PATH:
     PREV = os.path.join(PREV, forces.WEB_PATH)
 NDIST = len(forces.DIST)
 MINC = C["min_crimes"]
+def ss_gap():
+    """True if the built stopsearch.json has no records in the force's latest month, i.e. police.uk has no
+    stop and search from this force for that month (a publishing gap)."""
+    ss, sm = load(NEW, "stopsearch.json"), load(NEW, "summary.json")
+    if not isinstance(ss, list) or not isinstance(sm, dict) or not sm.get("months"):
+        return False
+    last = len(sm["months"]) - 1
+    return not any(isinstance(r, list) and len(r) > 2 and r[2] == last for r in ss)
+
+
 print("sanity check for", forces.NAME, "in", NEW)
 
 RANGES = {
@@ -80,6 +90,8 @@ if ma:
 for name, (lo, hi) in RANGES.items():
     obj = load(NEW, name)
     if obj == "__EMPTY__":
+        if name == "stopsearch.json" and ss_gap():
+            lo = 0
         if lo == 0:  # allowed only where configured (e.g. a force that publishes stops with no locations)
             continue
         errs.append(f"{name} empty")
@@ -88,6 +100,8 @@ for name, (lo, hi) in RANGES.items():
         errs.append(f"{name} missing")
         continue
     n = len(obj) if isinstance(obj, list) else (obj.get("districts") and len(obj["districts"]))
+    if name == "stopsearch.json" and ss_gap():
+        lo = 0  # the force has not published stop and search for its latest month(s): a publishing gap, not a bad pull
     if name == "prices.json":
         if not isinstance(obj, dict) or len(obj.get("districts") or {}) < NDIST or len(obj.get("sectors") or {}) < 50:
             errs.append(f"prices.json incomplete districts/sectors")
@@ -113,7 +127,10 @@ if PREV and os.path.isdir(PREV):
         a, b = load(PREV, name), load(NEW, name)
         if isinstance(a, list) and isinstance(b, list) and a:
             if len(b) < len(a) * 0.6:
-                errs.append(f"{name} shrunk too much: {len(a)} → {len(b)}")
+                if name == "stopsearch.json" and ss_gap():
+                    print(f"stopsearch.json {len(a)} → {len(b)}: tolerated, stop and search publishing gap")
+                else:
+                    errs.append(f"{name} shrunk too much: {len(a)} → {len(b)}")
 
 
 # Stage F: LSOA percentiles/centroids, downloads and Atom feeds

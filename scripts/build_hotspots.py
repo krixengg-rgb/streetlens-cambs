@@ -4,6 +4,7 @@ import json, os, sys, time, urllib.parse, urllib.request, concurrent.futures as 
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forces
+import refresh_data as rd
 
 API = "https://data.police.uk/api"
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -56,7 +57,9 @@ def main():
     nb2d = {n: c for c, (_, ns) in DIST.items() for n in ns}
     polys = {}
     for n in nb2d:
-        b = json.loads(get(f"{API}/{forces.ID}/{n}/boundary"))
+        b = rd.get_boundary(n)
+        if b is None:
+            continue
         if len(b) < 3:
             die(f"boundary too small for neighbourhood {n}")
         polys[n] = ":".join(f"{p['latitude']},{p['longitude']}" for p in b)
@@ -69,7 +72,7 @@ def main():
             print("WARNING cap hit", n, m)
         return n, m, d
 
-    jobs = [(n, m) for n in nb2d for m in months]
+    jobs = [(n, m) for n in nb2d if n in polys for m in months]
     # key: (rounded lat, rounded lon, district)
     agg = {}
     seen = set()

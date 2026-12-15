@@ -9,6 +9,7 @@ from collections import defaultdict
 import concurrent.futures as cf
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import forces
+import refresh_data as rd
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = forces.OUT
@@ -49,7 +50,9 @@ def load_boundaries():
             return b
     b = {}
     for n in NBS:
-        raw = json.loads(get(f"{API}/{forces.ID}/{n}/boundary"))
+        raw = rd.get_boundary(n)
+        if raw is None:
+            continue
         if len(raw) < 3:
             raise SystemExit(f"boundary too small for {n}")
         b[n] = ":".join(f"{p['latitude']},{p['longitude']}" for p in raw)
@@ -105,7 +108,7 @@ def main():
             print("WARNING cap hit", n, m, flush=True)
         return n, m, d
 
-    jobs = [(n, m) for n in NBS for m in prev]
+    jobs = [(n, m) for n in NBS if n in polys for m in prev]
     seen = {}
     with cf.ThreadPoolExecutor(6) as ex:
         done = 0
