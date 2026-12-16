@@ -1131,6 +1131,41 @@ FORCES = {
         "tile_cell": 0.02,
         "alerts": ("Stay In The Know", "https://www.stayintheknow.co.uk/"),
     },
+    "cumbria": {
+        "name": "Cumbria",
+        "police": "Cumbria Constabulary",
+        "districts": {
+            "E06000063": ("Cumberland", ["LOCC1BRA", "LOCC1CAC", "LOCC1CAE", "LOCC1CAW", "LOCC1CWR", "LOCC2COC", "LOCC2KES", "LOCC2MAR", "LOCC2WIG", "LOCC2WOC", "LOCC2WON", "LOCC2WOS", "LOCC3CLE", "LOCC3EGR", "LOCC3MIL", "LOCC3NOR", "LOCC3SOU", "LOCC3WHI"]),
+            "E06000064": ("Westmorland and Furness", ["LOCW4BAC", "LOCW4BAI", "LOCW4DAL", "LOCW4PAR", "LOCW4SAL", "LOCW5APP", "LOCW5KIR", "LOCW5NOL", "LOCW5NOP", "LOCW5PEN", "LOCW6GRA", "LOCW6KEN", "LOCW6KIR", "LOCW6ULV", "LOCW6WIN"]),
+        },
+        # Cumberland (Allerdale, Carlisle, Copeland) and Westmorland and Furness (Barrow, Eden, South Lakeland) are the
+        # 2023 unitary councils; file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"CUMBERLAND": "E06000063", "ALLERDALE": "E06000063", "CARLISLE": "E06000063", "COPELAND": "E06000063",
+                         "WESTMORLAND AND FURNESS": "E06000064", "BARROW-IN-FURNESS": "E06000064", "EDEN": "E06000064", "SOUTH LAKELAND": "E06000064"},
+        "gias_las": ["Cumberland", "Westmorland and Furness"],
+        "naptan_areas": ["090"],
+        "pc_areas": ["CA", "LA", "DL", "TD", "DG"],
+        "nhs_pc_re": r"^(CA(\d|1\d|2[0-8]|95)\s|LA([5-9]|1\d|2[0-3])\s|DL12\s)",
+        "bbox": (54.03, 55.20, -3.65, -2.15),
+        "service_buffer_mi": 3,
+        "collision_bbox": (54.03, 55.20, -3.65, -2.15),
+        "towns": ["Carlisle", "Barrow-in-Furness", "Kendal", "Workington", "Whitehaven", "Penrith", "Ulverston", "Maryport", "Cockermouth", "Keswick", "Windermere", "Wigton", "Dalton-in-Furness", "Egremont", "Cleator Moor", "Millom", "Brampton", "Kirkby Stephen", "Appleby-in-Westmorland", "Grange-over-Sands", "Ambleside", "Sedbergh", "Kirkby Lonsdale", "Silloth", "Aspatria", "Seascale", "Longtown", "Alston", "Bowness-on-Windermere", "Harrington", "Frizington", "Askam in Furness", "Milnthorpe", "Coniston", "Shap", "Dalston", "Distington", "Flimby", "Seaton", "St Bees", "Arnside", "Burneside", "Staveley", "Great Corby", "Scotby", "Thursby", "Gosforth", "Broughton in Furness"],
+        "town_alias": {},
+        "min_crimes": 15000,
+        "max_crimes": 100000,
+        "lsoa_range": (300, 340),
+        "min_schools": 200,
+        "max_schools": 900,
+        "min_stops": 2500,
+        "max_stops": 8000,
+        "min_rail": 20,
+        "max_rail": 150,
+        "max_gp": 250,
+        "max_dentists": 300,
+        "max_stopsearch": 20000,
+        "alerts": ("Cumbria Engage", "https://cumbriaengage.co.uk/"),
+    },
 
 
 
