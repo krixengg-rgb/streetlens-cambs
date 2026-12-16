@@ -103,7 +103,7 @@ def main():
                     rec["name"] = street
             print("got", n, m, "rows", len(d), "unique so far", len(seen))
 
-    if len(seen) < 40000:
+    if len(seen) < min(40000, forces.CFG["min_crimes"]):  # small forces (e.g. Cumbria) have under 40k a year
         die(f"too few crimes for hotspots: {len(seen)}")
 
     spots = []

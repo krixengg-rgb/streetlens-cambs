@@ -126,7 +126,7 @@ def main():
                 seen[key] = [round(float(loc["latitude"]), 5), round(float(loc["longitude"]), 5)]
 
     pts = list(seen.values())
-    if len(pts) < 40000:
+    if len(pts) < min(40000, forces.CFG["min_crimes"]):  # small forces (e.g. Cumbria) have under 40k a year
         raise SystemExit(f"too few previous-year points: {len(pts)}")
     write_tiles(pts, prev)
     return 0
