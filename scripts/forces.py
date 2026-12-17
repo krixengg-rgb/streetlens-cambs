@@ -1166,6 +1166,44 @@ FORCES = {
         "max_stopsearch": 20000,
         "alerts": ("Cumbria Engage", "https://cumbriaengage.co.uk/"),
     },
+    "north-yorkshire": {
+        "name": "North Yorkshire",
+        "police": "North Yorkshire Police",
+        "districts": {
+            "E06000014": ("York", ["york-inner", "york-outer-east", "york-outer-north", "york-outer-west"]),
+            "E06000065": ("North Yorkshire", ["bedale", "boroughbridge", "catterick", "crosshills", "easingwold", "eastfield-and-filey", "grassington", "harrogate-north", "harrogate-south", "harrogate-town-centre", "ingleton", "knaresborough-rural", "knaresborough-town", "leyburn", "northallerton", "osgoldcross", "pateley-bridge", "richmond", "ripon", "ripon-rural", "ryedale", "scarborough-north", "scarborough-south", "scarborough-town", "selby-north", "selby-south", "settle", "sherburn-and-tadcaster", "skipton", "stokesley", "thirsk", "whitby"]),
+        },
+        # North Yorkshire Council (2023 unitary, replacing Craven, Hambleton, Harrogate, Richmondshire, Ryedale,
+        # Scarborough and Selby) and the City of York; file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"YORK": "E06000014", "NORTH YORKSHIRE": "E06000065", "CRAVEN": "E06000065", "HAMBLETON": "E06000065",
+                         "HARROGATE": "E06000065", "RICHMONDSHIRE": "E06000065", "RYEDALE": "E06000065", "SCARBOROUGH": "E06000065", "SELBY": "E06000065"},
+        "gias_las": ["North Yorkshire", "York"],
+        "naptan_areas": ["320", "329"],
+        "pc_areas": ["YO", "HG", "DL", "TS", "BD", "LS", "LA", "DN", "WF"],
+        "nhs_pc_re": r"^(YO\d+\s|HG\d\s|DL([2-9]|1[01])\s|TS(9|13|15)\s|BD2[034]\s|LS(2[45]|29)\s|LA[26]\s|DN14\s|WF(8|11)\s)",
+        "bbox": (53.60, 54.60, -2.60, -0.20),
+        "service_buffer_mi": 3,
+        "collision_bbox": (53.60, 54.60, -2.60, -0.20),
+        "towns": ["York", "Harrogate", "Scarborough", "Selby", "Knaresborough", "Northallerton", "Ripon", "Skipton", "Whitby", "Thirsk", "Richmond", "Malton", "Norton-on-Derwent", "Pickering", "Tadcaster", "Filey", "Catterick Garrison", "Eastfield", "Haxby", "Sherburn in Elmet", "Settle", "Bedale", "Stokesley", "Easingwold", "Great Ayton", "Colburn", "Leyburn", "Pateley Bridge", "Kirkbymoorside", "Helmsley", "Boroughbridge", "Ingleton", "Masham", "Hawes", "Grassington", "High Bentham", "Glusburn", "Cross Hills", "Hunmanby", "Brayton", "Eggborough", "Barlby", "Strensall", "Copmanthorpe", "Bishopthorpe", "Robin Hood's Bay", "Sleights", "Brompton", "Middleham", "Snainton", "Earswick"],
+        "town_alias": {},
+        "min_crimes": 30000,
+        "max_crimes": 130000,
+        "lsoa_range": (450, 540),
+        "min_schools": 250,
+        "max_schools": 900,
+        "min_stops": 3000,
+        "max_stops": 16000,
+        "min_rail": 25,
+        "max_rail": 200,
+        "max_gp": 300,
+        "max_dentists": 400,
+        # police.uk has no North Yorkshire stop and search after Aug 2025, so the 12-month window has none; the
+        # pages say so (gap note) rather than showing an empty layer as if there were no stops
+        "min_stopsearch": 0,
+        "max_stopsearch": 20000,
+        "alerts": ("North Yorkshire Community Messaging", "https://www.northyorkshirecommunitymessaging.co.uk/"),
+    },
 
 
 
