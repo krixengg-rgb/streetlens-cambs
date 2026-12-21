@@ -22,9 +22,23 @@ def fmt(n):
     return f"{n:,}"
 
 
-def page(d, force, towns=()):
+
+def yoy_hidden(d, s, force_level=False):
+    """Same rule as public/app.js guardYoy: hide YoY when a comparison month has no records, or when the force's
+    recorded anti-social behaviour fell by 40% or more on the year before (a recording change)."""
+    allm = s.get("monthsAll") or s.get("months") or []
+    def missing(x):
+        return len(allm) < 24 or len(s.get("months") or []) < 12 or any(not (x.get("monthly") or {}).get(m, 0) > 0 for m in allm)
+    def asb(x):
+        prev = (x.get("byTypePrev") or {}).get("anti-social-behaviour", 0) or 0
+        cur = (x.get("byType") or {}).get("anti-social-behaviour", 0) or 0
+        return prev >= 200 and cur / prev <= 0.6
+    ov = s["overview"]
+    return missing(ov) or asb(ov) or (not force_level and (missing(d) or asb(d)))
+
+def page(d, force, towns=(), hide_yoy=False):
     sl = slug(d["name"])
-    yoy = "n/a" if d.get("yoy") is None else f"{d['yoy']:+.1f}%".replace("+", "") if d["yoy"] < 0 else f"+{d['yoy']}%"
+    yoy = "n/a" if d.get("yoy") is None or hide_yoy else f"{d['yoy']:+.1f}%".replace("+", "") if d["yoy"] < 0 else f"+{d['yoy']}%"
     desc = f"{d['name']} ({force['name']}): {d['rate']} crimes per 1,000 residents ({fmt(d['total'])} recorded in 12 months). Year-on-year change: {yoy}. Solve rate, house prices, schools and local services from open UK data."
     url = f"{BASE}?d={sl}"
     mine = [x for x in towns if x.get("district") == d["name"]]
@@ -85,7 +99,7 @@ def main():
         tp = os.path.join(PUB, "data", "" if default else f"f/{fid}", "towns.json")
         towns = json.load(open(tp)).get("towns", []) if os.path.exists(tp) else []
         for d in s["districts"]:
-            sl, html = page(d, cfg, towns)
+            sl, html = page(d, cfg, towns, yoy_hidden(d, s))
             open(os.path.join(PUB, "districts", sl + ".html"), "w").write(html)
             urls.append((f"{BASE}?d={sl}", "weekly", "0.8"))
             urls.append((f"{BASE}districts/{sl}.html", "weekly", "0.7"))

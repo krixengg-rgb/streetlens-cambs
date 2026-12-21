@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>StreetLens embed</title>
-<link rel="stylesheet" href="style.css?v=77">
+<link rel="stylesheet" href="style.css?v=78">
 <style>
   html,body{background:transparent;margin:0}
   .emb{font-family:Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);max-width:420px}
@@ -94,7 +94,11 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
       }catch{}
       extra=lsoaTxt;
     }
-    const yoy=a.yoy==null?'–':((a.yoy>0?'+':'')+a.yoy+'%');
+    const all=(S.monthsAll&&S.monthsAll.length)?S.monthsAll:S.months;
+    const miss=x=>all.length<24||all.some(m=>!(x.monthly&&x.monthly[m]>0));
+    const asb=x=>{const pv=(x.byTypePrev||{})['anti-social-behaviour']||0,cu=(x.byType||{})['anti-social-behaviour']||0;return pv>=200&&cu/pv<=0.6};
+    const hide=miss(S.overview)||asb(S.overview)||(a!==S.overview&&(miss(a)||asb(a)));
+    const yoy=(a.yoy==null||hide)?'–':((a.yoy>0?'+':'')+a.yoy+'%');
     el.innerHTML=`<h1>${title}</h1><p class="w">${sub}</p>
       <div class="ms">
         <div>Crimes (12m)<b>${fmt(a.total)}</b></div>

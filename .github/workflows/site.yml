@@ -109,14 +109,25 @@ jobs:
           p = os.path.join(forces.OUT, "summary.json")
           site = json.load(open(p))["months"][-1] if os.path.exists(p) else ""
           go = os.environ["FORCE"] == "1" or site < os.environ["LATEST"]
-          print(f"{forces.NAME}: site {site or 'none'}, police.uk {os.environ['LATEST']}, rebuild {go}")
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\n")
+          refresh_hist = False
+          if not go and os.path.exists(p):
+              # police.uk sometimes refreshes months a force already covers; rebuild if its changelog says so
+              import subprocess
+              try:
+                  out = subprocess.run([sys.executable, "scripts/changelog_refresh.py"], capture_output=True, text=True, timeout=120)
+                  sys.stderr.write(out.stderr)
+                  refresh_hist = out.stdout.strip().splitlines()[-1:] == ["refresh"]
+              except Exception as e:
+                  print("changelog check failed, month check decides:", e)
+          go = go or refresh_hist
+          print(f"{forces.NAME}: site {site or 'none'}, police.uk {os.environ['LATEST']}, historical refresh {refresh_hist}, rebuild {go}")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"go={'true' if go else 'false'}\nforce={'1' if refresh_hist and os.environ['FORCE'] != '1' else os.environ['FORCE']}\n")
           PY
       - name: Build
         if: steps.check.outputs.go == 'true'
         env:
           SL_FORCE: ${{ matrix.force }}
-        run: scripts/ci_force.sh "$F" /tmp/prev-data ${{ inputs.force && '--force' || '' }}
+        run: scripts/ci_force.sh "$F" /tmp/prev-data ${{ (inputs.force || steps.check.outputs.force == '1') && '--force' || '' }}
       - name: Publish this force's data
         if: steps.check.outputs.go == 'true'
         run: |
@@ -164,6 +175,20 @@ jobs:
           cp -a public _site/public
           touch _site/.nojekyll
           du -sh _site _site/public/data
+      - name: Unpacked size guard (GitHub Pages limit is 1 GB)
+        run: |
+          set -euo pipefail
+          bytes=$(du -sb _site | cut -f1)
+          mb=$(( (bytes + 500000) / 1000000 ))
+          data_mb=$(( ($(du -sb _site/public/data | cut -f1) + 500000) / 1000000 ))
+          shots_mb=0; [ -d _site/shots ] && shots_mb=$(( ($(du -sb _site/shots | cut -f1) + 500000) / 1000000 ))
+          echo "Unpacked site: ${mb} MB (public/data ${data_mb} MB, shots ${shots_mb} MB); GitHub Pages limit 1000 MB"
+          echo "Unpacked site: ${mb} MB (public/data ${data_mb} MB, shots ${shots_mb} MB)" >> "$GITHUB_STEP_SUMMARY"
+          du -sb _site/public/data/f/* 2>/dev/null | sort -rn | head -5 | awk '{printf "  largest force data: %.1f MB %s\n", $1/1000000, $2}'
+          if [ "$mb" -gt 980 ]; then echo "::error::Unpacked site is ${mb} MB, above 980 MB; stopping before GitHub Pages' 1 GB limit."; exit 1; fi
+          if [ "$mb" -ge 900 ]; then echo "::warning::Unpacked site is ${mb} MB (900 MB threshold; GitHub Pages limit 1 GB)."
+          elif [ "$mb" -ge 800 ]; then echo "::warning::Unpacked site is ${mb} MB (800 MB threshold; GitHub Pages limit 1 GB)."
+          elif [ "$mb" -ge 700 ]; then echo "::warning::Unpacked site is ${mb} MB (700 MB threshold; GitHub Pages limit 1 GB)."; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

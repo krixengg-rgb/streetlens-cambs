@@ -91,6 +91,16 @@ def current_site_month():
         return None
     return json.load(open(p)).get("months", [None])[-1]
 
+
+def _changelog_stamp(months_all):
+    try:
+        import changelog_refresh
+        lines = changelog_refresh.refreshes(changelog_refresh.fetch(), forces.ID, months_all)
+        return {"changelogRefreshes": changelog_refresh.fingerprint(lines)}
+    except Exception as e:
+        print("WARNING changelog fingerprint not recorded:", e)
+        return {}
+
 def main(force=False):
     api_latest, all_dates = latest_api_month()
     site_latest = current_site_month()
@@ -309,6 +319,8 @@ def main(force=False):
     summary = {
         "outcomeBuckets": OB,
         "generated": time.strftime("%Y-%m-%d"),
+        # fingerprint of police.uk changelog refresh lines for this force (weekly check rebuilds if it changes)
+        **_changelog_stamp(months_all),
         "months": months,
         "monthsAll": months_all,
         "nationalLatest": national_latest,  # later than months[-1] when this force has stopped publishing

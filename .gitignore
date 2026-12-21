@@ -9,3 +9,7 @@ public/data/
 public/feeds/
 public/districts/
 public/sitemap.xml
+
+# QA screenshots from v78 onwards stay local (earlier tracked shots are unchanged)
+shots/v7[89]-*
+shots/v[89][0-9]-*

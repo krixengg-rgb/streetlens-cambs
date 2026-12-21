@@ -763,9 +763,9 @@ function leagueView(){
   app.innerHTML=`<div class="wrap league"><section class="sec"><div class="sec-h"><div><h1>District and neighbourhood league</h1><p>Recorded crime rates for the ${nWord(S.districts.length)} districts and for neighbourhoods (LSOAs) across ${FNAME()}. Sort any column. Ranks are within ${FNAME()} only, never across police force areas. This is a rank, not a safety score — town centres look higher because rates use resident population.${S.districts.filter(d=>d.population&&d.population<SMALLPOP).map(d=>smallPop(d)).join('')}</p>${forceSwitch('view=league')}</div>
   ${cardBtn('leaguecard')}</div>
   <div class="card"><div class="row"><h2>Districts</h2><span class="ctl">${csvBtn('leaguedist',[['District','Crimes','Population','Per 1,000','Solve rate %','YoY %'],...dists.map(d=>[d.name,d.total,d.population,d.rate,solveOf(d).toFixed(1),d.yoy==null?'':d.yoy])],'the district league')}</span></div>
-  <div style="overflow-x:auto"><table class="sortable" id="ldist"><thead><tr>${[['name','District',0],['total','Crimes',1],['population','Residents',1],['rate','Per 1,000',1],['solve','Solved',1],['yoy','YoY',1]].map(([k,l,n],i)=>`<th class="${n?'n':''}" aria-sort="${k==='rate'?'descending':'none'}"><button type="button" data-k="${k}" data-n="${n}">${l}</button></th>`).join('')}</tr></thead>
+  <div style="overflow-x:auto"><table class="sortable" id="ldist"><thead><tr>${[['name','District',0],['total','Crimes',1],['population','Residents',1],['rate','Per 1,000',1],['solve','Resolved',1],['yoy','YoY',1]].map(([k,l,n],i)=>`<th class="${n?'n':''}" aria-sort="${k==='rate'?'descending':'none'}"><button type="button" data-k="${k}" data-n="${n}">${l}</button></th>`).join('')}</tr></thead>
   <tbody>${dists.map((d,i)=>`<tr data-name="${esc(d.name)}" data-total="${d.total}" data-population="${d.population}" data-rate="${d.rate}" data-solve="${solveOf(d).toFixed(1)}" data-yoy="${d.yoy==null?'':d.yoy}">
-   <td><a class="tlink" href="?${dq(d)}" data-q="${dq(d)}">${esc(d.name)}</a></td><td class="n">${fmt(d.total)}</td><td class="n">${fmt(d.population)}</td><td class="n">${d.rate}</td><td class="n">${solveOf(d).toFixed(1)}%</td><td class="n">${d.yoy==null?'–':`<span class="yoy ${d.yoy>0?'up':d.yoy<0?'down':''}">${d.yoy>0?'+':''}${d.yoy}%</span>`}</td></tr>`).join('')}</tbody></table></div></div>
+   <td><a class="tlink" href="?${dq(d)}" data-q="${dq(d)}">${esc(d.name)}</a></td><td class="n">${fmt(d.total)}</td><td class="n">${fmt(d.population)}</td><td class="n">${d.rate}</td><td class="n">${solveOf(d).toFixed(1)}%</td><td class="n">${d.yoy==null?(d._yoyWhy?yoyDash(d):'–'):`<span class="yoy ${d.yoy>0?'up':d.yoy<0?'down':''}">${d.yoy>0?'+':''}${d.yoy}%</span>`}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="card" style="margin-top:18px"><div class="row"><h2>Neighbourhoods (LSOAs)</h2><span class="ctl"><label class="sr-only" for="lq">Filter neighbourhoods</label><input id="lq" type="search" placeholder="Filter by name or district" aria-controls="lsoa-status" style="min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--card);color:var(--ink);min-width:min(260px,100%)"></span></div>
   <p class="muted" id="lsoa-status" aria-live="polite">Loading neighbourhood rates…</p>
   <div style="overflow-x:auto"><table class="sortable" id="llsoa"><thead><tr>${[['name','Neighbourhood',0],['la','District',0],['n','Crimes',1],['pop','Residents',1],['rate','Per 1,000',1],['pct','Lower than %',1],['band','Band',0]].map(([k,l,n])=>`<th class="${n?'n':''}" aria-sort="${k==='rate'?'descending':'none'}"><button type="button" data-k="${k}" data-n="${n}">${l}</button></th>`).join('')}<th>Trend</th></tr></thead><tbody></tbody></table></div>
@@ -846,7 +846,7 @@ function trend(el,monthly,label='Crimes',months){months=months||S.months;chartTh
 function trendAll(el,monthly,months,label='Crimes'){chartTheme();const labs=months.map(mname),data=months.map(m=>monthly[m]||0);charts.push(new Chart(el,{type:'line',data:{labels:labs,datasets:[{label,data,borderColor:css('--teal'),backgroundColor:css('--teal')+'22',fill:true,tension:.35,pointRadius:months.length>12?2:3}]},options:{animation:reduce?false:{duration:500},maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}}))}
 function typeYoyCell(y){
   if(!y) return '<td class="n">–</td><td class="n">–</td>';
-  if(y.yoy==null) return '<td class="n">'+fmt(y.prev)+'</td><td class="n"><span class="muted">–</span></td>';
+  if(y.yoy==null) return '<td class="n">'+fmt(y.prev)+'</td><td class="n">'+(y.yoyRaw!=null?yoyDash(null):'<span class="muted">–</span>')+'</td>';
   const cls=y.yoy>0?'up':y.yoy<0?'down':'';
   const lab=(y.yoy>0?'+':'')+y.yoy+'%';
   return '<td class="n">'+fmt(y.prev)+'</td><td class="n"><span class="yoy '+cls+'">'+lab+'</span></td>';
@@ -991,6 +991,7 @@ function bandPill(band){
 function rLabel(rMi){return rMi===0.5?'½ mile':(rMi+' mile'+(rMi===1?'':'s'))}
 function radiusCompareSentence(cur,prev,rMi,postcode){
   if(prev==null) return null;
+  if(S&&S._yoyWhy) return `In the last 12 months, ${fmt(cur)} crimes were recorded within ${rLabel(rMi)} of ${esc(postcode)}.`;
   const where=`within ${rLabel(rMi)} of ${esc(postcode)}`;
   if(cur<20||prev<20) return `In the last 12 months, ${fmt(cur)} crimes were recorded ${where}. In the 12 months before, ${fmt(prev)} were recorded in the same radius — too few in one or both years for a reliable percentage change.`;
   const ch=(cur-prev)/prev*100, abs=Math.abs(ch);
@@ -1139,7 +1140,9 @@ async function moreTextPostcode(ctx){
     const prev=await (prevPromise||loadPrevPointsNear(la,lo,rMi));
     if(gen!==_routeGen) return '';
     const prevN=prev&&prev.pts?prev.pts.length:null;
-    if(prevN!=null){
+    if(prevN!=null&&yoyWhy(dist)){
+      paras.push(YOY_NOTE[yoyWhy(dist)]);
+    }else if(prevN!=null){
       if(nearAll.length<20||prevN<20) paras.push(`In the 12 months before, ${fmt(prevN)} were recorded in the same radius — too few in one or both years for a reliable percentage change. This counts pins in the same radius, not an official neighbourhood total.`);
       else{
         const ch=(nearAll.length-prevN)/prevN*100, abs=Math.abs(ch);
@@ -1286,6 +1289,7 @@ function townLine(tw){return `<b>${fmt(tw.n)}</b> recorded crimes within 1 mile$
 async function fillTowns(dist,simple){
  const host=$('#towns-host'); if(!host)return;const gen=_routeGen;
  let T=null;try{T=await lj('towns')}catch{}
+ if(T&&T.towns&&S._yoyWhy)T={...T,towns:T.towns.map(x=>({...x,yoy:null}))};
  if(gen!==_routeGen||!host.isConnected||!T||!T.towns)return;
  const list=T.towns.filter(x=>!dist||x.district===dist.name);
  if(!list.length){host.remove();return}
@@ -1294,7 +1298,7 @@ async function fillTowns(dist,simple){
  const by=[...list].sort((a,b)=>b.n-a.n),top=by[0],low=by[by.length-1];
  const nar=list.length>1?`Of these towns, ${esc(top.name)} has the most recorded crimes within a mile of its centre (${fmt(top.n)}) and ${esc(low.name)} the fewest (${fmt(low.n)}). Town-centre counts are driven by footfall, shops and nightlife as much as by where people live, and each is a one-mile circle, not a town boundary.`:'';
  host.innerHTML=`<section class="sec"><div class="sec-h"><div><h2>${dist?'Towns in '+esc(dist.name):'Towns at a glance'}</h2><p>Recorded crimes within 1 mile of each town centre, last 12 months. Open one for the full postcode dashboard.</p></div></div>${nar?`<p class="explain">${nar}</p>`:''}
- <div class="dcards">${list.map(x=>`<a class="card dcard" ${lnk(x)} data-tip="Open the dashboard for the ${esc(x.name)} town centre (${esc(x.postcode)})."><h3>${esc(x.name)} <span aria-hidden="true">→</span></h3><div class="muted" style="font-size:13px;margin:2px 0 4px">${esc(x.district)}${x.band?` · centre neighbourhood band ${esc(x.band)}`:''}</div><div class="ms"><div>Crimes, 1 mi<b>${fmt(x.n)}</b></div><div>YoY<b>${x.yoy==null?'–':(x.yoy>0?'+':'')+x.yoy+'%'}</b></div><div>Solved<b>${x.solve==null?'–':x.solve.toFixed(0)+'%'}</b></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">Busiest: ${esc(cn(x.top[0][0]))} (${fmt(x.top[0][1])})</p></a>`).join('')}</div></section>`}
+ <div class="dcards">${list.map(x=>`<a class="card dcard" ${lnk(x)} data-tip="Open the dashboard for the ${esc(x.name)} town centre (${esc(x.postcode)})."><h3>${esc(x.name)} <span aria-hidden="true">→</span></h3><div class="muted" style="font-size:13px;margin:2px 0 4px">${esc(x.district)}${x.band?` · centre neighbourhood band ${esc(x.band)}`:''}</div><div class="ms"><div>Crimes, 1 mi<b>${fmt(x.n)}</b></div><div>YoY<b>${x.yoy==null?'–':(x.yoy>0?'+':'')+x.yoy+'%'}</b></div><div>Resolved<b>${x.solve==null?'–':x.solve.toFixed(0)+'%'}</b></div></div><p class="muted" style="margin:6px 0 0;font-size:13px">Busiest: ${esc(cn(x.top[0][0]))} (${fmt(x.top[0][1])})</p></a>`).join('')}</div></section>`}
 const _bn={};
 async function borderNote(la,lo,dist,el){
  if(!el)return;const gen=_routeGen;const key=la.toFixed(4)+','+lo.toFixed(4)+F.id;
@@ -1328,10 +1332,42 @@ let _gapHTML='';
   if(cur&&app.firstElementChild===cur){if(cur.innerHTML!==_gapHTML)cur.innerHTML=_gapHTML;return}
   mo.disconnect();if(cur)cur.remove();const d=document.createElement('div');d.className='note pubgap';d.setAttribute('role','note');d.innerHTML=_gapHTML;app.prepend(d);mo.observe(app,{childList:true})});
  mo.observe(app,{childList:true})})();
+/* v78: hide year-on-year % when the comparison is not like for like.
+   - a month with no records in the 24-month comparison (or fewer than 24 months stored), or
+   - recorded anti-social behaviour down by 40% or more on the year before across the force (a change in how ASB
+     is recorded, e.g. Gloucestershire -75%, Lancashire -44%, West Midlands -54%), which drags the headline % down. */
+const YOY_NOTE={missing:'Year-on-year change is not shown: one or more months in the latest 12 months or the 12 months before have no published records, so the comparison would be incomplete.',
+ asb:'Year-on-year change is not shown: recorded anti-social behaviour in this force fell by 40% or more compared with the year before, which points to a change in recording rather than a like-for-like change in incidents.'};
+function yoyMissing(agg,s){
+ const all=(s.monthsAll&&s.monthsAll.length)?s.monthsAll:(s.months||[]);
+ if(all.length<24||(s.months||[]).length<12) return true;
+ return all.some(m=>!(agg.monthly&&agg.monthly[m]>0));
+}
+function asbBreak(agg){
+ const prev=(agg.byTypePrev||{})['anti-social-behaviour']||0, cur=(agg.byType||{})['anti-social-behaviour']||0;
+ return prev>=200&&cur/prev<=0.6;
+}
+function guardYoy(s){
+ const fMiss=yoyMissing(s.overview,s), fAsb=asbBreak(s.overview);
+ s._yoyWhy=fMiss?'missing':fAsb?'asb':'';
+ const fix=(a,isForce)=>{
+  const why=fMiss||(!isForce&&yoyMissing(a,s))?'missing':(fAsb||(!isForce&&asbBreak(a)))?'asb':'';
+  a._yoyWhy=why;
+  if(why&&a.yoy!=null){a.yoyRaw=a.yoy;a.yoy=null}
+  if(why&&a.typeYoy){for(const k in a.typeYoy){const y=a.typeYoy[k];if(y.yoy!=null){y.yoyRaw=y.yoy;y.yoy=null}}}
+ };
+ fix(s.overview,true); (s.districts||[]).forEach(d=>fix(d,false));
+}
+function asbSplit(total,asb){if(asb==null||!total)return '';return `<p class="muted asb-split">Includes ${fmt(asb)} anti-social behaviour incidents; ${fmt(total-asb)} recorded crimes excluding ASB. Police.uk totals count anti-social behaviour.</p>`}
+function asbOf(a){return a&&a.byType?a.byType['anti-social-behaviour']||0:null}
+function asbNear(pts){const i=S.categories.findIndex(c=>c.id==='anti-social-behaviour');return pts.filter(p=>p[2]===i).length}
+function yoyWhy(a){return (a&&a._yoyWhy)||(S&&S._yoyWhy)||''}
+function yoyDash(a){const w=yoyWhy(a);return w?`<span class="muted" title="${esc(YOY_NOTE[w])}" aria-label="${esc(YOY_NOTE[w])}">–</span>`:'<span class="muted">–</span>'}
+function yoyNoteHTML(a){const w=yoyWhy(a);return w?`<p class="muted yoy-note">${esc(YOY_NOTE[w])}</p>`:''}
 function ensureForce(f){if(!f)f=FORCES[0];
  if(F===f&&S)return Promise.resolve();
  const load=_fdata[f.id]||(_fdata[f.id]=Promise.all([fetch('data/'+f.base+'summary.json').then(r=>{if(!r.ok)throw Error('summary');return r.json()}),fetch('data/'+f.base+'prices.json').then(r=>{if(!r.ok)throw Error('prices');return r.json()})]).catch(e=>{delete _fdata[f.id];throw e}));
- return load.then(([s,pr])=>{F=f;S=s;PR=pr;try{localStorage.setItem(FKEY,f.id)}catch{}
+ return load.then(([s,pr])=>{guardYoy(s);F=f;S=s;PR=pr;try{localStorage.setItem(FKEY,f.id)}catch{}
   const g=$('#gen'); if(g) g.textContent=`Data updated: ${s.generated}, covering ${mname(s.months[0])} – ${mname(s.months.at(-1))}.`;
   _gapHTML=s.nationalLatest&&s.nationalLatest>s.months.at(-1)?`<b>Data gap.</b> ${esc(f.police)} has not published crime records to police.uk after ${mname(s.months.at(-1))} (other forces run to ${mname(s.nationalLatest)}), so figures here cover ${mname(s.months[0])} – ${mname(s.months.at(-1))} and will move on when the force publishes again.`:'';
   document.documentElement.dataset.force=f.id})}
@@ -1552,7 +1588,8 @@ function homeSimple(dist){
       ${kpi('shield','Recorded crimes',fmt(a.total),'Last 12 months · '+fmt(Math.round(a.total/12))+' a month')}
       ${kpi('people','Per 1,000 residents',a.rate,isAll?'Across the county':'County figure: '+S.overview.rate)}
     </div>
-    ${a.yoy!=null?`<p class="explain">${yoyLine(a.yoy,isAll?null:a.name)}</p>`:''}
+    ${asbSplit(a.total,asbOf(a))}
+    ${a.yoy!=null?`<p class="explain">${yoyLine(a.yoy,isAll?null:a.name)}</p>`:yoyNoteHTML(a)}
     <div class="card"><div class="row"><h2>Map</h2></div><div class="simple-map" id="smap" role="region" aria-label="${isAll?'Map of '+FNAME()+' districts':'Map of recorded crime in '+esc(a.name)}"></div>
       <p class="muted">${isAll?'Select a district marker or search a postcode to look closer. Crime points appear when you open a postcode or a district.':'Recorded crimes whose pin falls in this district (and slightly beyond its edges). Pins are snapped to a public location.'}</p>
     </div>
@@ -1641,8 +1678,9 @@ async function dashboardSimple(raw){
       ${kpi('shield','Recorded crimes within '+(rMi===0.5?'½':rMi)+' mile',fmt(nearAll.length),'Last 12 months')}
       ${kpi('map','Neighbourhood band',bandPill(row&&row.band),row&&row.rate!=null?(`${row.rate} per 1,000 residents`):'Approximate band for this neighbourhood')}
     </div>
+    ${asbSplit(nearAll.length,asbNear(nearAll))}
     <p class="explain">The neighbourhood band is Low, Average or High among ${FNAME()} neighbourhoods. It is an approximate recorded-crime rate, not a safety score — town centres often look higher because visitors are not counted as residents.${hiNote(row)}</p>
-    <p class="explain" id="simple-yoy">${dist.yoy!=null?yoyLine(dist.yoy,dist.name):''}</p>
+    <p class="explain" id="simple-yoy">${dist.yoy!=null?yoyLine(dist.yoy,dist.name):(yoyWhy(dist)?esc(YOY_NOTE[yoyWhy(dist)]):'')}</p>
     <p class="explain border-note" id="bordernote" hidden></p>
     <div class="card"><h2>Most recorded types</h2>
       ${top.length?`<ol class="simple-types">${top.map(([k,n])=>`<li><b>${esc(cn(k))}</b> <span class="muted">${fmt(n)}</span></li>`).join('')}</ol>`:'<p class="muted">No recorded crimes in this radius in the latest 12 months.</p>'}
@@ -1682,7 +1720,8 @@ async function dashboardSimple(raw){
         const fb=dist.yoy!=null?` ${yoyLine(dist.yoy,dist.name)}`:' Looking up the same radius a year earlier was not possible just now.';
         el.innerHTML=`In the last 12 months, ${fmt(nearAll.length)} crimes were recorded within ${rLabel(rMi)} of ${esc(postcode)}.${fb}`;
       }
-      if(n!=null&&nearAll.length>=20&&n>=20){
+      if(n!=null&&yoyWhy(dist)){const yoyEl=$('#simple-yoy'); if(yoyEl) yoyEl.textContent=YOY_NOTE[yoyWhy(dist)]}
+      else if(n!=null&&nearAll.length>=20&&n>=20){
         const ch=(nearAll.length-n)/n*100;
         const yoyEl=$('#simple-yoy');
         if(yoyEl){
@@ -1730,18 +1769,20 @@ function home(dist){if(isSimple())return homeSimple(dist);
  const price=isAll?null:PR.districts[a.code],cp=countyMedian();
  app.innerHTML=`<section class="hero"><div class="in"><span class="eyebrow">${ic('pin',16)} ${isAll?FNAME():'District profile'} · ${period}</span>
  <h1>${isAll?'Know your area before you move, rent or report.':esc(a.name)+': crime, outcomes &amp; homes'}</h1>
- <p class="lead">${isAll?'Police-recorded crime, how often crimes get solved, nearby GPs, dentists, schools, transport and house prices, all for any postcode.':'How '+esc(a.name)+' compares with the rest of the county. Search a postcode for street-level detail.'+smallPop(a)}</p>${searchBox()}${isAll?forceSwitch():''}</div></section>
+ <p class="lead">${isAll?'Police-recorded crime, how often crimes end in a charge or out-of-court resolution, nearby GPs, dentists, schools, transport and house prices, all for any postcode.':'How '+esc(a.name)+' compares with the rest of the county. Search a postcode for street-level detail.'+smallPop(a)}</p>${searchBox()}${isAll?forceSwitch():''}</div></section>
  <div class="wrap lift"><div class="kpis">
- ${kpi('shield','Recorded crimes',fmt(a.total),`12 months · ${fmt(Math.round(a.total/12))} a month`+(a.yoy!=null?` · YoY ${a.yoy>0?'+':''}${a.yoy}%`:''),'Year-on-year compares the latest 12 months with the 12 months before, when available.',spark(mv))}
+ ${kpi('shield','Recorded crimes',fmt(a.total),`12 months · ${fmt(Math.round(a.total/12))} a month`+(a.yoy!=null?` · YoY ${a.yoy>0?'+':''}${a.yoy}%`:yoyWhy(a)?' · YoY –':''),yoyWhy(a)&&a.yoy==null?YOY_NOTE[yoyWhy(a)]:'Year-on-year compares the latest 12 months with the 12 months before, when available.',spark(mv))}
  ${kpi('people','Per 1,000 residents',a.rate,isAll?'County benchmark':badge(a.rate,S.overview.rate,'county'),'Crimes in 12 months divided by residents (ONS mid-'+S.popYear+'), times 1,000. Busy town centres score higher because visitors are not counted.')}
- ${kpi('check','Solve rate',as.toFixed(1)+'%',isAll?`${fmt(a.outcomes[0]+a.outcomes[1])} crimes resolved`:badge(as,cs,'county',false),'Share of crimes (excluding anti-social behaviour, which has no outcomes) where someone was charged or summonsed, or got an out-of-court resolution such as a caution. Uses the latest recorded outcome.')}
+ ${kpi('check','Charged / resolved',as.toFixed(1)+'%',isAll?`${fmt(a.outcomes[0]+a.outcomes[1])} crimes resolved`:badge(as,cs,'county',false),'Share of crimes excluding anti-social behaviour (which has no outcome) whose latest published outcome is a charge, summons or out-of-court resolution. It counts the latest outcome, including cases still under investigation, so it is not a courtroom conviction rate and recent months read lower.')}
  ${kpi('home','Median house price',price?'£'+fmt(price[0]):'£'+fmt(cp),price?`${badge(price[0],cp,'county',false).replace(/bad|good/,'neu')} ${fmt(price[1])} sales`:'Weighted across districts','Median price of standard residential sales recorded by HM Land Registry, '+PR.from.slice(0,7)+' to '+PR.to.slice(0,7)+'.')}
  </div>
+ ${asbSplit(a.total,asbOf(a))}
+ ${yoyNoteHTML(a)}
  ${explain((isAll?'Across the county, ':'In '+esc(a.name)+', ')+fmt(a.total)+' crimes were recorded in the latest 12 months, which is '+a.rate+' for every 1,000 residents. Town centres often look higher because visitors are not counted in the population.')}
  ${explain('The solve rate is the share of non-ASB crimes whose latest outcome is a charge, summons or out-of-court resolution. Many cases are still under investigation, especially in recent months.')}
  <div id="ctxhost"></div>
  ${movingPanel(a)}
- ${isAll?`<section class="sec"><div class="sec-h"><div><h2>Districts at a glance</h2><p>Select a district for its full profile.</p></div></div><div class="dcards">${S.districts.map(d=>{const s=solveOf(d);return `<a class="card dcard" href="?${dq(d)}" data-q="${dq(d)}" data-tip="Open the ${d.name} profile."><h3>${d.name} <span aria-hidden="true">→</span></h3>${badge(d.rate,S.overview.rate,'county')}${d.yoy!=null?`<div class="muted" style="font-size:13px;margin:4px 0">YoY ${d.yoy>0?'+':''}${d.yoy}%</div>`:''}<div class="ms"><div>Per 1,000<b>${d.rate}</b></div><div>Solved<b>${s.toFixed(1)}%</b></div><div>Median<b>£${fmt(Math.round(PR.districts[d.code][0]/1000))}k</b></div></div>${spark(S.months.map(m=>d.monthly[m]))}</a>`}).join('')}</div></section>`:''}
+ ${isAll?`<section class="sec"><div class="sec-h"><div><h2>Districts at a glance</h2><p>Select a district for its full profile.</p></div></div><div class="dcards">${S.districts.map(d=>{const s=solveOf(d);return `<a class="card dcard" href="?${dq(d)}" data-q="${dq(d)}" data-tip="Open the ${d.name} profile."><h3>${d.name} <span aria-hidden="true">→</span></h3>${badge(d.rate,S.overview.rate,'county')}${d.yoy!=null?`<div class="muted" style="font-size:13px;margin:4px 0">YoY ${d.yoy>0?'+':''}${d.yoy}%</div>`:''}<div class="ms"><div>Per 1,000<b>${d.rate}</b></div><div>Resolved<b>${s.toFixed(1)}%</b></div><div>Median<b>£${fmt(Math.round(PR.districts[d.code][0]/1000))}k</b></div></div>${spark(S.months.map(m=>d.monthly[m]))}</a>`}).join('')}</div></section>`:''}
  <div id="towns-host"></div>
  <section class="sec"><div class="sec-h"><div><h2>Crime</h2><p>What is recorded and how it changes month to month.</p></div></div>
  <div class="grid2"><div class="card">${typeTable(a.byType,a.total,'types',a.typeYoy)}</div><div class="card"><div class="row"><h3>Month by month${mAll.length>12?' <span class="muted" style="font-weight:600;font-size:13px">(24 months)</span>':''}</h3><span class="ctl">${csvBtn('monthly',[['Month','Crimes'],...mAll.map(m=>[m,a.monthly[m]||0])],'the monthly counts')}${mAll.length>12?tipI('Uses up to 24 months so you can see the previous year alongside the latest 12. The KPI total above is still the latest 12 months only.'):''}</span></div><div style="height:300px"><canvas id="trend" aria-label="Monthly crime chart"></canvas></div></div></div>
@@ -1756,7 +1797,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
  <table><thead><tr><th scope="col">Area</th><th class="n" scope="col">Median</th><th class="n" scope="col">Sales</th></tr></thead><tbody>${(isAll?S.districts:[a]).map(d=>`<tr><td>${d.name}</td><td class="n">£${fmt(PR.districts[d.code][0])}</td><td class="n">${fmt(PR.districts[d.code][1])}</td></tr>`).join('')}</tbody></table><p class="muted">${PR.from.slice(0,7)} to ${PR.to.slice(0,7)}</p>
  ${isAll?`<div class="row" style="margin-top:8px"><h3>Crime rate vs median price</h3>${tipI('Each dot is a district: crimes per 1,000 residents against median house price.')}</div><div style="height:240px"><canvas id="scatter" aria-label="Crime rate against house price by district"></canvas></div>`:''}</div></div></section>
  ${isAll?`<section class="sec"><div class="card"><div class="row"><h3>Districts compared</h3><span class="ctl"><a class="tlink" href="?view=league" data-q="view=league">Full league</a> ${csvBtn('districts',[['District','Crimes','Population','Per 1,000','Solve rate %','YoY %','Median price'],...S.districts.map(d=>[d.name,d.total,d.population,d.rate,solveOf(d).toFixed(1),d.yoy==null?'':d.yoy,PR.districts[d.code][0]])],'the district comparison')}${tipI('Districts ranked by crimes per 1,000 residents.')}</span></div>
- <div style="overflow-x:auto"><table><thead><tr><th>District</th><th class="n">Crimes</th><th class="n">Residents</th><th class="n">Per 1,000</th><th class="n">Solved</th><th class="n">YoY</th></tr></thead><tbody>${[...S.districts].sort((x,y)=>y.rate-x.rate).map(d=>`<tr><td><a class="tlink" href="?${dq(d)}" data-q="${dq(d)}" data-tip="Open the ${d.name} profile.">${d.name}</a></td><td class="n">${fmt(d.total)}</td><td class="n">${fmt(d.population)}</td><td class="n">${d.rate}</td><td class="n">${solveOf(d).toFixed(1)}%</td><td class="n">${d.yoy==null?'–':`<span class="yoy ${d.yoy>0?'up':d.yoy<0?'down':''}">${d.yoy>0?'+':''}${d.yoy}%</span>`}</td></tr>`).join('')}</tbody></table></div></div></section>`:''}
+ <div style="overflow-x:auto"><table><thead><tr><th>District</th><th class="n">Crimes</th><th class="n">Residents</th><th class="n">Per 1,000</th><th class="n" title="Share of crimes excluding anti-social behaviour (which has no outcome) whose latest published outcome is a charge, summons or out-of-court resolution. It counts the latest outcome, including cases still under investigation, so it is not a courtroom conviction rate and recent months read lower.">Resolved</th><th class="n">YoY</th></tr></thead><tbody>${[...S.districts].sort((x,y)=>y.rate-x.rate).map(d=>`<tr><td><a class="tlink" href="?${dq(d)}" data-q="${dq(d)}" data-tip="Open the ${d.name} profile.">${d.name}</a></td><td class="n">${fmt(d.total)}</td><td class="n">${fmt(d.population)}</td><td class="n">${d.rate}</td><td class="n">${solveOf(d).toFixed(1)}%</td><td class="n">${d.yoy==null?(d._yoyWhy?yoyDash(d):'–'):`<span class="yoy ${d.yoy>0?'up':d.yoy<0?'down':''}">${d.yoy>0?'+':''}${d.yoy}%</span>`}</td></tr>`).join('')}</tbody></table></div></div></section>`:''}
  ${isAll?`<section class="sec"><div class="sec-h"><div><h2>Saved areas</h2><p>A short list on this device, plus district feeds if you want a monthly ping in a reader.</p></div></div>${watchPanel()}</section>`:''}
  <section class="sec"><div class="sec-h"><div><h2>Road safety</h2><p>Injury collisions recorded by the police (STATS19): final data for calendar years 2024 and 2025, with provisional January to June 2026 shown separately when available.</p></div>${cardBtn('homecard')}</div><div id="roads"><p class="muted">Loading collision figures…</p></div></section>
  <section class="sec"><div class="sec-h"><div><h2>Most recorded locations</h2><p>Anonymised streets and landmarks where police published the most crimes.</p></div></div><div id="hotspots"><p class="muted">Loading locations…</p></div></section>
@@ -1806,7 +1847,7 @@ async function fillCompare(side,raw){const el=$('#c-'+side); el.innerHTML='<div 
   <div class="where">${esc(R.admin_ward||'')}${R.admin_ward?', ':''}${esc(ad)}</div>
   <div class="ms" style="margin-top:12px">
    <div>Crimes ${rMi} mi · ${w} mo<b>${fmt(near.length)}</b></div>
-   <div>Solved<b>${solve==null?'–':solve.toFixed(0)+'%'}</b></div>
+   <div>Resolved<b>${solve==null?'–':solve.toFixed(0)+'%'}</b></div>
    <div>District rate<b>${dist.rate}</b></div>
   </div>
   ${lsoaHtml}
@@ -1859,7 +1900,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  app.innerHTML=`<div class="sumbar"><div class="wrap"><div><h1>${postcode}</h1><div class="where">${esc(R.admin_ward||'')}${R.admin_ward?', ':''}${esc(ad)}</div></div>
  <div class="schips">${schip('shield','Crimes '+ (rMi===0.5?'½':rMi) +' mi',fmt(nearAll.length),'crime','Crimes recorded within '+rMi+' mile(s) in '+wLabel(w)+'. Open the Crime tab.')}
  ${schip('people','District rate',dist.rate+' <small>vs '+S.overview.rate+'</small>','crime',`${ad}: ${dist.rate} crimes per 1,000 residents against a county figure of ${S.overview.rate}.`)}
- ${schip('check','Solved',solve==null?'–':solve.toFixed(0)+'%','out','Solve rate for crimes within '+rMi+' mile(s). Open the Outcomes tab.')}
+ ${schip('check','Resolved',solve==null?'–':solve.toFixed(0)+'%','out','Share of crimes excluding anti-social behaviour (which has no outcome) whose latest published outcome is a charge, summons or out-of-court resolution. It counts the latest outcome, including cases still under investigation, so it is not a courtroom conviction rate and recent months read lower. Open the Outcomes tab.')}
  ${schip('home','Median',sp?'£'+fmt(Math.round(sp[0]/1000))+'k':'–','homes','Median sale price in postcode sector '+sector+'. Open the Homes tab.')}
  ${schip('heart','GP','…','health','Nearest GP surgery. Open the Health tab.')}
  ${schip('school','School','…','schools','Nearest school. Open the Schools tab.')}
@@ -1893,6 +1934,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   <div class="mini">${kpi('shield','Within '+(rMi===0.5?'½':rMi)+' mi',fmt(nearAll.length),busiest?'Most common: '+cn(busiest[0]):'','Crimes recorded within '+rMi+' mile(s) of '+postcode+' over '+wLabel(w)+'.',spark(mv,'#f59e0b'))}
   ${kpi('people',ad+' rate',dist.rate+' / 1,000',badge(dist.rate,S.overview.rate,'county'),'District crimes per 1,000 residents compared with the county.')}
   ${kpi('map','LSOA rate','…','Loading neighbourhood rate','Crimes per 1,000 in this Lower Super Output Area (approx). Band is relative to '+F.name+'.')}</div>
+  ${w===12?asbSplit(nearAll.length,asbNear(nearAll)):''}
   ${explain('These are police-recorded crimes whose anonymised pin falls within '+(rMi===0.5?'½':rMi)+' mile of '+esc(postcode)+' in '+wLabel(w)+'. Pins are snapped to a public location, so a count is not a precise address tally.')}
   <div id="lsoa-explain"></div>
   <div class="card">${typeTable(by,nearAll.length||1,'near')}</div>
@@ -1908,7 +1950,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   <div class="card" id="nearcmp" hidden></div></section>
  <section class="tp" role="tabpanel" id="p-out" aria-labelledby="t-out" hidden>
   <h2 class="sr-only">Outcomes</h2>
-  <div class="mini">${kpi('check','Solve rate near you',solve==null?'–':solve.toFixed(1)+'%',`${fmt(pos)} of ${fmt(nonAsb)} crimes ${solve==null?'':badge(solve,cs,'county',false)}`,'Share of crimes within the chosen radius (excluding anti-social behaviour, which has no outcomes) where someone was charged or summonsed, or got an out-of-court resolution such as a caution or community resolution. Recent crimes may still be under investigation.')}
+  <div class="mini">${kpi('check','Charged / resolved near you',solve==null?'–':solve.toFixed(1)+'%',`${fmt(pos)} of ${fmt(nonAsb)} crimes ${solve==null?'':badge(solve,cs,'county',false)}`,'Share of crimes within the chosen radius (excluding anti-social behaviour, which has no outcomes) where someone was charged or summonsed, or got an out-of-court resolution such as a caution or community resolution. Recent crimes may still be under investigation.')}
   ${kpi('hand','Stop and searches','<span id="ss-kpi">…</span>','Within radius, '+wLabel(w),'Police stop and searches recorded with a location within the chosen radius and time window.')}
   ${kpi('gavel','Charged / resolved',fmt(oc[0]+oc[1]),((nonAsb?(oc[0]+oc[1])/nonAsb*100:0).toFixed(0))+'% of non-ASB','Charged/summonsed plus out-of-court resolutions within the radius.')}
   ${kpi('people','No suspect',fmt(oc[2]),((nonAsb?oc[2]/nonAsb*100:0).toFixed(0))+'% of non-ASB','Crimes closed with no suspect identified.')}
