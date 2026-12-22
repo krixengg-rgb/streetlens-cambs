@@ -174,6 +174,11 @@ jobs:
           rm -rf _site/.github _site/public
           cp -a public _site/public
           touch _site/.nojekyll
+          # Leave QA screenshots and the build-only points.json out of the deployed site (approved 22 Dec 2026).
+          # They stay in git and in the data-store tarballs. Icons/favicons live in public/ and are kept.
+          rm -rf _site/shots
+          find _site -maxdepth 1 -type f -name '*.png' -delete
+          find _site/public/data -type f -name 'points.json' -delete
           du -sh _site _site/public/data
       - name: Unpacked size guard (GitHub Pages limit is 1 GB)
         run: |
@@ -182,6 +187,7 @@ jobs:
           mb=$(( (bytes + 500000) / 1000000 ))
           data_mb=$(( ($(du -sb _site/public/data | cut -f1) + 500000) / 1000000 ))
           shots_mb=0; [ -d _site/shots ] && shots_mb=$(( ($(du -sb _site/shots | cut -f1) + 500000) / 1000000 ))
+          echo "points.json files left in _site: $(find _site/public/data -name points.json | wc -l); root PNGs left: $(find _site -maxdepth 1 -name '*.png' | wc -l); shots dir present: $([ -d _site/shots ] && echo yes || echo no)"
           echo "Unpacked site: ${mb} MB (public/data ${data_mb} MB, shots ${shots_mb} MB); GitHub Pages limit 1000 MB"
           echo "Unpacked site: ${mb} MB (public/data ${data_mb} MB, shots ${shots_mb} MB)" >> "$GITHUB_STEP_SUMMARY"
           du -sb _site/public/data/f/* 2>/dev/null | sort -rn | head -5 | awk '{printf "  largest force data: %.1f MB %s\n", $1/1000000, $2}'
