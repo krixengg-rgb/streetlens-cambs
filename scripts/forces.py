@@ -1244,6 +1244,51 @@ FORCES = {
         "max_stopsearch": 120000,
         "alerts": ("West Yorkshire Community Alert", "https://www.wypcommunityalert.co.uk/"),
     },
+    "south-yorkshire": {
+        "name": "South Yorkshire",
+        "police": "South Yorkshire Police",
+        "districts": {
+            "E08000016": ("Barnsley", ["BA", "BB", "BC", "BD", "BE", "BF"]),
+            "E08000017": ("Doncaster", ["AA", "AB", "AC", "AD"]),
+            "E08000018": ("Rotherham", ["CA", "CB", "CC"]),
+            "E08000019": ("Sheffield", ["KA", "KC", "KD", "KE", "KF"]),
+        },
+        # four metropolitan districts; file each crime under the district of its nearest LSOA in case a
+        # neighbourhood runs across a district line
+        "district_by_point": True,
+        "lr_districts": {"BARNSLEY": "E08000016", "DONCASTER": "E08000017", "ROTHERHAM": "E08000018", "SHEFFIELD": "E08000019",
+                         "CITY OF SHEFFIELD": "E08000019"},
+        "gias_las": ["Barnsley", "Doncaster", "Rotherham", "Sheffield"],
+        "naptan_areas": ["370"],
+        "pc_areas": ["S", "DN", "HD", "WF", "HU", "NG", "DE", "LS", "HG"],
+        # S postcodes are shared with Derbyshire and Nottinghamshire; list only South Yorkshire districts:
+        # Sheffield S1-S14, S17, S20, S35, S36; Rotherham/Sheffield S25, S26; Rotherham S60-S66; Barnsley S70-S75;
+        # Doncaster DN1-DN9, DN11, DN12
+        "nhs_pc_re": r"^(S([1-9]|1[0-4]|17|20|25|26|35|36|6[0-6]|7[0-5])\s|DN([1-9]|1[12])\s)",
+        "bbox": (53.30, 53.75, -1.85, -0.75),
+        "service_buffer_mi": 2,
+        "collision_bbox": (53.30, 53.75, -1.85, -0.75),
+        "towns": ["Sheffield", "Doncaster", "Rotherham", "Barnsley", "Mexborough", "Wath upon Dearne", "Maltby", "Dinnington", "Swinton", "Rawmarsh", "Thorne", "Stainforth", "Armthorpe", "Edlington", "Conisbrough", "Askern", "Bentley", "Bawtry", "Tickhill", "Rossington", "Hatfield", "Hoyland", "Wombwell", "Penistone", "Cudworth", "Royston", "Goldthorpe", "Darfield", "Dodworth", "Stocksbridge", "Chapeltown", "Ecclesfield", "Dore", "Beighton", "Mosborough", "Waverley", "Kiveton Park", "Catcliffe", "Anston", "Aughton", "Sprotbrough"],
+        "town_alias": {"Edlington": "New Edlington", "Anston": "North Anston"},
+        "min_crimes": 80000,
+        "max_crimes": 400000,
+        "lsoa_range": (700, 1000),
+        "min_schools": 350,
+        "max_schools": 1500,
+        "min_stops": 3000,
+        "max_stops": 30000,
+        "min_rail": 15,
+        "max_rail": 150,
+        "max_gp": 500,
+        "max_dentists": 700,
+        # dense urban: 0.02-degree point tiles keep central Sheffield, Doncaster, Rotherham and Barnsley pages light
+        "tile_cell": 0.02,
+        # South Yorkshire Police publishes its stop and search records to police.uk without a location (as
+        # Warwickshire does), so none can be mapped; the pages say so
+        "min_stopsearch": 0,
+        "max_stopsearch": 80000,
+        "alerts": ("SYP Alerts", "https://www.sypalerts.co.uk/"),
+    },
 
 
 
