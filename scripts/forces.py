@@ -1289,6 +1289,47 @@ FORCES = {
         "max_stopsearch": 80000,
         "alerts": ("SYP Alerts", "https://www.sypalerts.co.uk/"),
     },
+    "humberside": {
+        "name": "Humberside",
+        "police": "Humberside Police",
+        "districts": {
+            "E06000011": ("East Riding of Yorkshire", ["4", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "83"]),
+            "E06000010": ("Kingston upon Hull, City of", ["46", "47", "48", "50", "51", "52", "53", "54", "55", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68"]),
+            "E06000012": ("North East Lincolnshire", ["1", "2", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82"]),
+            "E06000013": ("North Lincolnshire", ["3", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "84"]),
+        },
+        # four unitary councils; some neighbourhoods sit on council lines (e.g. Hessle on the Hull edge), so
+        # file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"EAST RIDING OF YORKSHIRE": "E06000011", "KINGSTON UPON HULL, CITY OF": "E06000010", "KINGSTON UPON HULL": "E06000010",
+                         "CITY OF KINGSTON UPON HULL": "E06000010", "NORTH EAST LINCOLNSHIRE": "E06000012", "NORTH LINCOLNSHIRE": "E06000013"},
+        "gias_las": ["East Riding of Yorkshire", "Kingston upon Hull, City of", "Kingston upon Hull", "City of Kingston upon Hull", "North East Lincolnshire", "North Lincolnshire"],
+        "naptan_areas": ["220", "227", "228", "229"],
+        "pc_areas": ["HU", "DN", "YO", "LN"],
+        # HU is all Humberside; DN9, DN14-DN20, DN31-DN35, DN37, DN39, DN40 North/North East Lincolnshire and East
+        # Riding; DN36 and DN38/DN41 are shared with Lincolnshire, so those are left to the point lookup
+        "nhs_pc_re": r"^(HU\d+\s|DN(9|1[4-9]|20|3[1-5]|37|39|40)\s|YO(15|16|25|42|43)\s)",
+        "bbox": (53.40, 54.20, -1.05, 0.25),
+        "service_buffer_mi": 2,
+        "collision_bbox": (53.40, 54.20, -1.05, 0.25),
+        "towns": ["Kingston upon Hull", "Grimsby", "Scunthorpe", "Bridlington", "Beverley", "Goole", "Driffield", "Hornsea", "Withernsea", "Hessle", "Cottingham", "Pocklington", "Market Weighton", "Howden", "Hedon", "Cleethorpes", "Immingham", "Barton-upon-Humber", "Brigg", "Epworth", "Crowle", "Brough", "Willerby", "Anlaby", "Barrow upon Humber", "Winterton", "Messingham", "Waltham", "Humberston", "Holme-on-Spalding-Moor", "Snaith", "Burton upon Stather", "Kirton in Lindsey", "Patrington", "Aldbrough", "Flamborough", "South Cave", "North Ferriby"],
+        "town_alias": {},
+        "min_crimes": 50000,
+        "max_crimes": 250000,
+        "lsoa_range": (500, 700),
+        "min_schools": 250,
+        "max_schools": 1000,
+        "min_stops": 2000,
+        "max_stops": 20000,
+        "min_rail": 15,
+        "max_rail": 150,
+        "max_gp": 400,
+        "max_dentists": 500,
+        # Hull and Grimsby are dense: 0.02-degree point tiles keep city-centre pages light
+        "tile_cell": 0.02,
+        "max_stopsearch": 60000,
+        "alerts": ("My Community Alert", "https://www.mycommunityalert.co.uk/"),
+    },
 
 
 
