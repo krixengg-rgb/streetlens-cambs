@@ -1330,6 +1330,42 @@ FORCES = {
         "max_stopsearch": 60000,
         "alerts": ("My Community Alert", "https://www.mycommunityalert.co.uk/"),
     },
+    "durham": {
+        "name": "Durham",
+        "police": "Durham Constabulary",
+        "districts": {
+            "E06000047": ("County Durham", ["BISH1", "BISH2", "BISH3", "BISH4", "CLS1", "CLS2", "CLS3", "CLS4", "CLS5", "CLS6", "CON1", "CON2", "CON3", "DALE1", "DALE2", "DALE3", "DALE4", "DALE5", "DALE6", "DAR6", "DHAM1", "DHAM10", "DHAM11", "DHAM12", "DHAM2", "DHAM3", "DHAM4", "DHAM5", "DHAM6", "DHAM7", "DHAM8", "DHAM9", "NEW1", "NEW2", "NEW3", "NEW4", "NEW5", "NEW6", "NEW7", "NEW8", "NEW9", "PLE1", "PLE2", "PLE3", "PLE4", "PLE5", "PLE6", "PLE7", "SEA1", "SEA2", "SEA3", "SEA4", "SEA5", "SEA6", "SPEN1", "SPEN2", "SPEN3", "SPEN4", "SPEN5", "SPEN6", "SPEN7", "SPEN8", "STAN1", "STAN2", "STAN3"]),
+            "E06000005": ("Darlington", ["DAR1", "DAR2", "DAR3", "DAR4", "DAR5", "DAR7"]),
+        },
+        # two unitary councils; several neighbourhoods sit on the County Durham/Darlington line or reach into
+        # neighbouring forces, so file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"COUNTY DURHAM": "E06000047", "DARLINGTON": "E06000005"},
+        "gias_las": ["County Durham", "Darlington"],
+        "naptan_areas": ["130"],
+        "pc_areas": ["DH", "DL", "SR", "TS", "NE"],
+        # DH1, DH2, DH6-DH9, DL1, DL3-DL5, DL12-DL17, SR7, SR8, TS28, TS29 are Durham; DH3, DL2, TS21 and TS27 are
+        # shared with Northumbria, North Yorkshire or Cleveland, so those are left to the point lookup
+        "nhs_pc_re": r"^(DH([12]|[6-9])\s|DL([13-5]|1[2-7])\s|SR[78]\s|TS2[89]\s)",
+        "bbox": (54.40, 54.95, -2.40, -1.15),
+        "service_buffer_mi": 2,
+        "collision_bbox": (54.40, 54.95, -2.40, -1.15),
+        "towns": ["Durham", "Darlington", "Bishop Auckland", "Chester-le-Street", "Consett", "Peterlee", "Newton Aycliffe", "Seaham", "Spennymoor", "Stanley", "Crook", "Barnard Castle", "Shildon", "Ferryhill", "Sedgefield", "Brandon", "Willington", "Tow Law", "Stanhope", "Wolsingham", "Middleton-in-Teesdale", "Easington", "Murton", "Wingate", "Horden", "Blackhall Colliery", "Trimdon", "Chilton", "Langley Park", "Annfield Plain", "Burnopfield", "Leadgate", "Sacriston", "Bowburn", "Coxhoe", "Fishburn", "Coundon"],
+        "town_alias": {},
+        "min_crimes": 30000,
+        "max_crimes": 150000,
+        "lsoa_range": (300, 450),
+        "min_schools": 150,
+        "max_schools": 700,
+        "min_stops": 1000,
+        "max_stops": 15000,
+        "min_rail": 8,
+        "max_rail": 100,
+        "max_gp": 300,
+        "max_dentists": 400,
+        "max_stopsearch": 40000,
+        "alerts": ("Keep In The Know", "https://www.keepintheknow.co.uk/"),
+    },
 
 
 
