@@ -1366,6 +1366,48 @@ FORCES = {
         "max_stopsearch": 40000,
         "alerts": ("Keep In The Know", "https://www.keepintheknow.co.uk/"),
     },
+    "cleveland": {
+        "name": "Cleveland",
+        "police": "Cleveland Police",
+        "districts": {
+            "E06000001": ("Hartlepool", ["E05013038", "E05013039", "E05013040", "E05013041", "E05013042", "E05013043", "E05013044", "E05013045", "E05013046", "E05013047", "E05013048", "E05013049"]),
+            "E06000002": ("Middlesbrough", ["E05009853", "E05009854", "E05009855", "E05009856", "E05009857", "E05009858", "E05009859", "E05009860", "E05009861", "E05009862", "E05009863", "E05009865", "E05009866", "E05009867", "E05009869", "E05009870", "E05009871", "E05009872", "E05015468", "E05015469"]),
+            "E06000003": ("Redcar and Cleveland", ["E05012437", "E05012438", "E05012439", "E05012440", "E05012441", "E05012442", "E05012443", "E05012444", "E05012445", "E05012446", "E05012447", "E05012448", "E05012449", "E05012450", "E05012451", "E05012452", "E05012453", "E05012454", "E05012455", "E05012456", "E05012457", "E05012458", "E05012459", "E05012460"]),
+            "E06000004": ("Stockton-on-Tees", ["E05014858", "E05014859", "E05014860", "E05014861", "E05014862", "E05014863", "E05014864", "E05014865", "E05014866", "E05014867", "E05014868", "E05014869", "E05014870", "E05014871", "E05014872", "E05014873", "E05014874", "E05014875", "E05014876", "E05014877", "E05014878", "E05014879", "E05014880", "E05014881", "E05014882", "E05014883", "E05014884"]),
+        },
+        # four unitary councils; neighbourhoods are wards and some sit on council lines (e.g. Billingham West and
+        # Wolviston on the Hartlepool edge), so file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"HARTLEPOOL": "E06000001", "MIDDLESBROUGH": "E06000002", "REDCAR AND CLEVELAND": "E06000003", "STOCKTON-ON-TEES": "E06000004"},
+        "gias_las": ["Hartlepool", "Middlesbrough", "Redcar and Cleveland", "Stockton-on-Tees"],
+        "naptan_areas": ["075", "076", "077", "078", "079"],
+        "pc_areas": ["TS", "DL", "SR", "YO"],
+        # TS1-TS8, TS10-TS20, TS22-TS26 are Cleveland; TS13 has a few North Yorkshire postcodes, and TS21 and TS27
+        # are shared with Durham, so those are left to the point lookup
+        "nhs_pc_re": r"^(TS([1-8]|1[0-9]|20|2[2-6])\s)",
+        "bbox": (54.40, 54.78, -1.50, -0.75),
+        "service_buffer_mi": 2,
+        "collision_bbox": (54.40, 54.78, -1.50, -0.75),
+        "towns": ["Middlesbrough", "Stockton-on-Tees", "Hartlepool", "Redcar", "Billingham", "Thornaby-on-Tees", "Guisborough", "Saltburn-by-the-Sea", "Loftus", "Skelton", "Brotton", "Marske-by-the-Sea", "Eston", "South Bank", "Yarm", "Ingleby Barwick", "Eaglescliffe", "Norton", "Seaton Carew", "Nunthorpe", "Ormesby", "Normanby", "Grangetown", "Lingdale", "Boosbeck", "Wolviston", "Stillington", "Carlton"],
+        "town_alias": {},
+        "min_crimes": 40000,
+        "max_crimes": 200000,
+        "lsoa_range": (300, 450),
+        "min_schools": 150,
+        "max_schools": 700,
+        "min_stops": 1000,
+        "max_stops": 15000,
+        "min_rail": 8,
+        "max_rail": 100,
+        "max_gp": 300,
+        "max_dentists": 400,
+        # dense towns: 0.02-degree point tiles keep Middlesbrough and Stockton centre pages light
+        "tile_cell": 0.02,
+        # police.uk has no Cleveland stop and search after April 2026; the pages show the gap note
+        "min_stopsearch": 300,
+        "max_stopsearch": 40000,
+        "alerts": ("Cleveland Connected", "https://www.clevelandconnected.co.uk/"),
+    },
 
 
 
