@@ -194,7 +194,12 @@ def write_feeds(summary):
     gen = summary["generated"]
     period = f"{summary['months'][0]} to {summary['months'][-1]}"
     ov = summary["overview"]
-    yoy = ov.get("yoy")
+    allm = summary.get("monthsAll") or summary.get("months") or []
+    mv = sorted((ov.get("monthly") or {}).get(k, 0) for k in allm)
+    md = mv[len(mv) // 2] if mv else 0
+    # a force-wide month under half the median is a publishing shortfall: do not quote a year-on-year change
+    short = md > 0 and any((ov.get("monthly") or {}).get(k, 0) < 0.5 * md for k in allm)
+    yoy = None if short else ov.get("yoy")
     yoy_s = "n/a" if yoy is None else f"{yoy:+.1f}%"
     atom_feed(
         FEEDS / "county.xml",
@@ -206,7 +211,7 @@ def write_feeds(summary):
     )
     for d in summary["districts"]:
         sl = slug(d["name"])
-        y = d.get("yoy")
+        y = None if short else d.get("yoy")
         ys = "n/a" if y is None else f"{y:+.1f}%"
         atom_feed(
             FEEDS / f"{sl}.xml",

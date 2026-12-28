@@ -149,9 +149,13 @@ const FORCES=[
  {id:'cleveland',name:'Cleveland',short:'Cleveland',base:'f/cleveland/',police:'Cleveland Police',alerts:['Cleveland Connected','https://www.clevelandconnected.co.uk/'],site:'https://www.cleveland.police.uk/',
   las:['Hartlepool','Middlesbrough','Redcar and Cleveland','Stockton-on-Tees'],
   dists:['Hartlepool','Middlesbrough','Redcar and Cleveland','Stockton-on-Tees'],
-  samples:[['Middlesbrough','TS1 1AA'],['Stockton-on-Tees','TS18 1LX'],['Hartlepool','TS24 7AA'],['Redcar','TS10 1RD']],place:'Middlesbrough'}];
+  samples:[['Middlesbrough','TS1 1AA'],['Stockton-on-Tees','TS18 1LX'],['Hartlepool','TS24 7AA'],['Redcar','TS10 1RD']],place:'Middlesbrough'},
+ {id:'northumbria',name:'Northumbria',short:'Northumbria',base:'f/northumbria/',police:'Northumbria Police',alerts:['Northumbria Connected','https://www.northumbriaconnected.co.uk/'],site:'https://www.northumbria.police.uk/',
+  las:['Gateshead','Newcastle upon Tyne','North Tyneside','Northumberland','South Tyneside','Sunderland'],
+  dists:['Gateshead','Newcastle upon Tyne','North Tyneside','Northumberland','South Tyneside','Sunderland'],
+  samples:[['Newcastle','NE1 5DL'],['Sunderland','SR1 1BU'],['South Shields','NE33 1RR'],['Hexham','NE46 3HG']],place:'Newcastle',outNote:'Northumbria Police publishes many outcomes to police.uk as “Status update unavailable”, counted here with cases still under investigation, so the charged / resolved share is much lower than for other forces and should not be compared with them.'}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West',merseyside:'North West',lancashire:'North West',cumbria:'North West','north-yorkshire':'Yorkshire and the Humber','west-yorkshire':'Yorkshire and the Humber','south-yorkshire':'Yorkshire and the Humber','humberside':'Yorkshire and the Humber',durham:'North East',cleveland:'North East'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West',merseyside:'North West',lancashire:'North West',cumbria:'North West','north-yorkshire':'Yorkshire and the Humber','west-yorkshire':'Yorkshire and the Humber','south-yorkshire':'Yorkshire and the Humber','humberside':'Yorkshire and the Humber',durham:'North East',cleveland:'North East',northumbria:'North East'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
 const ADN={'Herefordshire, County of':'Herefordshire','Bristol, City of':'Bristol'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
@@ -1323,13 +1327,13 @@ async function borderNote(la,lo,dist,el){
    const geos=[[1,0],[-1,0],[0,1],[0,-1],[.71,.71],[.71,-.71],[-.71,.71],[-.71,-.71]].map(([a,b])=>({latitude:la+a*dLa,longitude:lo+b*dLo,radius:800,limit:1}));
    _bn[key]=fetch('https://api.postcodes.io/postcodes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({geolocations:geos})}).then(pcj)}
   const r=await _bn[key]; if(gen!==_routeGen||!el.isConnected)return;
-  const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&(q.country==='England'||q.country==='Wales')&&!seen[q.admin_district])seen[q.admin_district]=q});
+  const seen={};(r.result||[]).forEach(x=>{const q=x.result&&x.result[0];if(q&&q.admin_district&&!F.dists.includes(q.admin_district)&&(q.country==='England'||q.country==='Wales'||q.country==='Scotland')&&!seen[q.admin_district])seen[q.admin_district]=q});
   const ds=Object.keys(seen); if(!ds.length){el.hidden=true;return}
-  const ldn=n=>seen[n].region==='London',wal=n=>seen[n].country==='Wales',gmp=n=>seen[n].pfa==='Greater Manchester'&&!forceOfDistrict(n);
-  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:wal(n)?`${esc(n)} (Wales, policed by ${esc(seen[n].pfa||'a Welsh force')}${seen[n].pfa?' Police':''})`:q.admin_county&&q.pfa&&q.pfa!==q.admin_county?`${esc(n)} (${esc(q.admin_county)}, ${esc(q.pfa)} Police area)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
-  const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn),nogm=shown.some(gmp);
-  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)&&!gmp(n)).map(n=>{const q=seen[n];if(wal(n))return q.pfa?q.pfa+' Police, a Welsh force,':'that Welsh force';return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
-  const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');if(nogm)tail.push('Greater Manchester Police has not published street-level crime data to police.uk since July 2019, so StreetLens can’t show it yet');
+  const sco=n=>seen[n].country==='Scotland',ldn=n=>seen[n].region==='London',wal=n=>seen[n].country==='Wales',gmp=n=>seen[n].pfa==='Greater Manchester'&&!forceOfDistrict(n);
+  const bits=ds.slice(0,2).map(n=>{const q=seen[n],of=forceOfDistrict(n);return of?`${esc(n)} (<a href="?pc=${encodeURIComponent(q.postcode)}" data-q="pc=${encodeURIComponent(q.postcode)}">see ${esc(q.postcode)} in ${esc(of.name)}</a>)`:sco(n)?`${esc(n)} (Scotland, policed by Police Scotland)`:ldn(n)?`${esc(n)} (London, policed by the Metropolitan Police)`:wal(n)?`${esc(n)} (Wales, policed by ${esc(seen[n].pfa||'a Welsh force')}${seen[n].pfa?' Police':''})`:q.admin_county&&q.pfa&&q.pfa!==q.admin_county?`${esc(n)} (${esc(q.admin_county)}, ${esc(q.pfa)} Police area)`:q.admin_county&&q.admin_county!==n?`${esc(n)} (${esc(q.admin_county)})`:!q.admin_county&&q.pfa?`${esc(n)} (${esc(q.pfa)} Police area)`:esc(n)});
+  const shown=ds.slice(0,2),covered=shown.some(n=>forceOfDistrict(n)),met=shown.some(ldn),scot=shown.some(sco),nogm=shown.some(gmp);
+  const unc=[...new Set(shown.filter(n=>!forceOfDistrict(n)&&!ldn(n)&&!gmp(n)&&!sco(n)).map(n=>{const q=seen[n];if(wal(n))return q.pfa?q.pfa+' Police, a Welsh force,':'that Welsh force';return q.pfa&&q.admin_county&&q.pfa!==q.admin_county?'the '+q.pfa+' Police area':q.admin_county||(q.pfa?'the '+q.pfa+' Police area':'')}))];
+  const tail=[];if(covered)tail.push('the link opens the same kind of dashboard on the other side');if(met)tail.push('StreetLens does not cover London or the Metropolitan Police area');if(scot)tail.push('Police Scotland does not publish street-level crime data to police.uk, so StreetLens does not show Scotland');if(nogm)tail.push('Greater Manchester Police has not published street-level crime data to police.uk since July 2019, so StreetLens can’t show it yet');
   if(unc.length)tail.push(unc.every(Boolean)?`StreetLens does not cover ${unc.map(esc).join(' or ')} yet`:'StreetLens does not cover that force yet');
   el.innerHTML=`<b>Near a force boundary.</b> This postcode is within about a mile of ${dist?esc(dist.name)+(/s$/.test(dist.name)?'’':'’s'):'the area’s'} edge, next to ${bits.join(' and ')}. Crimes there are recorded by that area’s police force, so they are not in these counts; ${tail.join(', and ')}.`;
   el.hidden=false;
@@ -1353,21 +1357,28 @@ let _gapHTML='';
    - recorded anti-social behaviour down by 40% or more on the year before across the force (a change in how ASB
      is recorded, e.g. Gloucestershire -75%, Lancashire -44%, West Midlands -54%), which drags the headline % down. */
 const YOY_NOTE={missing:'Year-on-year change is not shown: one or more months in the latest 12 months or the 12 months before have no published records, so the comparison would be incomplete.',
+ short:'Year-on-year change is not shown: police.uk holds far fewer records than usual for at least one month in the comparison (under half the force’s typical month), which points to a gap in publishing rather than a real fall in crime.',
  asb:'Year-on-year change is not shown: recorded anti-social behaviour in this force fell by 40% or more compared with the year before, which points to a change in recording rather than a like-for-like change in incidents.'};
 function yoyMissing(agg,s){
  const all=(s.monthsAll&&s.monthsAll.length)?s.monthsAll:(s.months||[]);
  if(all.length<24||(s.months||[]).length<12) return true;
  return all.some(m=>!(agg.monthly&&agg.monthly[m]>0));
 }
+/* a force-wide month with under half the usual (median) records points to a publishing shortfall, not a real fall */
+function yoyShort(s){
+ const all=(s.monthsAll&&s.monthsAll.length)?s.monthsAll:(s.months||[]), m=(s.overview&&s.overview.monthly)||{};
+ const v=all.map(k=>m[k]||0).sort((a,b)=>a-b), md=v.length?v[v.length>>1]:0;
+ return md>0&&all.some(k=>(m[k]||0)<0.5*md);
+}
 function asbBreak(agg){
  const prev=(agg.byTypePrev||{})['anti-social-behaviour']||0, cur=(agg.byType||{})['anti-social-behaviour']||0;
  return prev>=200&&cur/prev<=0.6;
 }
 function guardYoy(s){
- const fMiss=yoyMissing(s.overview,s), fAsb=asbBreak(s.overview);
- s._yoyWhy=fMiss?'missing':fAsb?'asb':'';
+ const fMiss=yoyMissing(s.overview,s), fShort=!fMiss&&yoyShort(s), fAsb=asbBreak(s.overview);
+ s._yoyWhy=fMiss?'missing':fShort?'short':fAsb?'asb':'';
  const fix=(a,isForce)=>{
-  const why=fMiss||(!isForce&&yoyMissing(a,s))?'missing':(fAsb||(!isForce&&asbBreak(a)))?'asb':'';
+  const why=fMiss||(!isForce&&yoyMissing(a,s))?'missing':fShort?'short':(fAsb||(!isForce&&asbBreak(a)))?'asb':'';
   a._yoyWhy=why;
   if(why&&a.yoy!=null){a.yoyRaw=a.yoy;a.yoy=null}
   if(why&&a.typeYoy){for(const k in a.typeYoy){const y=a.typeYoy[k];if(y.yoy!=null){y.yoyRaw=y.yoy;y.yoy=null}}}
@@ -1808,7 +1819,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
 </section>
  <section class="sec"><div class="sec-h"><div><h2>Outcomes &amp; homes</h2><p>How crimes were resolved, and what homes sell for.</p></div></div>
  ${outcomeFunnel(a.outcomes)}
- ${explain('“Charged / resolved” combines a charge or summons with out-of-court results such as a caution. Figures use the latest recorded outcome and can change as cases progress.')}
+ ${explain('“Charged / resolved” combines a charge or summons with out-of-court results such as a caution. Figures use the latest recorded outcome and can change as cases progress.')}${F.outNote?`<p class="muted"><strong>Note:</strong> ${esc(F.outNote)}</p>`:''}
  <div class="grid2"><div class="card">${outTable(a.outcomes,'out')}</div><div class="card"><div class="row"><h3>House prices</h3>${tipI('Median price of standard residential sales recorded by HM Land Registry in the latest 12 months of data.')}</div>
  <table><thead><tr><th scope="col">Area</th><th class="n" scope="col">Median</th><th class="n" scope="col">Sales</th></tr></thead><tbody>${(isAll?S.districts:[a]).map(d=>`<tr><td>${d.name}</td><td class="n">£${fmt(PR.districts[d.code][0])}</td><td class="n">${fmt(PR.districts[d.code][1])}</td></tr>`).join('')}</tbody></table><p class="muted">${PR.from.slice(0,7)} to ${PR.to.slice(0,7)}</p>
  ${isAll?`<div class="row" style="margin-top:8px"><h3>Crime rate vs median price</h3>${tipI('Each dot is a district: crimes per 1,000 residents against median house price.')}</div><div style="height:240px"><canvas id="scatter" aria-label="Crime rate against house price by district"></canvas></div>`:''}</div></div></section>
@@ -1974,7 +1985,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   <div class="card"><div class="row"><h3>How outcomes move month by month</h3>${tipI('For crimes within the chosen radius. ASB has no outcome and is left out of these lines. “Charged / resolved” combines charged/summonsed and out-of-court resolutions.')}</div>
   <div style="height:240px"><canvas id="outtrend" aria-label="Monthly outcome trends"></canvas></div></div>
   ${outcomeFunnel(oc)}
-  ${explain('“Charged / resolved” combines a charge or summons with out-of-court results such as a caution. “No suspect” means the case was closed without identifying someone. Figures use the latest recorded outcome and can change.')}
+  ${explain('“Charged / resolved” combines a charge or summons with out-of-court results such as a caution. “No suspect” means the case was closed without identifying someone. Figures use the latest recorded outcome and can change.')}${F.outNote?`<p class="muted"><strong>Note:</strong> ${esc(F.outNote)}</p>`:''}
   <div class="card">${outTable(oc,'nearout')}</div><p class="muted">District solve rate ${ds.toFixed(1)}% · county ${cs.toFixed(1)}%. Recent months often show more cases still under investigation.</p>
   <div id="ss-slot"><p class="muted">Loading stop and search…</p></div></section>
  <section class="tp" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>

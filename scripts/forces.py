@@ -1408,6 +1408,49 @@ FORCES = {
         "max_stopsearch": 40000,
         "alerts": ("Cleveland Connected", "https://www.clevelandconnected.co.uk/"),
     },
+    "northumbria": {
+        "name": "Northumbria",
+        "police": "Northumbria Police",
+        "districts": {
+            "E08000037": ("Gateshead", ["C1", "C2", "C3", "C5", "C6"]),
+            "E08000021": ("Newcastle upon Tyne", ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"]),
+            "E08000022": ("North Tyneside", ["D1", "D2", "D3", "D4"]),
+            "E06000057": ("Northumberland", ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"]),
+            "E08000023": ("South Tyneside", ["B1", "B2", "B3"]),
+            "E08000024": ("Sunderland", ["A1", "A2", "A3", "A5", "A6", "A7"]),
+        },
+        # five Tyne and Wear boroughs and Northumberland; a few neighbourhoods reach over borough lines
+        # (e.g. Killingworth, Whitley Bay), so file each crime under the district of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"GATESHEAD": "E08000037", "NEWCASTLE UPON TYNE": "E08000021", "NORTH TYNESIDE": "E08000022", "NORTHUMBERLAND": "E06000057", "SOUTH TYNESIDE": "E08000023", "SUNDERLAND": "E08000024"},
+        "gias_las": ["Gateshead", "Newcastle upon Tyne", "North Tyneside", "Northumberland", "South Tyneside", "Sunderland"],
+        "naptan_areas": ["410", "310"],
+        "pc_areas": ["NE", "SR", "DH", "TD", "CA"],
+        # NE16, NE17, NE38, NE39, SR7 and the DH districts are shared with Durham, and TD12, TD15, CA8 and CA9 reach
+        # into Scotland or Cumbria, so those are left to the point lookup
+        "nhs_pc_re": r"^(NE([1-9]|1[0-35]|1[89]|2\d|3[0-7]|4\d|6[1-9]|7[01])\s|SR[1-6]\s)",
+        "bbox": (54.78, 55.82, -2.70, -1.30),
+        "service_buffer_mi": 2,
+        "collision_bbox": (54.78, 55.82, -2.70, -1.30),
+        "towns": ["Newcastle upon Tyne", "Sunderland", "Gateshead", "South Shields", "North Shields", "Tynemouth", "Whitley Bay", "Wallsend", "Jarrow", "Hebburn", "Washington", "Houghton-le-Spring", "Blyth", "Cramlington", "Ashington", "Bedlington", "Morpeth", "Hexham", "Alnwick", "Berwick-upon-Tweed", "Prudhoe", "Ponteland", "Blaydon", "Whickham", "Ryton", "Killingworth", "Gosforth", "Haltwhistle", "Amble", "Rothbury", "Wooler", "Seahouses", "Corbridge", "Newbiggin-by-the-Sea", "East Boldon", "Felling"],
+        "town_alias": {},
+        "min_crimes": 100000,
+        "max_crimes": 400000,
+        "lsoa_range": (800, 1100),
+        "min_schools": 400,
+        "max_schools": 1200,
+        "min_stops": 5000,
+        "max_stops": 25000,
+        "min_rail": 15,
+        "max_rail": 150,
+        "max_gp": 500,
+        "max_dentists": 600,
+        "tile_cell": 0.02,
+        # about a third of Northumbria stop and search records are published without a location (method caveat only)
+        "min_stopsearch": 500,
+        "max_stopsearch": 60000,
+        "alerts": ("Northumbria Connected", "https://www.northumbriaconnected.co.uk/"),
+    },
 
 
 

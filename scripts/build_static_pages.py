@@ -34,7 +34,17 @@ def yoy_hidden(d, s, force_level=False):
         cur = (x.get("byType") or {}).get("anti-social-behaviour", 0) or 0
         return prev >= 200 and cur / prev <= 0.6
     ov = s["overview"]
-    return missing(ov) or asb(ov) or (not force_level and (missing(d) or asb(d)))
+    return missing(ov) or yoy_short(s) or asb(ov) or (not force_level and (missing(d) or asb(d)))
+
+
+def yoy_short(s):
+    """Same as app.js yoyShort: a force-wide month with under half the median monthly records is a publishing
+    shortfall (e.g. Northumbria, January 2026), so a year-on-year change would mislead."""
+    allm = s.get("monthsAll") or s.get("months") or []
+    m = s["overview"].get("monthly") or {}
+    v = sorted(m.get(k, 0) for k in allm)
+    md = v[len(v) // 2] if v else 0
+    return md > 0 and any(m.get(k, 0) < 0.5 * md for k in allm)
 
 def page(d, force, towns=(), hide_yoy=False):
     sl = slug(d["name"])
