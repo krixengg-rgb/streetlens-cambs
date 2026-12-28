@@ -1571,11 +1571,48 @@ FORCES = {
         "min_stopsearch": 150,  # police.uk has no Dyfed-Powys stop and search after Nov 2025
         "alerts": ("Dyfed-Powys Connects", "https://www.dyfed-powysconnects.co.uk/"),
     },
-
-
-
-
-
+    "south-wales": {
+        "name": "South Wales",
+        "police": "South Wales Police",
+        "country": "Wales",
+        "districts": {
+            "W06000013": ("Bridgend", ["aberkenfig", "blackmill", "brackla-east-and-coychurch-lower", "brackla-east-central", "brackla-west", "brackla-west-central", "bridgend-central", "bryntirion-laleston-and-merthyr-mawr", "caerau-bridgend", "cefnglas", "coity-higher", "cornelly", "garw-valley", "llangynwyd", "maesteg-east", "maesteg-west", "nantymoel", "newton-bridgend", "nottage", "ogmore-vale", "oldcastle", "pencoed-and-penprysg", "penyfai", "porthcawl-east-central", "porthcawl-west-central", "pyle-kenfig-hill-and-cefn-cribwr", "rest-bay", "st-brides-minor-and-ynysawdre"]),
+            "W06000015": ("Cardiff", ["adamsdown", "butetown", "caerau-cardiff", "canton", "cathays", "cyncoed", "ely", "fairwater", "gabalfa", "grangetown", "heath", "lisvane-and-thornhill", "llandaff", "llandaff-north", "llanishen", "llanrumney", "pentwyn", "pentyrch-and-st-fagans", "penylan", "plasnewydd", "pontprennau-and-old-st-mellons", "radyr", "rhiwbina", "riverside", "rumney", "splott", "trowbridge", "whitchurch-and-tongwynlais"]),
+            "W06000024": ("Merthyr Tydfil", ["bedlinog-and-trelewis", "cyfarthfa", "dowlais-and-pant", "gurnos", "merthyr-vale", "park", "penydarren", "plymouth-merthyr", "town-merthyr", "treharris", "vaynor"]),
+            "W06000012": ("Neath Port Talbot", ["aberavon", "aberdulais", "alltwen", "baglan", "blaengwrach-and-glynneath-west", "briton-ferry-east", "briton-ferry-west", "bryn-and-cwmavon", "bryncoch-north", "bryncoch-south", "cadoxton-neath", "cimla-and-pelenna", "coedffranc-central", "coedffranc-north", "coedffranc-west", "crynant-onllwyn-and-seven-sisters", "cwmllynfell-and-ystalyfera", "cymer-and-glyncorrwg", "dyffryn", "glynneath-central-and-east", "godrer-graig", "gwauncaegurwen-and-lower-brynamman", "gwynfi-and-croeserw", "margam-and-taibach", "neath-east", "neath-north", "neath-south", "pontardawe", "port-talbot", "resolven-and-tonna", "rhos", "sandfields-east", "sandfields-west", "trebanos"]),
+            "W06000016": ("Rhondda Cynon Taf", ["aberaman", "abercynon", "aberdare-east", "aberdare-west-and-llwydcoed", "beddau-and-tynynant", "brynna-and-llanharan", "church-village", "cilfynydd", "cwm-clydach", "cwmbach", "cymer", "ferndale-and-maerdy", "gilfachgoch", "glyncoch", "graig-and-pontypridd-west", "hawthorn-and-lower-rhydfelen", "hirwaun-penderyn-and-rhigos", "llanharry", "llantrisant-and-talbot-green", "llantwit-fardre", "llwynypia", "mountain-ash", "penrhiwceibr", "pentre", "penygraig", "penywaun", "pontyclun-central", "pontyclun-east", "pontyclun-west", "pontypridd-town", "porth", "rhydfelen-central", "taffs-well", "tonteg", "tonypandy", "tonyrefail-east", "tonyrefail-west", "trallwng", "trealaw", "treforest", "treherbert", "treorchy", "tylorstown-and-ynyshir", "upper-rhydfelen-and-glyntaf", "ynysybwl", "ystrad"]),
+            "W06000011": ("Swansea", ["bishopston", "bonymaen", "castle", "clydach", "cockett", "cwmbwrla", "dunvant-and-killay", "fairwood", "gorseinon-and-penyrheol", "gower", "gowerton", "landore", "llangyfelach", "llansamlet", "llwchwr", "mayals", "morriston", "mumbles", "mynyddbach", "penclawdd", "penderry", "penllergaer", "pennard", "pontarddulais", "pontlliew-and-tircoed", "sketty", "st-thomas", "townhill", "uplands", "waterfront", "waunarlwydd", "west-cross"]),
+            "W06000014": ("Vale of Glamorgan", ["baruc", "buttrills", "cadoc", "castleland", "cornerswell", "court", "cowbridge", "dinas-powys", "dyfan", "gibbonsdown", "illtyd", "llandough", "llandow", "llantwit-major", "peterstonsuperely", "plymouth-penarth", "rhoose", "st-athan", "st-augustines", "st-brides-major", "st-nicholas-and-llancarfan", "stanwell", "sully", "wenvoe"]),
+        },
+        # seven Welsh councils; some police neighbourhoods cross council lines (e.g. Abercynon, Cornelly,
+        # Dinas Powys, Vaynor), so file each crime under the council of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"BRIDGEND": "W06000013", "CARDIFF": "W06000015", "MERTHYR TYDFIL": "W06000024", "NEATH PORT TALBOT": "W06000012", "RHONDDA CYNON TAFF": "W06000016", "SWANSEA": "W06000011", "THE VALE OF GLAMORGAN": "W06000014"},
+        "gias_las": ["Bridgend", "Cardiff", "Merthyr Tydfil", "Neath Port Talbot", "Rhondda Cynon Taf", "Swansea", "Vale of Glamorgan"],
+        "os_las_extra": ["Pen-y-bont ar Ogwr - Bridgend", "Caerdydd - Cardiff", "Merthyr Tudful - Merthyr Tydfil", "Castell-nedd Port Talbot - Neath Port Talbot", "Rhondda Cynon Taf - Rhondda Cynon Taf", "Abertawe - Swansea", "Bro Morgannwg - the Vale of Glamorgan"],
+        "naptan_areas": ["551", "571", "553", "582", "552", "581", "572"],
+        "pc_areas": ["CF", "SA", "NP", "LD"],
+        "nhs_pc_re": r"^(CF\d+\s|SA([1-9]|1[0-8])\s|NP(8|10)\s)",
+        "bbox": (51.35, 51.85, -4.35, -3.05),
+        "service_buffer_mi": 2,
+        "collision_bbox": (51.35, 51.85, -4.35, -3.05),
+        "towns": ["Cardiff", "Swansea", "Bridgend", "Barry", "Neath", "Port Talbot", "Merthyr Tydfil", "Pontypridd", "Aberdare", "Penarth", "Maesteg", "Porthcawl", "Llantrisant", "Mountain Ash", "Pontardawe", "Gorseinon", "Cowbridge", "Llantwit Major", "Porth", "Tonypandy", "Treorchy", "Pontyclun", "Talbot Green", "Dinas Powys", "Glynneath", "Mumbles", "Pencoed", "Ferndale", "Treherbert", "Pontarddulais", "Kenfig Hill"],
+        "town_alias": {"Swansea": "Abertawe", "Bridgend": "Pen-y-bont ar Ogwr", "Barry": "Barri", "Glynneath": "Glyn-neath", "Kenfig Hill": "Mynyddcynffig"},
+        "min_crimes": 60000,
+        "max_crimes": 400000,
+        "lsoa_range": (750, 1000),
+        "min_schools": 300,
+        "max_schools": 1000,
+        "min_stops": 2000,
+        "max_stops": 30000,
+        "min_rail": 30,
+        "max_rail": 300,
+        "max_gp": 500,
+        "max_dentists": 500,
+        "tile_cell": 0.02,
+        "min_stopsearch": 500,  # police.uk has no South Wales stop and search after Apr 2026
+        "alerts": ("South Wales Listens", "https://www.southwaleslistens.co.uk/"),
+    },
 }
 DEFAULT = "cambridgeshire"
 
