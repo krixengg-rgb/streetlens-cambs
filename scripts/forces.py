@@ -1491,6 +1491,47 @@ FORCES = {
         "max_stopsearch": 40000,
         "alerts": ("North Wales Community Alert", "https://www.northwalescommunityalert.co.uk/"),
     },
+    "gwent": {
+        "name": "Gwent",
+        "police": "Gwent Police",
+        "country": "Wales",
+        "districts": {
+            "W06000019": ("Blaenau Gwent", ["GA81", "GA82", "GA83", "GA84", "GB81", "GB82", "GB83", "GE81", "GE82", "GE83", "GE84", "GE85", "GE86", "GT81", "GT82", "GT83"]),
+            "W06000018": ("Caerphilly", ["CC81", "CC82", "CC83", "CC85", "CC86", "CD81", "CD82", "CD83", "CG81", "CG82", "CG83", "CG85", "CH81", "CH82", "CH83", "CH84", "CH85", "CP81", "CP82", "CP83", "CP84", "CR81", "CR82", "CR83", "CR84", "CR85", "CR86", "CR87", "CY81", "CY82", "CY84", "CY85", "CY86"]),
+            "W06000021": ("Monmouthshire", ["MA81", "MA82", "MA83", "MA84", "MA85", "MA86", "MA87", "MA88", "MA89", "MA90", "MA91", "MA92", "MA93", "MC81", "MC82", "MC83", "MC84", "MC85", "MC86", "MC87", "MC88", "MC89", "MC90", "MH81", "MH82", "MH83", "MH84", "MH85", "MH86", "MH87", "MH88", "MM81", "MM82", "MM83", "MM84", "MM85", "MM87", "MM88", "MM89", "MM90", "MM91", "MM92", "MM93"]),
+            "W06000022": ("Newport", ["NA81", "NA82", "NA86", "NB81", "NB82", "NB83", "NB84", "NB85", "NB86", "NC81", "NL81", "NL82", "NL83", "NL84", "NM81", "NM82", "NM83", "NM85", "NM86", "NM87"]),
+            "W06000020": ("Torfaen", ["TC81", "TC82", "TC83", "TC84", "TC85", "TC86", "TC87", "TC88", "TC89", "TC90", "TC91", "TC92", "TP81", "TP82", "TP83", "TP84", "TP85", "TP86", "TP87", "TP88", "TP89", "TP90", "TP91", "TP92"]),
+        },
+        # five Welsh councils; some police neighbourhoods cross council lines (e.g. Rogerstone, Crumlin),
+        # so file each crime under the council of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"BLAENAU GWENT": "W06000019", "CAERPHILLY": "W06000018", "MONMOUTHSHIRE": "W06000021", "NEWPORT": "W06000022", "TORFAEN": "W06000020"},
+        "gias_las": ["Blaenau Gwent", "Caerphilly", "Monmouthshire", "Newport", "Torfaen"],
+        "os_las_extra": ["Blaenau Gwent - Blaenau Gwent", "Caerffili - Caerphilly", "Sir Fynwy - Monmouthshire", "Casnewydd - Newport", "Torfaen - Torfaen"],
+        "naptan_areas": ["531", "532", "533", "534", "554"],
+        "pc_areas": ["NP", "CF", "GL", "HR", "LD"],
+        # NP16/NP25 are shared with the Forest of Dean/Herefordshire and CF3 with Cardiff, so those are left to the point lookup
+        "nhs_pc_re": r"^(NP([4-9]|1[0-5]|1[7-9]|2[0-46])\s|CF8[1-3]\s)",
+        "bbox": (51.45, 51.98, -3.40, -2.62),
+        "service_buffer_mi": 2,
+        "collision_bbox": (51.45, 51.98, -3.40, -2.62),
+        "towns": ["Newport", "Cwmbran", "Pontypool", "Blaenavon", "Caerphilly", "Blackwood", "Bargoed", "Risca", "Ystrad Mynach", "Newbridge", "Ebbw Vale", "Tredegar", "Abertillery", "Brynmawr", "Blaina", "Abergavenny", "Monmouth", "Chepstow", "Caldicot", "Usk", "Magor", "Raglan", "Caerleon", "Rogerstone", "Abercarn", "Pontllanfraith", "Rhymney", "New Tredegar", "Bedwas", "Cwm", "Tintern", "Undy", "Gilwern", "Aberbargoed"],
+        "town_alias": {"Newport": "Casnewydd", "Cwmbran": "Cwmbr\u00e2n", "Blackwood": "Y Coed Duon", "Bargoed": "Bargod", "Newbridge": "Trecceln", "Abertillery": "Abertyleri", "Caldicot": "Cil-y-coed", "Caerleon": "Caerllion", "Blaina": "Y Blaenau", "Tintern": "Tyndyrn", "Undy": "Gwndy"},
+        "min_crimes": 25000,
+        "max_crimes": 200000,
+        "lsoa_range": (300, 450),
+        "min_schools": 150,
+        "max_schools": 600,
+        "min_stops": 2000,
+        "max_stops": 15000,
+        "min_rail": 10,
+        "max_rail": 120,
+        "max_gp": 300,
+        "max_dentists": 300,
+        "tile_cell": 0.02,
+        "min_stopsearch": 0,  # police.uk has no Gwent stop and search records at all
+        "alerts": ("Gwent Neighbourhood Matters", "https://www.gwentneighbourhoodmatters.co.uk/"),
+    },
 
 
 
