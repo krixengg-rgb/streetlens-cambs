@@ -131,7 +131,7 @@ def main():
         rows.extend(rs)
         by_year[str(y)] = len(rs)
         print("year", y, "in area", len(rs))
-    if len(rows) < 500:
+    if len(rows) < forces.CFG.get("min_collisions", 500):
         raise SystemExit(f"too few collisions: {len(rows)}")
     by_dist = tally(rows)
 

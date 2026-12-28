@@ -89,7 +89,7 @@ def main():
             "band": row.get("band") if row else None, "rate": row.get("rate") if row else None,
         })
         print(name, pc["postcode"], len(near), pn, top[:1])
-    if len(out) < max(3, len(forces.CFG["towns"]) - 2):
+    if len(out) < max(forces.CFG.get("min_towns", 3), len(forces.CFG["towns"]) - 2):
         raise SystemExit("too few towns resolved")
     with open(os.path.join(OUT, "towns.json"), "w") as f:
         json.dump({"radiusMiles": R_MI, "months": S["months"], "note": "Counts are recorded crimes within 1 mile of the town centre point, not a town-boundary total. Not a safety score.", "towns": out}, f, separators=(",", ":"))

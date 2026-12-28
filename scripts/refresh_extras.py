@@ -134,7 +134,7 @@ def load_nhs_csv(rep):
             print("NHS fallback", rep, url[:80], e)
     die(f"could not download NHS report {rep}: {last}")
 
-for rep, out, min_n in (("epraccur", "gp.json", 40), ("egdpprac", "dentists.json", 40)):
+for rep, out, min_n in (("epraccur", "gp.json", C.get("min_gp", 40)), ("egdpprac", "dentists.json", C.get("min_dentists", 40))):
     p = load_nhs_csv(rep)
     rows = [r for r in csv.reader(open(p, encoding="latin-1")) if len(r) > 12 and r[12] == "ACTIVE" and re.match(C["nhs_pc_re"], r[9])]
     if rep == "epraccur":
@@ -290,7 +290,7 @@ for yr in (y - 1, y):
     for r in csv.reader(io.StringIO(txt)):
         if len(r) > 14 and r[12] in dn and r[3] and r[14] == "A":
             sales.append((r[2][:10], int(r[1]), r[3], r[12]))
-if len(sales) < 1000:
+if len(sales) < C.get("min_sales", 1000):
     die(f"too few house sales: {len(sales)}")
 last = max(s[0] for s in sales)
 d = datetime.date.fromisoformat(last)

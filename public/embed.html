@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>StreetLens embed</title>
-<link rel="stylesheet" href="style.css?v=87">
+<link rel="stylesheet" href="style.css?v=88">
 <style>
   html,body{background:transparent;margin:0}
   .emb{font-family:Inter,system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);max-width:420px}
@@ -65,7 +65,9 @@ const FORCES=[{id:'cambridgeshire',base:'',name:'Cambridgeshire & Peterborough',
  {id:'north-wales',base:'f/north-wales/',name:'North Wales',dists:['Isle of Anglesey','Gwynedd','Conwy','Denbighshire','Flintshire','Wrexham']},
  {id:'gwent',base:'f/gwent/',name:'Gwent',dists:['Blaenau Gwent','Caerphilly','Monmouthshire','Newport','Torfaen']},
  {id:'dyfed-powys',base:'f/dyfed-powys/',name:'Dyfed-Powys',dists:['Carmarthenshire','Ceredigion','Pembrokeshire','Powys']},
- {id:'south-wales',base:'f/south-wales/',name:'South Wales',dists:['Bridgend','Cardiff','Merthyr Tydfil','Neath Port Talbot','Rhondda Cynon Taf','Swansea','Vale of Glamorgan']}];
+ {id:'south-wales',base:'f/south-wales/',name:'South Wales',dists:['Bridgend','Cardiff','Merthyr Tydfil','Neath Port Talbot','Rhondda Cynon Taf','Swansea','Vale of Glamorgan']},
+ {id:'city-of-london',base:'f/city-of-london/',name:'City of London',dists:['City of London']},
+ {id:'metropolitan',base:'f/metropolitan/',name:'London (Metropolitan)',dists:['Barking and Dagenham', 'Barnet', 'Bexley', 'Brent', 'Bromley', 'Camden', 'Croydon', 'Ealing', 'Enfield', 'Greenwich', 'Hackney', 'Hammersmith and Fulham', 'Haringey', 'Harrow', 'Havering', 'Hillingdon', 'Hounslow', 'Islington', 'Kensington and Chelsea', 'Kingston upon Thames', 'Lambeth', 'Lewisham', 'Merton', 'Newham', 'Redbridge', 'Richmond upon Thames', 'Southwark', 'Sutton', 'Tower Hamlets', 'Waltham Forest', 'Wandsworth', 'Westminster']}];
 (async()=>{
   const el=document.getElementById('e');
   try{

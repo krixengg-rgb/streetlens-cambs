@@ -27,7 +27,7 @@ def main():
         if row.get("lat") is None or row.get("lon") is None:
             continue
         cents.append((code, row["lat"], row["lon"]))
-    if len(cents) < max(100, 0.9 * len(lr["lsoa"])):
+    if len(cents) < max(min(100, forces.CFG.get("lsoa_range", (100, 600))[0]), 0.9 * len(lr["lsoa"])):
         raise SystemExit(f"too few centroids: {len(cents)}")
 
     # spatial bins of 0.05 deg

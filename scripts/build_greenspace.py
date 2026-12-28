@@ -103,7 +103,7 @@ def main():
             name = (rec.get("distName1") or rec.get("distName2") or "").strip()
             out.append([round(lat, 5), round(lon, 5), name or KEEP[fn], KEEP[fn]])
             funcs[KEEP[fn]] += 1
-    if len(out) < 100:
+    if len(out) < forces.CFG.get("min_greenspace", 100):
         raise SystemExit(f"only {len(out)} greenspace sites; not writing greenspace.json")
     out.sort(key=lambda p: (p[3], p[2]))
     OUT.write_text(json.dumps(out, separators=(",", ":")))

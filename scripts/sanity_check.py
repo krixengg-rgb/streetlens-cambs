@@ -29,8 +29,8 @@ print("sanity check for", forces.NAME, "in", NEW)
 RANGES = {
     "points.json": (MINC, C.get("max_crimes", 150000)),
     "stopsearch.json": (C.get("min_stopsearch", 800), C.get("max_stopsearch", 20000)),
-    "gp.json": (40, C.get("max_gp", 300)),
-    "dentists.json": (40, C.get("max_dentists", 400)),
+    "gp.json": (C.get("min_gp", 40), C.get("max_gp", 300)),
+    "dentists.json": (C.get("min_dentists", 40), C.get("max_dentists", 400)),
     "schools.json": (C["min_schools"], C.get("max_schools", 800)),
     "stops.json": (C["min_stops"], C.get("max_stops", 12000)),
     "rail.json": (C.get("min_rail", 20), C.get("max_rail", 80)),
@@ -62,7 +62,7 @@ if not summary.get("districts") or len(summary["districts"]) != NDIST:
 ov = summary.get("overview") or {}
 if not ov.get("total") or ov["total"] < MINC:
     die(f"overview.total too low: {ov.get('total')}")
-if not ov.get("rate") or not (20 < ov["rate"] < 300):
+if not ov.get("rate") or not (20 < ov["rate"] < C.get("max_rate", 300)):
     die(f"overview.rate implausible: {ov.get('rate')}")
 # Optional 24-month YoY fields (present after force refresh)
 ma = summary.get("monthsAll") or []
@@ -103,7 +103,7 @@ for name, (lo, hi) in RANGES.items():
     if name == "stopsearch.json" and ss_gap():
         lo = 0  # the force has not published stop and search for its latest month(s): a publishing gap, not a bad pull
     if name == "prices.json":
-        if not isinstance(obj, dict) or len(obj.get("districts") or {}) < NDIST or len(obj.get("sectors") or {}) < 50:
+        if not isinstance(obj, dict) or len(obj.get("districts") or {}) < NDIST or len(obj.get("sectors") or {}) < C.get("min_price_sectors", 50):
             errs.append(f"prices.json incomplete districts/sectors")
         continue
     if not isinstance(n, int) or not (lo <= n <= hi):
@@ -166,7 +166,7 @@ for name in ["county.xml", "index.html"] + [s + ".xml" for s in slugs]:
 hs = load(NEW, "hotspots.json")
 if hs not in (None, "__EMPTY__") and isinstance(hs, dict):
     spots = hs.get("spots") or []
-    if not (1000 <= len(spots) <= 50000):
+    if not (C.get("min_hotspots", 1000) <= len(spots) <= C.get("max_hotspots", 50000)):
         errs.append(f"hotspots.json count {len(spots)} outside [1000,50000]")
     elif hs.get("meta") and hs["meta"].get("crimes") and hs["meta"]["crimes"] < MINC:
         errs.append(f"hotspots crimes {hs['meta']['crimes']} too low")
@@ -176,7 +176,7 @@ else:
 co = load(NEW, "collisions.json")
 if co not in (None, "__EMPTY__") and isinstance(co, dict):
     pts = co.get("points") or []
-    if not (500 <= len(pts) <= 20000):
+    if not (C.get("min_collisions", 500) <= len(pts) <= C.get("max_collisions", 20000)):
         errs.append(f"collisions.json count {len(pts)} outside [500,20000]")
     cov = co.get("overview") or {}
     if (cov.get("fatal") or 0) + (cov.get("serious") or 0) + (cov.get("slight") or 0) != cov.get("n", -1):
@@ -185,7 +185,7 @@ if co not in (None, "__EMPTY__") and isinstance(co, dict):
     if pv:
         ppts = pv.get("points") or []
         pov = pv.get("overview") or {}
-        if not (100 <= len(ppts) <= 5000):
+        if not (C.get("min_prov_collisions", 100) <= len(ppts) <= C.get("max_prov_collisions", 5000)):
             errs.append(f"collisions provisional count {len(ppts)} outside [100,5000]")
         if pov.get("n") != len(ppts):
             errs.append("collisions provisional overview n does not match points")
@@ -238,7 +238,7 @@ if pt not in (None, "__EMPTY__") and isinstance(pt, dict):
         errs.append(f"prev_tiles total {total} < {MINC}")
     if len(months_p) != 12:
         errs.append(f"prev_tiles months {len(months_p)} != 12")
-    if len(tiles) < 50:
+    if len(tiles) < C.get("min_tiles", 50):
         errs.append(f"prev_tiles tile count {len(tiles)} < 50")
     ma = summary.get("monthsAll") or []
     cur = summary.get("months") or []
@@ -252,7 +252,7 @@ else:
 tw = load(NEW, "towns.json")
 if tw not in (None, "__EMPTY__") and isinstance(tw, dict):
     tl = tw.get("towns") or []
-    if len(tl) < 3:
+    if len(tl) < C.get("min_towns", 3):
         errs.append(f"towns.json has {len(tl)} towns, expected >= 3")
     for x in tl:
         if not (isinstance(x.get("n"), int) and x["n"] > 0 and x.get("postcode") and x.get("district") and x.get("top")):
@@ -262,9 +262,9 @@ if tw not in (None, "__EMPTY__") and isinstance(tw, dict):
 # Stage T: every district needs a real population, and every area layer must exist (never zeros or blanks)
 for d in summary["districts"]:
     # the Isles of Scilly (about 2,300 residents) is the one genuinely tiny council
-    if not d.get("population") or d["population"] < (1500 if d.get("name") == "Isles of Scilly" else 10000):
+    if not d.get("population") or d["population"] < (1500 if d.get("name") == "Isles of Scilly" else 5000 if d.get("name") == "City of London" else 10000):
         errs.append(f"district {d.get('name')} population {d.get('population')} missing or implausible")
-for name, lo in (("greenspace.json", 100), ("imd.json", 50), ("flood.json", 50), ("broadband.json", 50)):
+for name, lo in (("greenspace.json", C.get("min_greenspace", 100)), ("imd.json", C.get("min_imd", 50)), ("flood.json", C.get("min_flood", 50)), ("broadband.json", C.get("min_broadband", 50))):
     x = load(NEW, name)
     if name == "flood.json" and isinstance(x, dict) and (x.get("meta") or {}).get("unavailable"):
         # Wales: the Environment Agency postcode flood data covers England only; the panel says so explicitly
