@@ -59,6 +59,10 @@ def build_lsoa():
             for row in csv.DictReader(fh):
                 code=row['LSOA code (2021)']
                 if code in IMD: pop[code]=int(float(row['Total population: mid 2022']))
+    if forces.CFG.get("country") == "Wales":
+        # Welsh LSOA populations from Census 2021 (the English IoD File 7 has none for Wales)
+        for code, (_, _, p21) in forces.wales_lsoa_census().items():
+            if code in IMD: pop[code] = p21
     miss=[c for c in IMD if not pop.get(c)]
     if len(miss)>0.02*len(IMD):
         raise SystemExit(f'population missing for {len(miss)} of {len(IMD)} LSOAs; leaving lsoa_rates.json unchanged')

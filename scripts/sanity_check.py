@@ -266,6 +266,12 @@ for d in summary["districts"]:
         errs.append(f"district {d.get('name')} population {d.get('population')} missing or implausible")
 for name, lo in (("greenspace.json", 100), ("imd.json", 50), ("flood.json", 50), ("broadband.json", 50)):
     x = load(NEW, name)
+    if name == "flood.json" and isinstance(x, dict) and (x.get("meta") or {}).get("unavailable"):
+        # Wales: the Environment Agency postcode flood data covers England only; the panel says so explicitly
+        if forces.CFG.get("country") != "Wales" or not (x.get("meta") or {}).get("note"):
+            errs.append("flood.json marked unavailable without a Wales note")
+        continue
+    x = load(NEW, name)
     if x in (None, "__EMPTY__"):
         errs.append(f"{name} missing or empty")
     else:

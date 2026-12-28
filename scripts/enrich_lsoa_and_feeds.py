@@ -52,6 +52,9 @@ def names_and_la():
                 "name": row["LSOA name (2021)"],
                 "la": row["Local Authority District name (2024)"],
             }
+    if forces.CFG.get("country") == "Wales":
+        for code, (nm, la, _) in forces.wales_lsoa_census().items():
+            out[code] = {"name": nm, "la": la}
     return out
 
 

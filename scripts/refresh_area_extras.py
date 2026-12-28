@@ -33,18 +33,39 @@ def main():
         if age < 40:
             print(f'SKIP_IF_FRESH: area extras are {age} days old; pass --force to rebuild')
             return
-    # IMD 2025 File 1
-    imd_path=get('https://assets.publishing.service.gov.uk/media/691dece32c6b98ecdbc500d5/File_1_IoD2025_Index_of_Multiple_Deprivation.xlsx', os.path.join(RAW,'imd2025.xlsx'))
-    import openpyxl
-    wb=openpyxl.load_workbook(imd_path, read_only=True, data_only=True)
-    ws=wb['IMD25'] if 'IMD25' in wb.sheetnames else wb[wb.sheetnames[-1]]
-    imd={}; rows=ws.iter_rows(values_only=True); next(rows)
-    for r in rows:
-        if not r or not r[0]: continue
-        if r[2] in DIST_CODES or r[3] in DIST_NAMES:
-            imd[r[0]]={'d':int(r[5]),'r':int(r[4])}
-    json.dump({'meta':{'source':'English Indices of Deprivation 2025 (MHCLG)','year':2025,'note':'Decile 1 = most deprived 10% of LSOAs in England. LSOA 2021 codes.','generated':date.today().isoformat()},'lsoa':imd}, open(os.path.join(OUT,'imd.json'),'w'), separators=(',',':'))
-    print('imd', len(imd))
+    if forces.CFG.get("country") == "Wales":
+        # Welsh Index of Multiple Deprivation 2025 (Welsh Government, OGL): ranks and official deciles for the
+        # 1,917 LSOAs in Wales. WIMD is ranked within Wales only, so it is not directly comparable with English IMD.
+        import zipfile as _zf, re as _re, html as _html
+        wp=get('https://www.gov.wales/sites/default/files/statistics-and-research/2025-11/wimd-2025-index-and-domain-ranks-by-small-area.ods', os.path.join(RAW,'wimd2025.ods'))
+        x=_zf.ZipFile(wp).read('content.xml').decode()
+        i=x.find('table:name="Deciles_quintiles_quartiles"'); j=x.find('</table:table>',i)
+        def _cells(r):
+            out=[]
+            for m in _re.finditer(r'<table:table-cell([^>]*?)(?:/>|>(.*?)</table:table-cell>)',r,_re.S):
+                rep=_re.search(r'table:number-columns-repeated="(\d+)"',m.group(1)); txt=_html.unescape(_re.sub('<[^>]+>','',m.group(2) or ''))
+                out += [txt]*min(int(rep.group(1)) if rep else 1,20)
+            return out
+        imd={}
+        for r in _re.findall(r'<table:table-row[^>]*>(.*?)</table:table-row>',x[i:j],_re.S):
+            c=_cells(r)
+            if len(c)>=5 and c[0].startswith('W01') and c[2] in DIST_NAMES:
+                imd[c[0]]={'d':int(c[4]),'r':int(c[3])}
+        json.dump({'meta':{'source':'Welsh Index of Multiple Deprivation (WIMD) 2025 (Welsh Government)','year':2025,'index':'WIMD','note':'Decile 1 = most deprived 10% of LSOAs in Wales. WIMD ranks areas within Wales only, so it is not directly comparable with the English IMD. LSOA 2021 codes.','generated':date.today().isoformat()},'lsoa':imd}, open(os.path.join(OUT,'imd.json'),'w'), separators=(',',':'))
+        print('wimd', len(imd))
+    else:
+        # IMD 2025 File 1
+        imd_path=get('https://assets.publishing.service.gov.uk/media/691dece32c6b98ecdbc500d5/File_1_IoD2025_Index_of_Multiple_Deprivation.xlsx', os.path.join(RAW,'imd2025.xlsx'))
+        import openpyxl
+        wb=openpyxl.load_workbook(imd_path, read_only=True, data_only=True)
+        ws=wb['IMD25'] if 'IMD25' in wb.sheetnames else wb[wb.sheetnames[-1]]
+        imd={}; rows=ws.iter_rows(values_only=True); next(rows)
+        for r in rows:
+            if not r or not r[0]: continue
+            if r[2] in DIST_CODES or r[3] in DIST_NAMES:
+                imd[r[0]]={'d':int(r[5]),'r':int(r[4])}
+        json.dump({'meta':{'source':'English Indices of Deprivation 2025 (MHCLG)','year':2025,'note':'Decile 1 = most deprived 10% of LSOAs in England. LSOA 2021 codes.','generated':date.today().isoformat()},'lsoa':imd}, open(os.path.join(OUT,'imd.json'),'w'), separators=(',',':'))
+        print('imd', len(imd))
 
     # Flood
     flood_zip=get('https://environment.data.gov.uk/api/file/download?fileDataSetId=97781741-2982-4802-af2e-313fe3fd8f7e&fileName=RoFRS_Postcodes_in_Areas_at_Risk.zip', os.path.join(RAW,'flood.zip'))
@@ -65,7 +86,13 @@ def main():
                 h,m,l,v=gi('TOT_CNT_High'),gi('TOT_CNT_Medium'),gi('TOT_CNT_Low'),gi('TOT_CNT_VeryLow')
                 band='H' if h else 'M' if m else 'L' if l else 'V' if v else None
                 if band: flood[pc]={'b':band,'h':h,'m':m,'l':l,'v':v}
-    json.dump({'meta':{'source':'Environment Agency Risk of Flooding from Rivers and Sea — Postcodes in Areas at Risk','note':'Rivers and sea only. Absent postcode ≈ no property in a mapped flood area.','attribution':'© Environment Agency copyright and/or database right 2026.','generated':date.today().isoformat()},'pc':flood}, open(os.path.join(OUT,'flood.json'),'w'), separators=(',',':'))
+    _fmeta={'source':'Environment Agency Risk of Flooding from Rivers and Sea — Postcodes in Areas at Risk','note':'Rivers and sea only. Absent postcode ≈ no property in a mapped flood area.','attribution':'© Environment Agency copyright and/or database right 2026.','generated':date.today().isoformat()}
+    if forces.CFG.get("country") == "Wales":
+        # the Environment Agency dataset covers England only; Natural Resources Wales publishes flood risk as map
+        # layers, not a postcode table, so the flood panel says it is not available for Wales
+        flood={}
+        _fmeta={'source':'Environment Agency Risk of Flooding from Rivers and Sea (England only)','unavailable':True,'note':'Flood risk by postcode is not shown for Wales: the Environment Agency postcode dataset covers England only, and Natural Resources Wales publishes Welsh flood risk as map layers rather than a postcode table.','generated':date.today().isoformat()}
+    json.dump({'meta':_fmeta,'pc':flood}, open(os.path.join(OUT,'flood.json'),'w'), separators=(',',':'))
     print('flood', len(flood))
 
     # Ofcom Connected Nations, residential postcode coverage. Prefer the Spring 2026 update (January 2026 snapshot);

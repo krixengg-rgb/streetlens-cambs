@@ -153,9 +153,13 @@ const FORCES=[
  {id:'northumbria',name:'Northumbria',short:'Northumbria',base:'f/northumbria/',police:'Northumbria Police',alerts:['Northumbria Connected','https://www.northumbriaconnected.co.uk/'],site:'https://www.northumbria.police.uk/',
   las:['Gateshead','Newcastle upon Tyne','North Tyneside','Northumberland','South Tyneside','Sunderland'],
   dists:['Gateshead','Newcastle upon Tyne','North Tyneside','Northumberland','South Tyneside','Sunderland'],
-  samples:[['Newcastle','NE1 5DL'],['Sunderland','SR1 1BU'],['South Shields','NE33 1RR'],['Hexham','NE46 3HG']],place:'Newcastle',outNote:'Northumbria Police publishes many outcomes to police.uk as “Status update unavailable”, counted here with cases still under investigation, so the charged / resolved share is much lower than for other forces and should not be compared with them.'}];
+  samples:[['Newcastle','NE1 5DL'],['Sunderland','SR1 1BU'],['South Shields','NE33 1RR'],['Hexham','NE46 3HG']],place:'Newcastle',outNote:'Northumbria Police publishes many outcomes to police.uk as “Status update unavailable”, counted here with cases still under investigation, so the charged / resolved share is much lower than for other forces and should not be compared with them.'},
+ {id:'north-wales',name:'North Wales',short:'North Wales',base:'f/north-wales/',police:'North Wales Police',alerts:['North Wales Community Alert','https://www.northwalescommunityalert.co.uk/'],site:'https://www.north-wales.police.uk/',
+  las:['Isle of Anglesey','Gwynedd','Conwy','Denbighshire','Flintshire','Wrexham'],
+  dists:['Isle of Anglesey','Gwynedd','Conwy','Denbighshire','Flintshire','Wrexham'],
+  samples:[['Bangor','LL57 2DG'],['Llandudno','LL30 2TT'],['Rhyl','LL18 1AA'],['Wrexham','LL11 1AA']],place:'Bangor',wales:true}];
 /* region for the Area dropdown; it groups by region once more than 12 forces are covered */
-const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West',merseyside:'North West',lancashire:'North West',cumbria:'North West','north-yorkshire':'Yorkshire and the Humber','west-yorkshire':'Yorkshire and the Humber','south-yorkshire':'Yorkshire and the Humber','humberside':'Yorkshire and the Humber',durham:'North East',cleveland:'North East',northumbria:'North East'};
+const REGION={cambridgeshire:'East of England',bedfordshire:'East of England',hertfordshire:'East of England',essex:'East of England',suffolk:'East of England',norfolk:'East of England',northamptonshire:'East Midlands',lincolnshire:'East Midlands',leicestershire:'East Midlands','thames-valley':'South East',nottinghamshire:'East Midlands',derbyshire:'East Midlands',warwickshire:'West Midlands',staffordshire:'West Midlands','west-midlands':'West Midlands','west-mercia':'West Midlands',gloucestershire:'South West',wiltshire:'South West',hampshire:'South East',dorset:'South West',surrey:'South East',sussex:'South East',kent:'South East','avon-and-somerset':'South West','devon-and-cornwall':'South West',cheshire:'North West',merseyside:'North West',lancashire:'North West',cumbria:'North West','north-yorkshire':'Yorkshire and the Humber','west-yorkshire':'Yorkshire and the Humber','south-yorkshire':'Yorkshire and the Humber','humberside':'Yorkshire and the Humber',durham:'North East',cleveland:'North East',northumbria:'North East','north-wales':'Wales'};
 /* postcodes.io names a few councils formally ('Herefordshire, County of'); use the short name StreetLens files them under */
 const ADN={'Herefordshire, County of':'Herefordshire','Bristol, City of':'Bristol'};
 const fixAD=o=>{if(Array.isArray(o))o.forEach(fixAD);else if(o&&typeof o==='object'){if(typeof o.admin_district==='string'&&ADN[o.admin_district])o.admin_district=ADN[o.admin_district];for(const k in o)if(o[k]&&typeof o[k]==='object')fixAD(o[k])}return o};
@@ -349,7 +353,8 @@ async function loadAreaExtras(postcode,lsoa){const pc=postcode.replace(/\s+/g,''
  const im=imd&&imd.lsoa&&imd.lsoa[lsoa];
  const fb=fl&&fl.pc?fl.pc[pc]:null;
  let gig=null,sfbb=null; if(bb){const hit=bb.pc&&bb.pc[pc]; const s=hit||(bb.sector&&bb.sector[sec]); if(s){gig=s[0];sfbb=s[1]}}
- return {im,fb,gig,sfbb,secFallback:!(bb&&bb.pc&&bb.pc[pc])}}
+ const wimd=!!(imd&&imd.meta&&imd.meta.index==='WIMD'),flNA=!!(fl&&fl.meta&&fl.meta.unavailable);
+ return {im,fb,gig,sfbb,secFallback:!(bb&&bb.pc&&bb.pc[pc]),wimd,flNA,dep:wimd?'WIMD':'IMD'}}
 
 async function loadNeighbourhood(la,lo,el){
  const fail=()=>{el.innerHTML='<p class="muted">Could not load neighbourhood details just now. Police.uk sometimes blocks requests from this site.</p><p><button type="button" class="btn ghost" id="nb-retry">Try again</button></p>'; const b=$('#nb-retry'); if(b) b.onclick=()=>{el.innerHTML='<p class="muted">Looking up the local police team…</p>'; loadNeighbourhood(la,lo,el)};};
@@ -1768,7 +1773,7 @@ async function dashboardSimple(raw){
       const ex=await loadAreaExtras(postcode,code);
       if(gen!==_routeGen)return;
       const fl=$('#s-flood'), bb=$('#s-bb');
-      if(fl) fl.textContent=ex.fb?bandLabel(ex.fb):'None mapped for rivers and sea';
+      if(fl) fl.textContent=ex.flNA?'Not available for Wales (the Environment Agency postcode data covers England only)':ex.fb?bandLabel(ex.fb):'None mapped for rivers and sea';
       if(bb) bb.textContent=ex.gig==null?'Not mapped':(ex.gig+'% of premises can get gigabit broadband'+(ex.secFallback?' (postcode sector)':''));
     }catch{
       const fl=$('#s-flood'), bb=$('#s-bb');
@@ -1932,7 +1937,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  ${schip('heart','GP','…','health','Nearest GP surgery. Open the Health tab.')}
  ${schip('school','School','…','schools','Nearest school. Open the Schools tab.')}
  ${schip('train','Station','…','transport','Nearest rail station. Open the Transport tab.')}
- ${schip('depr','IMD','…','police','Index of Multiple Deprivation for this neighbourhood. Opens the Police / area tab.')}
+ ${schip('depr',F.wales?'WIMD':'IMD','…','police',F.wales?'Welsh Index of Multiple Deprivation for this neighbourhood, ranked within Wales only. Opens the Police / area tab.':'Index of Multiple Deprivation for this neighbourhood. Opens the Police / area tab.')}
  ${schip('flood','Flood','…','police','Rivers and sea flood risk for this postcode.')}
  ${schip('wifi','BB','…','police','Broadband availability.')}
  ${parks[0]?schip('park','Park',parks[0].d.toFixed(1)+' mi','transport','Nearest park or playing field (OS Open Greenspace): '+parks[0][2]+'.'):''}</div>
@@ -1994,7 +1999,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   <div class="card"><div class="row"><h3>Nearest dentists</h3>${tipI('Active dental practices from the NHS Organisation Data Service. Check with the practice whether it takes new NHS patients.')}</div><div id="near-dent"><p class="muted">Loading…</p></div></div></section>
  <section class="tp" role="tabpanel" id="p-schools" aria-labelledby="t-schools" hidden>
   <h2 class="sr-only">Schools</h2>
-  <div class="card"><div class="row"><h3>Nearest schools</h3>${tipI('Open schools from DfE Get Information about Schools. The grade is the latest Ofsted overall effectiveness, from a graded inspection or an ungraded check that confirmed the grade. Single-word grades stopped in September 2024. The 250m crime count uses the same time window as the dashboard. Pins are snapped to a public location, so this is not a tally of incidents on the school site.')}</div><div id="near-sch"><p class="muted">Loading schools…</p></div><p class="muted">Crime pins are snapped to a public location, so a count within 250m of a school is not a count of incidents on the school site. The time window matches the dashboard.</p></div></section>
+  <div class="card"><div class="row"><h3>Nearest schools</h3>${tipI(F.wales?'Open schools in Wales from DfE Get Information about Schools. Inspection grades are not shown: Estyn, the inspectorate for Wales, no longer gives schools a single overall grade, and there is no keyless Estyn dataset of inspection outcomes. The 250m crime count uses the same time window as the dashboard. Pins are snapped to a public location, so this is not a tally of incidents on the school site.':'Open schools from DfE Get Information about Schools. The grade is the latest Ofsted overall effectiveness, from a graded inspection or an ungraded check that confirmed the grade. Single-word grades stopped in September 2024. The 250m crime count uses the same time window as the dashboard. Pins are snapped to a public location, so this is not a tally of incidents on the school site.')}</div><div id="near-sch"><p class="muted">Loading schools…</p></div><p class="muted">Crime pins are snapped to a public location, so a count within 250m of a school is not a count of incidents on the school site. The time window matches the dashboard.</p></div></section>
  <section class="tp" role="tabpanel" id="p-transport" aria-labelledby="t-transport" hidden>
   <h2 class="sr-only">Transport</h2>
   <div id="coll-slot"></div>
@@ -2076,8 +2081,8 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  (async()=>{await mapReady;const ex=await loadAreaExtras(postcode,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
   const host=$('#areax'); if(!host)return;
   const chipUp=(lab,val)=>{const b=[...document.querySelectorAll('.schip')].find(x=>x.textContent.includes(lab));if(b){const bb=b.querySelector('b');if(bb)bb.textContent=val}};
-  chipUp('IMD',ex.im?('D'+ex.im.d):'–');chipUp('Flood',ex.fb?bandLabel(ex.fb).split(' ')[0]:'None');chipUp('BB',ex.gig==null?'–':ex.gig+'%');
-  const bx=$('#brief-x'); if(bx) bx.textContent='Deprivation: '+(ex.im?('IMD decile '+ex.im.d+' ('+decileLabel(ex.im.d)+')'):'not matched')+'. Flood (rivers & sea): '+(ex.fb?bandLabel(ex.fb):'none mapped')+'. Broadband: '+(ex.gig==null?'not mapped':ex.gig+'% gigabit'+(ex.sfbb!=null?', SFBB '+ex.sfbb+'%':'')+(ex.secFallback?' (sector)':''))+'.';
+  chipUp(ex.dep,ex.im?('D'+ex.im.d):'–');chipUp('Flood',ex.flNA?'n/a':ex.fb?bandLabel(ex.fb).split(' ')[0]:'None');chipUp('BB',ex.gig==null?'–':ex.gig+'%');
+  const bx=$('#brief-x'); if(bx) bx.textContent='Deprivation: '+(ex.im?(ex.dep+' decile '+ex.im.d+' ('+decileLabel(ex.im.d)+(ex.wimd?', ranked within Wales':''))+')':'not matched')+'. Flood (rivers & sea): '+(ex.flNA?'not available for Wales':ex.fb?bandLabel(ex.fb):'none mapped')+'. Broadband: '+(ex.gig==null?'not mapped':ex.gig+'% gigabit'+(ex.sfbb!=null?', SFBB '+ex.sfbb+'%':'')+(ex.secFallback?' (sector)':''))+'.';
   try{const lr=await lj('lsoa_rates'); const code=(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||''; const row=lr&&lr.lsoa&&lr.lsoa[code];
    const el=[...document.querySelectorAll('.kpi')].find(k=>k.textContent.includes('LSOA rate'));
    if(el&&row&&row.rate!=null){el.querySelector('.val').textContent=row.rate+' / 1,000';
@@ -2109,11 +2114,11 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
   }catch{}
   if($('#ctxhost')) fillContextHost(dist,false,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
 
-  const floodTxt=ex.fb?bandLabel(ex.fb):'None mapped';
+  const floodTxt=ex.flNA?'Not available for Wales':ex.fb?bandLabel(ex.fb):'None mapped';
   const bbTxt=ex.gig==null?'–':(ex.gig+'% gigabit')+(ex.secFallback?' (sector)':'');
   host.innerHTML=`<div class="mini">
-   ${kpi('depr','Deprivation (IMD 2025)',ex.im?('Decile '+ex.im.d):'–',ex.im?decileLabel(ex.im.d):'No LSOA match','Index of Multiple Deprivation 2025 for this LSOA. Decile 1 is the most deprived 10% of neighbourhoods in England.')}
-   ${kpi('flood','Flood risk (rivers & sea)',floodTxt,ex.fb?'Highest band for properties in this postcode':'No property in a mapped rivers/sea flood area for this postcode.','Environment Agency Risk of Flooding from Rivers and Sea. Does not cover surface water.')}
+   ${kpi('depr',ex.wimd?'Deprivation (WIMD 2025)':'Deprivation (IMD 2025)',ex.im?('Decile '+ex.im.d):'–',ex.im?decileLabel(ex.im.d):'No LSOA match',ex.wimd?'Welsh Index of Multiple Deprivation 2025 for this LSOA. Decile 1 is the most deprived 10% of neighbourhoods in Wales. WIMD ranks areas within Wales only, so it is not directly comparable with the English IMD.':'Index of Multiple Deprivation 2025 for this LSOA. Decile 1 is the most deprived 10% of neighbourhoods in England.')}
+   ${kpi('flood','Flood risk (rivers & sea)',floodTxt,ex.flNA?'The Environment Agency postcode dataset covers England only; Natural Resources Wales publishes Welsh flood risk on its maps.':ex.fb?'Highest band for properties in this postcode':'No property in a mapped rivers/sea flood area for this postcode.','Environment Agency Risk of Flooding from Rivers and Sea. Does not cover surface water.')}
    ${kpi('wifi','Broadband',bbTxt,ex.sfbb!=null?('SFBB '+ex.sfbb+'% of premises'):'Ofcom residential coverage','Share of residential premises that can get gigabit-capable and superfast (SFBB) broadband. Ofcom Connected Nations.')}
   </div>
   <p class="muted">Sources: MHCLG IoD 2025 · Environment Agency RoFRS · Ofcom Connected Nations (OGL). <a href="method.html">How to read this</a>.</p>`})();

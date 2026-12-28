@@ -204,11 +204,8 @@ FORCES = {
         "bbox": (51.90, 52.60, 0.30, 1.80),
         "service_buffer_mi": 3,
         "collision_bbox": (51.90, 52.60, 0.30, 1.80),
-        "towns": ["Ipswich", "Lowestoft", "Bury St Edmunds", "Felixstowe", "Haverhill", "Sudbury", "Stowmarket", "Newmarket", "Woodbridge", "Beccles",
-                  "Mildenhall", "Brandon", "Hadleigh", "Halesworth", "Leiston", "Saxmundham", "Aldeburgh", "Southwold", "Bungay", "Framlingham", "Eye",
-                  "Kesgrave", "Needham Market", "Debenham", "Lakenheath", "Red Lodge", "Clare", "Lavenham", "Wickham Market", "Kessingland",
-                  "Long Melford", "Glemsford", "Great Cornard", "Martlesham", "Capel St Mary", "Orford", "Carlton Colville", "Elmswell", "Thurston", "Ixworth"],
-        "town_alias": {},
+        "towns": ["Bangor", "Caernarfon", "Holyhead", "Llangefni", "Amlwch", "Llandudno", "Colwyn Bay", "Conwy", "Abergele", "Rhyl", "Prestatyn", "Denbigh", "Ruthin", "Mold", "Flint", "Holywell", "Buckley", "Wrexham", "Porthmadog", "Pwllheli", "Blaenau Ffestiniog", "Dolgellau", "Bala", "Barmouth", "Tywyn", "Llangollen", "Betws-y-Coed", "Llanrwst", "Rhuddlan", "St Asaph", "Menai Bridge", "Beaumaris", "Bethesda", "Penygroes", "Harlech", "Chirk", "Ruabon", "Queensferry", "Shotton", "Connah's Quay"],
+        "town_alias": {"Holyhead": "Caergybi", "Colwyn Bay": "Bae Colwyn", "Denbigh": "Dinbych", "Flint": "Y Fflint", "Buckley": "Bwcle", "Bala": "Y Bala", "Barmouth": "Abermaw", "Betws-y-Coed": "Betws-y-coed", "Menai Bridge": "Porthaethwy", "Beaumaris": "Biwmares", "Chirk": "Y Waun"},
         "min_crimes": 30000,
         "lsoa_range": (430, 520),
         "min_schools": 250,
@@ -693,8 +690,8 @@ FORCES = {
         "bbox": (50.93, 51.71, -2.37, -1.47),
         "service_buffer_mi": 3,
         "collision_bbox": (50.93, 51.71, -2.37, -1.47),
-        "towns": ["Swindon", "Salisbury", "Chippenham", "Trowbridge", "Devizes", "Melksham", "Calne", "Warminster", "Royal Wootton Bassett", "Corsham", "Westbury", "Amesbury", "Marlborough", "Bradford-on-Avon", "Malmesbury", "Tidworth", "Ludgershall", "Highworth", "Wroughton", "Pewsey", "Cricklade", "Purton", "Mere", "Tisbury", "Downton", "Wilton", "Durrington", "Bulford", "Market Lavington", "Box", "Lyneham", "Stratton St Margaret", "Hilperton", "Holt", "Bowerhill", "Larkhill", "Ludwell", "Great Bedwyn", "Aldbourne", "Ramsbury", "Sherston", "Colerne", "Atworth", "Laverstock", "Old Sarum", "Penhill"],
-        "town_alias": {},
+        "towns": ["Bangor", "Caernarfon", "Holyhead", "Llangefni", "Amlwch", "Llandudno", "Colwyn Bay", "Conwy", "Abergele", "Rhyl", "Prestatyn", "Denbigh", "Ruthin", "Mold", "Flint", "Holywell", "Buckley", "Wrexham", "Porthmadog", "Pwllheli", "Blaenau Ffestiniog", "Dolgellau", "Bala", "Barmouth", "Tywyn", "Llangollen", "Betws-y-Coed", "Llanrwst", "Rhuddlan", "St Asaph", "Menai Bridge", "Beaumaris", "Bethesda", "Penygroes", "Harlech", "Chirk", "Ruabon", "Queensferry", "Shotton", "Connah's Quay"],
+        "town_alias": {"Holyhead": "Caergybi", "Colwyn Bay": "Bae Colwyn", "Denbigh": "Dinbych", "Flint": "Y Fflint", "Buckley": "Bwcle", "Bala": "Y Bala", "Barmouth": "Abermaw", "Betws-y-Coed": "Betws-y-coed", "Menai Bridge": "Porthaethwy", "Beaumaris": "Biwmares", "Chirk": "Y Waun"},
         "min_crimes": 30000,
         "max_crimes": 120000,
         "lsoa_range": (380, 480),
@@ -1451,6 +1448,49 @@ FORCES = {
         "max_stopsearch": 60000,
         "alerts": ("Northumbria Connected", "https://www.northumbriaconnected.co.uk/"),
     },
+    "north-wales": {
+        "name": "North Wales",
+        "police": "North Wales Police",
+        "country": "Wales",
+        "districts": {
+            "W06000001": ("Isle of Anglesey", ["YMW01", "YMW02", "YMW03", "YMW04", "YMW05", "YMW06", "YMW07", "YMW08", "YMW09", "YMW10", "YMW11", "YMW12", "YMW13", "YMW14", "YMW15", "YMW16", "YMW17", "YMW18", "YMW19", "YMW20", "YMW21", "YMW22", "YMW23", "YMW24", "YMW25", "YMW26", "YMW27", "YMW28", "YMW29", "YMW30", "YMW31", "YMW32", "YMW33", "YMW34", "YMW35", "YMW36", "YMW37", "YMW38", "YMW39", "YMW40"]),
+            "W06000002": ("Gwynedd", ["GNW01", "GNW02", "GNW03", "GNW04", "GNW05", "GNW06", "GNW07", "GNW08", "GNW09", "GNW10", "GNW11", "GNW12", "GNW13", "GNW14", "GNW15", "GNW16", "GNW17", "GNW18", "GNW19", "GNW20", "GNW21", "GNW22", "GNW23", "GNW24", "GNW25", "GNW26", "GNW27", "GNW28", "GNW29", "GNW30", "GNW31", "GSW01", "GSW02", "GSW03", "GSW04", "GSW05", "GSW06", "GSW07", "GSW08", "GSW09", "GSW10", "GSW11", "GSW12", "GSW13", "GSW14", "GSW15", "GSW16", "GSW17", "GSW18", "GSW19", "GSW20", "GSW21", "GSW22", "GSW23", "GSW24", "GSW25", "GSW26", "GSW27", "GSW28", "GSW29", "GSW30", "GSW31", "GSW32", "GSW33", "GSW34", "GSW35", "GSW36", "GSW37", "GSW38", "GSW39", "GSW40"]),
+            "W06000003": ("Conwy", ["CRW01", "CRW02", "CRW20", "CRW21", "CRW22", "CRW23", "CRW24", "CRW25", "CRW26", "CRW27", "CRW28", "DCW01", "DCW02", "DCW03", "DCW04", "DCW05", "WCW01", "WCW02", "WCW03", "WCW04", "WCW05", "WCW06", "WCW07", "WCW08", "WCW09", "WCW10", "WCW11", "WCW12", "WCW13", "WCW14", "WCW15", "WCW16", "WCW17", "WCW18", "WCW19", "WCW20", "WCW21", "WCW22"]),
+            "W06000004": ("Denbighshire", ["CRW03", "CRW04", "CRW05", "CRW06", "CRW07", "CRW08", "CRW09", "CRW10", "CRW11", "CRW12", "CRW13", "CRW14", "CRW15", "CRW16", "CRW17", "CRW18", "CRW19", "DCW06", "DCW07", "DCW08", "DCW09", "DCW10", "DCW11", "DCW12", "DCW13", "DCW14", "DCW15", "DCW16", "DCW17", "DCW18"]),
+            "W06000005": ("Flintshire", ["FNW01", "FNW02", "FNW03", "FNW04", "FNW05", "FNW06", "FNW07", "FNW08", "FNW09", "FNW10", "FNW11", "FNW12", "FNW13", "FNW14", "FNW15", "FNW16", "FNW17", "FNW18", "FNW19", "FNW20", "FNW21", "FNW22", "FNW23", "FNW24", "FNW25", "FNW26", "FSW01", "FSW02", "FSW03", "FSW04", "FSW05", "FSW06", "FSW07", "FSW08", "FSW09", "FSW10", "FSW11", "FSW12", "FSW13", "FSW14", "FSW15", "FSW16", "FSW17", "FSW18", "FSW19", "FSW20", "FSW21", "FSW22", "FSW23", "FSW24", "FSW25", "FSW26", "FSW27", "FSW28", "FSW29", "FSW30", "FSW31"]),
+            "W06000006": ("Wrexham", ["WRW01", "WRW02", "WRW03", "WRW04", "WRW05", "WRW06", "WRW07", "WRW08", "WRW09", "WRW10", "WRW11", "WRW12", "WRW13", "WRW14", "WRW15", "WRW16", "WRW17", "WRW18", "WRW19", "WRW20", "WRW21", "WRW22", "WRW23", "WRW24", "WRW25", "WRW26", "WRW27", "WRW28", "WRW29", "WXW01", "WXW02", "WXW03", "WXW04", "WXW05", "WXW06", "WXW07", "WXW08", "WXW09", "WXW10", "WXW11", "WXW12", "WXW13", "WXW14", "WXW15", "WXW16", "WXW17", "WXW18"]),
+        },
+        # six Welsh councils; some police neighbourhoods cross council lines (e.g. Corris/Mawddwy reaches into
+        # Powys), so file each crime under the council of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"ISLE OF ANGLESEY": "W06000001", "GWYNEDD": "W06000002", "CONWY": "W06000003", "DENBIGHSHIRE": "W06000004", "FLINTSHIRE": "W06000005", "WREXHAM": "W06000006"},
+        "gias_las": ["Isle of Anglesey", "Gwynedd", "Conwy", "Denbighshire", "Flintshire", "Wrexham"],
+        "os_las_extra": ["Sir Ynys Mon - Isle of Anglesey", "Gwynedd - Gwynedd", "Conwy - Conwy", "Sir Ddinbych - Denbighshire", "Sir y Fflint - Flintshire", "Wrecsam - Wrexham"],
+        "naptan_areas": ["511", "512", "513", "514", "540", "541"],
+        "pc_areas": ["LL", "CH", "SY"],
+        # LL14 and SY10 are shared with Shropshire/Powys and CH1 with Cheshire, so those are left to the point lookup
+        "nhs_pc_re": r"^(LL(1[1-35-9]|[2-7]\d)\s|CH[5-8]\s)",
+        "bbox": (52.40, 53.45, -4.90, -2.75),
+        "service_buffer_mi": 2,
+        "collision_bbox": (52.40, 53.45, -4.90, -2.75),
+        "towns": ["Bangor", "Caernarfon", "Holyhead", "Llangefni", "Amlwch", "Llandudno", "Colwyn Bay", "Conwy", "Abergele", "Rhyl", "Prestatyn", "Denbigh", "Ruthin", "Mold", "Flint", "Holywell", "Buckley", "Wrexham", "Porthmadog", "Pwllheli", "Blaenau Ffestiniog", "Dolgellau", "Bala", "Barmouth", "Tywyn", "Llangollen", "Betws-y-Coed", "Llanrwst", "Rhuddlan", "St Asaph", "Menai Bridge", "Beaumaris", "Bethesda", "Penygroes", "Harlech", "Chirk", "Ruabon", "Queensferry", "Shotton", "Connah\'s Quay"],
+        "town_alias": {"Holywell": "Treffynnon", "Holyhead": "Caergybi", "Colwyn Bay": "Bae Colwyn", "Denbigh": "Dinbych", "Flint": "Y Fflint", "Buckley": "Bwcle", "Bala": "Y Bala", "Barmouth": "Abermaw", "Betws-y-Coed": "Betws-y-coed", "Menai Bridge": "Porthaethwy", "Beaumaris": "Biwmares", "Chirk": "Y Waun"},
+        "min_crimes": 30000,
+        "max_crimes": 200000,
+        "lsoa_range": (350, 500),
+        "min_schools": 250,
+        "max_schools": 800,
+        "min_stops": 3000,
+        "max_stops": 20000,
+        "min_rail": 20,
+        "max_rail": 150,
+        "max_gp": 400,
+        "max_dentists": 400,
+        "tile_cell": 0.02,
+        "min_stopsearch": 500,
+        "max_stopsearch": 40000,
+        "alerts": ("North Wales Community Alert", "https://www.northwalescommunityalert.co.uk/"),
+    },
 
 
 
@@ -1655,10 +1695,65 @@ def lsoa_lad():
         return {r["LSOA code (2021)"]: r["Local Authority District code (2024)"] for r in csv.DictReader(fh)}
 
 
+WALES_LAD = {"Isle of Anglesey": "W06000001", "Gwynedd": "W06000002", "Conwy": "W06000003", "Denbighshire": "W06000004",
+             "Flintshire": "W06000005", "Wrexham": "W06000006", "Powys": "W06000023", "Ceredigion": "W06000008",
+             "Pembrokeshire": "W06000009", "Carmarthenshire": "W06000010", "Swansea": "W06000011", "Neath Port Talbot": "W06000012",
+             "Bridgend": "W06000013", "Vale of Glamorgan": "W06000014", "Cardiff": "W06000015", "Rhondda Cynon Taf": "W06000016",
+             "Merthyr Tydfil": "W06000024", "Caerphilly": "W06000018", "Blaenau Gwent": "W06000019", "Torfaen": "W06000020",
+             "Monmouthshire": "W06000021", "Newport": "W06000022"}
+
+
+def lsoa_lad_wales():
+    """LSOA 2021 -> Welsh council code, from the WIMD 2025 LSOA table (Welsh Government, OGL), which names each
+    LSOA's local authority. The English IoD File 7 has no Welsh LSOAs. Cached in raw/."""
+    import csv, os, zipfile, re, html, urllib.request
+    f = os.path.join(RAW_NAT, "wimd2025_lsoa_lad.csv")
+    if not os.path.exists(f):
+        src = os.path.join(RAW_NAT, "wimd2025.ods")
+        if not os.path.exists(src):
+            url = "https://www.gov.wales/sites/default/files/statistics-and-research/2025-11/wimd-2025-index-and-domain-ranks-by-small-area.ods"
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreetLens/1.0"}), timeout=120) as r, open(src, "wb") as o:
+                o.write(r.read())
+        x = zipfile.ZipFile(src).read("content.xml").decode()
+        i = x.find('table:name="Deciles_quintiles_quartiles"'); j = x.find("</table:table>", i)
+        rows = []
+        for r in re.findall(r"<table:table-row[^>]*>(.*?)</table:table-row>", x[i:j], re.S):
+            c = []
+            for m in re.finditer(r"<table:table-cell([^>]*?)(?:/>|>(.*?)</table:table-cell>)", r, re.S):
+                rep = re.search(r'table:number-columns-repeated="(\d+)"', m.group(1))
+                txt = html.unescape(re.sub("<[^>]+>", "", m.group(2) or ""))
+                c += [txt] * min(int(rep.group(1)) if rep else 1, 20)
+            if c and c[0].startswith("W01") and len(c) > 2 and c[2] in WALES_LAD:
+                rows.append((c[0], WALES_LAD[c[2]]))
+        if len(rows) < 1900:
+            raise SystemExit(f"too few Welsh LSOAs in WIMD lookup: {len(rows)}")
+        with open(f, "w", newline="") as fh:
+            w = csv.writer(fh); w.writerow(["lsoa", "lad"]); w.writerows(rows)
+    with open(f, newline="") as fh:
+        return {r["lsoa"]: r["lad"] for r in csv.DictReader(fh)}
+
+
+def wales_lsoa_census():
+    """Welsh LSOA 2021 -> (name, council name, Census 2021 population), from ONS Census 2021 TS007A (via Nomis, OGL).
+    Used for Wales because the English IoD 2025 File 7 has no Welsh LSOAs."""
+    import csv, io, zipfile
+    z = zipfile.ZipFile(os.path.join(RAW_NAT, "census", "census2021-ts007a.zip"))
+    lad = lsoa_lad_wales()
+    names = {v: k for k, v in WALES_LAD.items()}
+    out = {}
+    for r in csv.DictReader(io.TextIOWrapper(z.open("census2021-ts007a-lsoa.csv"), encoding="latin-1")):
+        c = r["geography code"]
+        if c.startswith("W01"):
+            out[c] = (r["geography"], names.get(lad.get(c), ""), int(r["Age: Total"]))
+    return out
+
+
 def point_district_lookup():
     """f(lat, lon) -> GSS district code of the nearest in-force LSOA centroid (within ~3 km), else None.
     Used where police neighbourhoods straddle council districts (e.g. Suffolk)."""
     cents, lad = lsoa_centroids_national(), lsoa_lad()
+    if CFG.get("country") == "Wales":
+        lad = dict(lad); lad.update(lsoa_lad_wales())
     cell = 0.03
     grid = {}
     n = 0
