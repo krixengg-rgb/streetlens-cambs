@@ -1532,6 +1532,45 @@ FORCES = {
         "min_stopsearch": 0,  # police.uk has no Gwent stop and search records at all
         "alerts": ("Gwent Neighbourhood Matters", "https://www.gwentneighbourhoodmatters.co.uk/"),
     },
+    "dyfed-powys": {
+        "name": "Dyfed-Powys",
+        "police": "Dyfed-Powys Police",
+        "country": "Wales",
+        "districts": {
+            "W06000010": ("Carmarthenshire", ["A001", "A002", "A003", "A005", "A006", "A007", "A008", "A009", "A010", "A011", "A012", "A017", "A018", "A019", "A020", "A021", "A022", "A023", "A024", "A025", "A026", "A027", "A028", "A029", "A030", "A031", "A032", "A033", "A034", "A035", "A037", "A038", "A039", "A040", "A041", "A042", "A043", "A044", "A045", "A046", "A047", "A048", "A049", "A050", "A051", "A052", "A053", "A054", "A055", "A056", "A057", "A058", "A059", "A060", "A061", "A062", "A063", "A064", "A065", "B013", "B014", "B015", "B016"]),
+            "W06000008": ("Ceredigion", ["B101", "B102", "B103", "B104", "B105", "B106", "B200", "B201", "B203", "B206", "B207", "B209", "B210", "B211", "B215", "B300", "B301", "B302", "B303", "B305", "B306", "B308", "B400", "B403", "B404", "B406", "B408", "B409", "B500", "B501", "B502", "B503", "B504", "B505", "B506", "B507", "B508", "B509", "B510"]),
+            "W06000009": ("Pembrokeshire", ["B217", "B219", "B222", "B223", "C001", "C002", "C003", "C004", "C005", "C006", "C007", "C009", "C011", "C013", "C100", "C101", "C102", "C103", "C104", "C105", "C107", "C109", "C111", "C112", "C113", "C115", "C200", "C201", "C202", "C203", "C204", "C206", "C209", "C211", "C214", "C225", "C300", "C301", "C302", "C303", "C304", "C305", "C306", "C307", "C308", "C312", "C400", "C401", "C402", "C404", "C405", "C406", "C408", "C409", "C411", "C412", "C414", "C419", "C422", "C424"]),
+            "W06000023": ("Powys", ["B119", "D101", "D102", "D103", "D104", "D105", "D106", "D107", "D108", "D109", "D110", "D111", "D113", "D114", "D115", "D116", "D117", "D118", "D201", "D202", "D203", "D204", "D206", "D207", "D208", "D209", "D210", "D211", "D212", "D213", "D214", "D215", "D216", "D217", "D301", "D302", "D303", "D304", "D305", "D306", "D307", "D308", "D309", "D310", "D311", "D312", "D313", "D314", "D315", "D316", "D317", "D401", "D402", "D403", "D404", "D406", "D407", "D408", "D409", "D410", "D411", "D412", "D413", "D414", "D416", "D417", "D418", "D500", "D501", "D502", "D503", "D505", "D506"]),
+        },
+        # four Welsh councils; many police neighbourhoods cross council or force lines (e.g. Presteigne, Hendy,
+        # Llangynidr), so file each crime under the council of its nearest LSOA
+        "district_by_point": True,
+        "lr_districts": {"CARMARTHENSHIRE": "W06000010", "CEREDIGION": "W06000008", "PEMBROKESHIRE": "W06000009", "POWYS": "W06000023"},
+        "gias_las": ["Carmarthenshire", "Ceredigion", "Pembrokeshire", "Powys"],
+        "os_las_extra": ["Sir Gaerfyrddin - Carmarthenshire", "Sir Ceredigion - Ceredigion", "Sir Benfro - Pembrokeshire", "Powys - Powys"],
+        "naptan_areas": ["521", "522", "523", "561"],
+        "pc_areas": ["SA", "SY", "LD", "LL", "HR", "NP", "CF"],
+        "nhs_pc_re": r"^(SA(1[4-79]|20|3[1-9]|4[0-8]|6[1-9]|7[0-3])\s|SY(1[5-9]|2[0-5])\s|LD[1-8]\s|NP8\s|HR[35]\s)",
+        "bbox": (51.55, 52.85, -5.50, -2.95),
+        "service_buffer_mi": 2,
+        "collision_bbox": (51.55, 52.85, -5.50, -2.95),
+        "towns": ['Carmarthen', 'Llanelli', 'Ammanford', 'Llandeilo', 'Newcastle Emlyn', 'Burry Port', 'Kidwelly', 'Whitland', 'St Clears', 'Aberystwyth', 'Cardigan', 'Aberaeron', 'Lampeter', 'New Quay', 'Tregaron', 'Llandysul', 'Haverfordwest', 'Pembroke', 'Pembroke Dock', 'Milford Haven', 'Tenby', 'Fishguard', 'Neyland', 'Narberth', 'St Davids', 'Saundersfoot', 'Brecon', 'Newtown', 'Welshpool', 'Llandrindod Wells', 'Builth Wells', 'Knighton', 'Presteigne', 'Machynlleth', 'Ystradgynlais', 'Hay-on-Wye', 'Crickhowell', 'Llanidloes', 'Rhayader', 'Llanfair Caereinion', 'Talgarth', 'Llanwrtyd Wells', 'Montgomery'],
+        "town_alias": {'Carmarthen': 'Caerfyrddin', 'Kidwelly': 'Cydweli', 'Whitland': 'Hendy-Gwyn', 'St Clears': 'Sanclêr', 'Cardigan': 'Aberteifi', 'New Quay': 'Ceinewydd', 'Haverfordwest': 'Hwlffordd', 'Pembroke': 'Penfro', 'Milford Haven': 'Aberdaugleddau', 'Tenby': 'Dinbych-y-Pysgod', 'Fishguard': 'Abergwaun', 'Narberth': 'Arberth', 'St Davids': 'Tyddewi', 'Brecon': 'Aberhonddu', 'Newtown': 'Y Drenewydd', 'Welshpool': 'Y Trallwng', 'Builth Wells': 'Llanfair-ym-Muallt', 'Knighton': 'Tref-y-Clawdd', 'Presteigne': 'Llanandras', 'Hay-on-Wye': 'Y Gelli Gandryll', 'Crickhowell': 'Crughywel', 'Montgomery': 'Trefaldwyn'},
+        "min_crimes": 15000,
+        "max_crimes": 150000,
+        "lsoa_range": (280, 420),
+        "min_schools": 150,
+        "max_schools": 700,
+        "min_stops": 2000,
+        "max_stops": 20000,
+        "min_rail": 10,
+        "max_rail": 150,
+        "max_gp": 300,
+        "max_dentists": 300,
+        "tile_cell": 0.02,
+        "min_stopsearch": 150,  # police.uk has no Dyfed-Powys stop and search after Nov 2025
+        "alerts": ("Dyfed-Powys Connects", "https://www.dyfed-powysconnects.co.uk/"),
+    },
 
 
 
