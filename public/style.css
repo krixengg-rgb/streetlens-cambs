@@ -361,3 +361,12 @@ a[href^="mailto:"]{overflow-wrap:anywhere}
 
 /* v89: comparison badges in the narrow postcode summary cards wrap instead of spilling over the next card */
 .mini .kpi .sub .badge{white-space:normal;max-width:100%;text-align:left}
+
+/* v90: charts not yet drawn keep the canvas default of 300 px; do not let them widen narrow screens */
+.card canvas,.panel canvas{max-width:100%}
+.dcard .badge{white-space:normal;max-width:100%}
+.kpi .sub .badge{white-space:normal;max-width:100%;text-align:left}
+@media(max-width:600px){
+ .funnel-step{width:max(var(--w),min(100%,190px));padding:8px 10px;flex-wrap:wrap;gap:4px 12px}
+ .funnel-step>span{min-width:0;overflow-wrap:anywhere}
+}

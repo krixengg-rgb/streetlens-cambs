@@ -225,6 +225,7 @@ function spark(vals,color='var(--teal)'){const w=200,h=34,mx=Math.max(...vals),m
  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Trend over 12 months, from ${fmt(vals[0])} to ${fmt(vals.at(-1))}"><path d="${d} L${w} ${h} L0 ${h}Z" fill="${color}" opacity=".12"/><path d="${d}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 /* badge: higherIsBad true => higher value shown red. Text always states direction */
 function badge(v,ref,label,higherIsBad=true,unit=''){if(ref==null||v==null||isNaN(v))return '';const diff=(v-ref)/ref*100;
+ if(label==='county')label=F?(F.id==='metropolitan'?'London':esc(F.short||F.name)):'the area average';
  if(Math.abs(diff)<5)return `<span class="badge neu">≈ Similar to ${label}</span>`;const up=diff>0,bad=up===higherIsBad;
  return `<span class="badge ${bad?'bad':'good'}">${up?'▲':'▼'} ${Math.abs(diff).toFixed(0)}% ${up?'higher':'lower'} than ${label}</span>`}
 function csv(name,rows){const b=new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
@@ -1840,7 +1841,7 @@ function home(dist){if(isSimple())return homeSimple(dist);
  ${kpi('shield','Recorded crimes',fmt(a.total),`12 months · ${fmt(Math.round(a.total/12))} a month`+(a.yoy!=null?` · YoY ${a.yoy>0?'+':''}${a.yoy}%`:yoyWhy(a)?' · YoY –':''),yoyWhy(a)&&a.yoy==null?YOY_NOTE[yoyWhy(a)]:'Year-on-year compares the latest 12 months with the 12 months before, when available.',spark(mv))}
  ${kpi('people','Per 1,000 residents',a.rate,isAll?'County benchmark':badge(a.rate,S.overview.rate,'county'),'Crimes in 12 months divided by residents (ONS mid-'+S.popYear+'), times 1,000. Busy town centres score higher because visitors are not counted.')}
  ${kpi('check','Charged / resolved',as.toFixed(1)+'%',isAll?`${fmt(a.outcomes[0]+a.outcomes[1])} crimes resolved`:badge(as,cs,'county',false),'Share of crimes excluding anti-social behaviour (which has no outcome) whose latest published outcome is a charge, summons or out-of-court resolution. It counts the latest outcome, including cases still under investigation, so it is not a courtroom conviction rate and recent months read lower.')}
- ${kpi('home','Median house price',price?'£'+fmt(price[0]):'£'+fmt(cp),price?`${badge(price[0],cp,'county',false).replace(/bad|good/,'neu')} ${fmt(price[1])} sales`:'Weighted across districts','Median price of standard residential sales recorded by HM Land Registry, '+PR.from.slice(0,7)+' to '+PR.to.slice(0,7)+'.')}
+ ${kpi('home','Median house price',price?'£'+fmt(price[0]):'£'+fmt(cp),price?`${badge(price[0],cp,'county',false).replace(/class="badge (bad|good)"/,'class="badge neu"')} ${fmt(price[1])} sales`:'Weighted across districts','Median price of standard residential sales recorded by HM Land Registry, '+PR.from.slice(0,7)+' to '+PR.to.slice(0,7)+'.')}
  </div>
  ${asbSplit(a.total,asbOf(a))}
  ${yoyNoteHTML(a)}
@@ -1999,7 +2000,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  <section class="tp" role="tabpanel" id="p-crime" aria-labelledby="t-crime">
   <h2 class="sr-only">Crime</h2>
   <div class="mini">${kpi('shield','Within '+(rMi===0.5?'½':rMi)+' mi',fmt(nearAll.length),busiest?'Most common: '+cn(busiest[0]):'','Crimes recorded within '+rMi+' mile(s) of '+postcode+' over '+wLabel(w)+'.',spark(mv,'#f59e0b'))}
-  ${kpi('people',ad+' rate',dist.rate+' / 1,000',badge(dist.rate,S.overview.rate,'county'),'District crimes per 1,000 residents compared with the county.')}
+  ${kpi('people',ad+' rate',dist.rate+' / 1,000',badge(dist.rate,S.overview.rate,'county'),'District crimes per 1,000 residents compared with the whole ${esc(F.name)} area.')}
   ${kpi('map','LSOA rate','…','Loading neighbourhood rate','Crimes per 1,000 in this Lower Super Output Area (approx). Band is relative to '+F.name+'.')}</div>
   ${w===12?asbSplit(nearAll.length,asbNear(nearAll)):''}
   ${explain('These are police-recorded crimes whose anonymised pin falls within '+(rMi===0.5?'½':rMi)+' mile of '+esc(postcode)+' in '+wLabel(w)+'. Pins are snapped to a public location, so a count is not a precise address tally.')}

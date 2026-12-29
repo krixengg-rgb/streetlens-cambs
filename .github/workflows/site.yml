@@ -177,6 +177,7 @@ jobs:
           # Leave QA screenshots and the build-only points.json out of the deployed site (approved 22 Dec 2026).
           # They stay in git and in the data-store tarballs. Icons/favicons live in public/ and are kept.
           rm -rf _site/shots
+          rm -rf _site/scripts/census_fallback
           find _site -maxdepth 1 -type f -name '*.png' -delete
           find _site/public/data -type f -name 'points.json' -delete
           du -sh _site _site/public/data

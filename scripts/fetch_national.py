@@ -5,7 +5,7 @@ CI checkouts have no raw/ folder, so without this step enrich_lsoa_and_feeds.py 
 build_area_context.py would fail on a fresh runner. Files are only fetched when absent.
 All sources are OGL and keyless.
 """
-import os, sys, urllib.request, zipfile
+import http.client, os, shutil, sys, time, urllib.error, urllib.request, zipfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 RAW = os.path.join(ROOT, "raw")
 UA = {"User-Agent": "StreetLens/1.0 (+https://github.com/krixengg-rgb/streetlens-cambs)"}
@@ -18,15 +18,47 @@ FILES = {
 GREEN = ["sp", "tl", "tf"]  # OS grid squares covering the forces in forces.py
 
 
+FALLBACK = os.path.join(ROOT, "scripts", "census_fallback")
+ATTEMPTS = 6
+
+
 def fetch(url, dest):
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    print("download", url[:100], flush=True)
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=600) as r, open(dest + ".tmp", "wb") as f:
-        f.write(r.read())
-    if os.path.getsize(dest + ".tmp") < 1000:
-        raise SystemExit(f"too small: {url}")
-    os.replace(dest + ".tmp", dest)
+    tmp = dest + ".tmp"
+    last = None
+    for attempt in range(1, ATTEMPTS + 1):
+        print("download", url[:100], "" if attempt == 1 else f"(attempt {attempt}/{ATTEMPTS})", flush=True)
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=180) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f)
+            if os.path.getsize(tmp) < 1000:
+                raise OSError(f"too small: {url}")
+            if dest.endswith(".zip"):
+                with zipfile.ZipFile(tmp) as z:
+                    bad = z.testzip()
+                    if bad:
+                        raise zipfile.BadZipFile(f"corrupt member {bad}: {url}")
+            os.replace(tmp, dest)
+            return
+        except (OSError, http.client.HTTPException, zipfile.BadZipFile, EOFError) as e:
+            last = e
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            backup = os.path.join(FALLBACK, os.path.basename(dest)) if os.path.basename(os.path.dirname(dest)) == "census" else None
+            if attempt < ATTEMPTS:
+                delay = 5 * 2 ** (attempt - 1)
+                print(f"download failed ({attempt}/{ATTEMPTS}): {e!r}; retrying in {delay}s", flush=True)
+                time.sleep(delay)
+    if os.path.exists(dest) and os.path.getsize(dest) >= 1000:
+        print(f"::warning::download failed for {url}: {last!r}; using existing {dest}", flush=True)
+        return
+    if backup and os.path.exists(backup):
+        shutil.copyfile(backup, tmp)
+        os.replace(tmp, dest)
+        print(f"::warning::download failed for {url}: {last!r}; using saved Census 2021 copy {os.path.relpath(backup, ROOT)}", flush=True)
+        return
+    raise SystemExit(f"download failed after {ATTEMPTS} attempts: {url}: {last!r}")
 
 
 def main():
