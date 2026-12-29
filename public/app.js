@@ -230,6 +230,7 @@ function badge(v,ref,label,higherIsBad=true,unit=''){if(ref==null||v==null||isNa
 function csv(name,rows){const b=new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
 window._csv={};const csvBtn=(id,rows,what)=>{window._csv[id]=rows;return `<button class="btn ghost" aria-label="Download ${what} as a CSV file" data-tip="Download ${what} as a CSV file for Excel or Google Sheets." onclick="csv('${id}.csv',_csv['${id}'])">${ic('dl',18)} CSV</button>`};
 function hav(a,b,c,d){const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function havIn(la,lo,p,mi){const dy=mi/68.9+0.0005;if(p[0]<la-dy||p[0]>la+dy)return false;const dx=dy/Math.max(0.2,Math.cos(la*Math.PI/180));if(p[1]<lo-dx||p[1]>lo+dx)return false;return hav(la,lo,p[0],p[1])<=mi}
 const nearest=(arr,la,lo,n)=>arr.map(p=>Object.assign([...p],{d:hav(la,lo,p[0],p[1])})).sort((a,b)=>a.d-b.d).slice(0,n);
 const solveOf=a=>{const t=a.outcomes.reduce((x,y)=>x+y,0)-a.outcomes[6];return t?(a.outcomes[0]+a.outcomes[1])/t*100:0};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -316,7 +317,7 @@ async function loadPointsNear(la,lo,rMi){
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>meta.tiles.some(([i,j])=>i+'_'+j===k));
   const chunks=await Promise.all(files.map(k=>fetch(dpath('tiles/'+k+'.json')).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  const out=[]; for(const arr of chunks) for(const p of arr){if(hav(la,lo,p[0],p[1])<=rMi) out.push(p)}
+  const out=[]; for(const arr of chunks) for(const p of arr){if(havIn(la,lo,p,rMi)) out.push(p)}
   return out}
 
 async function loadPointsInBBox(minLa,maxLa,minLo,maxLo){
@@ -350,7 +351,7 @@ async function loadPrevPointsNear(la,lo,rMi){
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>(meta.tiles||[]).some(([ti,tj])=>ti+'_'+tj===k));
   const chunks=await Promise.all(files.map(k=>fetch(dpath('prev_tiles/'+k+'.json')).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  const out=[]; for(const arr of chunks) for(const p of arr){if(hav(la,lo,p[0],p[1])<=rMi) out.push(p)}
+  const out=[]; for(const arr of chunks) for(const p of arr){if(havIn(la,lo,p,rMi)) out.push(p)}
   return {pts:out, months:meta.months||[]};
 }
 async function fetchJSON(url, fallback, tries=3){
@@ -926,7 +927,7 @@ function outTable(oc,id){const t=oc.reduce((a,b)=>a+b,0)||1;
  <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:4px 0 10px" role="img" aria-label="Outcome shares">${oc.map((v,i)=>`<i style="width:${v/t*100}%;background:${OCOL[i]}"></i>`).join('')}</div>
  <table><thead><tr><th scope="col">Outcome</th><th class="n" scope="col">Crimes</th><th class="n" scope="col">Share</th></tr></thead><tbody>${S.outcomeBuckets.map((b,i)=>`<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${OCOL[i]};margin-right:8px"></span>${b}</td><td class="n">${fmt(oc[i])}</td><td class="n">${(oc[i]/t*100).toFixed(1)}%</td></tr>`).join('')}</tbody></table>`}
 const SSOB=['Arrest','Summons / charged','Out-of-court resolution','No further action','Other'];
-function ssNear(SS,la,lo,rMi,w){return SS.filter(p=>hav(la,lo,p[0],p[1])<=rMi&&(w==null||p[2]>=S.months.length-w))}
+function ssNear(SS,la,lo,rMi,w){return SS.filter(p=>havIn(la,lo,p,rMi)&&(w==null||p[2]>=S.months.length-w))}
 function ssGap(all){if((!all||!all.length)&&F.ssNone)return `<p class="muted"><strong>Note:</strong> police.uk has no stop and search records from ${esc(F.police)}, so none are shown. That is a gap in publishing, not an absence of stops.</p>`;
  if(!all||!all.length)return S.stopsNoLocation?`<p class="muted"><strong>Note:</strong> ${esc(F.police)} publishes its stop and search records to police.uk without a location (${fmt(S.stopsNoLocation)} force-wide in the last 12 months), so none can be counted near a postcode. That is how the data is published, not an absence of stops.</p>`:F.ssLast?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(F.ssLast)}, so none is shown for ${mname(S.months[0])} – ${mname(S.months.at(-1))}. That is a gap in publishing, not an absence of stops.</p>`:''; let mx=-1; for(const p of all)if(p[2]>mx)mx=p[2]; return mx<S.months.length-1?`<p class="muted"><strong>Note:</strong> police.uk has no stop and search data from ${esc(F.police)} after ${mname(S.months[mx])}, so later months show none. That is a gap in publishing, not a fall in stops.</p>`:''}
 function ssBlock(nearSS,w,all){const months=wMonths(w||12); const mon=months.map(()=>0), oc=[0,0,0,0,0], off=S.months.length-months.length;
@@ -1705,20 +1706,17 @@ async function dashboardSimple(raw){
   nav(slug(dist.name));
   const rMi=getR(), period=`${mname(S.months[0])} – ${mname(S.months.at(-1))}`;
   setMeta(`${postcode} · ${ad} — StreetLens`,`A short look at recorded crime within ${rMi===0.5?'½':rMi} mile of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}).`,location.origin+location.pathname+pcUrl(postcode));
-  const [nearLoaded,GP,SC,lr]=await Promise.all([
-    loadPointsNear(la,lo,rMi),
-    lj('gp').catch(()=>[]),
-    lj('schools').catch(()=>[]),
-    lj('lsoa_rates').catch(()=>null)
-  ]);
+  /* v89: GP, schools and neighbourhood rates start loading once the headline figures are on the page. */
+  let gpP,scP,lrP;
+  const startSimpleExtras=()=>{if(!gpP){gpP=lj('gp').catch(()=>[]);scP=lj('schools').catch(()=>[]);lrP=lj('lsoa_rates').catch(()=>null)}};
+  const nearLoaded=await loadPointsNear(la,lo,rMi);
   if(gen!==_routeGen)return;
   const nearAll=nearLoaded.filter(p=>inWindow(p,12));
   const cats=S.categories.map(c=>c.id);
   const by={}; nearAll.forEach(p=>{by[cats[p[2]]]=(by[cats[p[2]]]||0)+1});
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  const gps=nearest(GP,la,lo,1)[0], scs=nearest(SC,la,lo,1)[0];
   const code=(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'';
-  const row=lr&&lr.lsoa&&lr.lsoa[code];
+  let gps=null, scs=null, row=null;
   const band=row&&row.band?bandWord(row.band):'–';
   const bandTip=row&&row.rate!=null?`${row.rate} recorded crimes per 1,000 residents in this neighbourhood (approximate).`:'The neighbourhood rate is still loading or could not be matched.';
   app.innerHTML=`<div class="wrap simple-view simple-pc">
@@ -1730,7 +1728,7 @@ async function dashboardSimple(raw){
     <p class="simple-geo"><button type="button" class="chip" id="geo" data-tip="Use your device location to find the nearest postcode in ${esc(forcesList())}. Your location is sent only to postcodes.io for that lookup and is not stored.">${ic('loc',18)} Use my location</button> <span class="err" id="serr" role="alert"></span></p>
     <div class="kpis">
       ${kpi('shield','Recorded crimes within '+(rMi===0.5?'½':rMi)+' mile',fmt(nearAll.length),'Last 12 months')}
-      ${kpi('map','Neighbourhood band',bandPill(row&&row.band),row&&row.rate!=null?(`${row.rate} per 1,000 residents`):'Approximate band for this neighbourhood')}
+      <div id="s-band" style="display:contents">${kpi('map','Neighbourhood band',bandPill(null),'Approximate band for this neighbourhood')}</div>
     </div>
     ${asbSplit(nearAll.length,asbNear(nearAll))}
     <p class="explain">The neighbourhood band is Low, Average or High among ${FNAME()} neighbourhoods. It is an approximate recorded-crime rate, not a safety score — town centres often look higher because visitors are not counted as residents.${hiNote(row)}${dist.name==='City of London'?smallPop(dist):''}</p>
@@ -1744,8 +1742,8 @@ async function dashboardSimple(raw){
     </div>
     <div class="card" id="about-strip"><h2>About the area</h2>
       <ul class="simple-strip">
-        <li><b>Nearest GP</b> ${gps?`${esc(gps[2])} · ${gps.d.toFixed(1)} mi`:'Not found nearby'}</li>
-        <li><b>Nearest school</b> ${scs?`${esc(scs[2])} · ${scs.d.toFixed(1)} mi`:'Not found nearby'}</li>
+        <li><b>Nearest GP</b> <span id="s-gp">Looking up…</span></li>
+        <li><b>Nearest school</b> <span id="s-school">Looking up…</span></li>
         <li><b>Flood risk</b> <span id="s-flood">Looking up…</span></li>
         <li><b>Broadband</b> <span id="s-bb">Looking up…</span></li>
       </ul>
@@ -1756,12 +1754,26 @@ async function dashboardSimple(raw){
   </div>`;
   wireSeeDetails();
   maybeHint();
+  startSimpleExtras();
   const geo=$('#geo'); if(geo) geo.onclick=useMyLocation;
   document.querySelectorAll('.rbtn[data-r]').forEach(b=>b.onclick=()=>{setR(parseFloat(b.dataset.r));dashboardSimple(postcode)});
   const u=new URL(location.href);u.search=pcUrl(postcode);history.replaceState(null,'',u);
   loadNeighbourhoodSimple(la,lo,$('#nbhood'));borderNote(la,lo,dist,$('#bordernote'));
   const prevP=loadPrevPointsNear(la,lo,rMi);
-  wireMore(()=>moreTextPostcode({la,lo,postcode,rMi,nearAll,cats,by,row,dist,prevPromise:prevP,SC,gen}));
+  let SC=[];
+  wireMore(async()=>{const [lr,sc]=await Promise.all([lrP,scP]);row=lr&&lr.lsoa&&lr.lsoa[code];SC=sc||[];return moreTextPostcode({la,lo,postcode,rMi,nearAll,cats,by,row,dist,prevPromise:prevP,SC,gen})});
+  (async()=>{
+    const [GP,SCa,lr]=await Promise.all([gpP,scP,lrP]);
+    if(gen!==_routeGen)return;
+    SC=SCa||[];
+    gps=nearest(GP||[],la,lo,1)[0]; scs=nearest(SC,la,lo,1)[0];
+    row=lr&&lr.lsoa&&lr.lsoa[code];
+    const g=$('#s-gp'); if(g) g.textContent=gps?`${gps[2]} · ${gps.d.toFixed(1)} mi`:'Not found nearby';
+    const sc=$('#s-school'); if(sc) sc.textContent=scs?`${scs[2]} · ${scs.d.toFixed(1)} mi`:'Not found nearby';
+    const bd=$('#s-band'); if(bd) bd.innerHTML=kpi('map','Neighbourhood band',bandPill(row&&row.band),row&&row.rate!=null?(`${row.rate} per 1,000 residents`):'Approximate band for this neighbourhood');
+    const ex=document.querySelector('.simple-pc p.explain');
+    if(ex&&hiNote(row)&&!ex.textContent.includes('far above typical')) ex.insertAdjacentHTML('beforeend',hiNote(row));
+  })();
   (async()=>{
     try{
       const prev=await prevP;
@@ -1922,8 +1934,9 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  let _mapRes;const mapReady=new Promise(r=>{_mapRes=r;setTimeout(r,3500)});
  setMeta(`${postcode} · ${ad} — StreetLens`,`Crime, outcomes, schools and homes within ${rMi===0.5?'½':rMi} mile${rMi===1?'':'s'} of ${postcode} (${R.admin_ward?R.admin_ward+', ':''}${ad}), ${wLabel(w)}.`,location.origin+location.pathname+pcUrl(postcode));
  /* Stage Q: let the first map frame have the bandwidth before the crime points download (up to 1.5 s). */
+ const nearP=loadPointsNear(la,lo,rMi);
  if(early){const E0=await early;if(E0)await Promise.race([E0.ready,new Promise(r=>setTimeout(r,1500))])}
- const [nearLoaded]=await Promise.all([loadPointsNear(la,lo,rMi)]);
+ const [nearLoaded]=await Promise.all([nearP]);
  let GP=[],DE=[],SC=[],ST=[],RA=[],SS=[],GS=[],HS=null,CO=null;
  const nearAll=nearLoaded.filter(p=>inWindow(p,w));
  const cats=S.categories.map(c=>c.id);let tf=getTypeFilter();
@@ -1932,7 +1945,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  const nonAsb=nearAll.length-oc[6],pos=oc[0]+oc[1],solve=nonAsb?pos/nonAsb*100:null,cs=solveOf(S.overview),ds=solveOf(dist);
  let nearSS=[],ssN=0; const sector=postcode.slice(0,-2).trim(),sp=PR.sectors[sector],dp=PR.districts[dist.code];
  let st500='…',rails=[],gps=[],des=[],scs=[],busN=[],parks=[];
- const n250=(lat,lon)=>nearAll.filter(c=>hav(lat,lon,c[0],c[1])<=0.1553).length;
+ const n250=(lat,lon)=>nearAll.filter(c=>havIn(lat,lon,c,0.1553)).length;
  const busiest=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],mv=wm.map(m=>mon[m]||0);
  let nearSpots=[],nearCO=[],nearProv=[],provRow=null,coRow={n:0,fatal:0,serious:0,slight:0,cas:0};
  let extrasApplied=false, buildExtraLayers=null;
@@ -2157,7 +2170,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
  const pinI=(k,s=28)=>L.divIcon({className:'',html:`<div class="pin" style="width:${s}px;height:${s}px;background:${LAYERS[k].c}">${ic(LAYERS[k].i,s*.55|0)}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
  const crimeL=clus(LAYERS.crimes.c);near.forEach(p=>crimeL.addLayer(L.circleMarker([p[0],p[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95}).bindPopup(()=>`<b>${cn(cats[p[2]])}</b><br>${mname(S.months[p[3]])}<br><i>${S.outcomeBuckets[p[4]]}</i><br>${svLink(p[0],p[1],{approx:true})}`)));
- const within=(arr,mi)=>arr.filter(p=>hav(la,lo,p[0],p[1])<=mi);
+ const within=(arr,mi)=>arr.filter(p=>havIn(la,lo,p,mi));
  const grp=(arr,k,pop,mi=5)=>{const g=clus(LAYERS[k].c);within(arr,mi).forEach(p=>g.addLayer(L.marker([p[0],p[1]],{icon:pinI(k),title:p[2]}).bindPopup(pop(p))));return g};
  const ML={crimes:crimeL,heat:L.layerGroup()};
  let extrasReady=false;
@@ -2204,7 +2217,7 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register(new URL('sw.js
 
 /* ---------- 3D map (MapLibre GL + OpenFreeMap vector tiles, keyless) ---------- */
 var m3=null,_mlp=null;
-function within0(arr,la,lo,mi){return arr.filter(p=>hav(la,lo,p[0],p[1])<=mi)}
+function within0(arr,la,lo,mi){return arr.filter(p=>havIn(la,lo,p,mi))}
 const is3d=()=>$('#mode3d')&&$('#mode3d').getAttribute('aria-pressed')==='true';
 function loadMl(){return _mlp||(_mlp=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';document.head.appendChild(l);
  const s=document.createElement('script');s.src='https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)}))}

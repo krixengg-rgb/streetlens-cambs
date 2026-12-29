@@ -358,3 +358,6 @@ a[href^="mailto:"]{overflow-wrap:anywhere}
 
 .pubgap{max-width:1140px;margin:12px 20px 0;padding:10px 16px}
 @media(min-width:1220px){.pubgap{margin:12px auto 0}}
+
+/* v89: comparison badges in the narrow postcode summary cards wrap instead of spilling over the next card */
+.mini .kpi .sub .badge{white-space:normal;max-width:100%;text-align:left}
