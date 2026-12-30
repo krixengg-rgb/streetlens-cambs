@@ -370,3 +370,26 @@ a[href^="mailto:"]{overflow-wrap:anywhere}
  .funnel-step{width:max(var(--w),min(100%,190px));padding:8px 10px;flex-wrap:wrap;gap:4px 12px}
  .funnel-step>span{min-width:0;overflow-wrap:anywhere}
 }
+
+/* v91: details of crimes recorded at the same snap point */
+.mapbox .snap-obscured{visibility:hidden}
+.snap-pop{position:relative;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.snap-pop.snap-open{max-width:calc(100vw - 100px)}
+.snap-pop.snap-wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px 12px;align-items:start}
+.snap-wide .snap-summary{grid-column:1;grid-row:1}
+.snap-wide .snap-toggle{grid-column:1;grid-row:2;margin-top:0;position:static}
+.snap-wide .snap-body{grid-column:2;grid-row:1/span 2;margin-top:0}
+.snap-toggle,.snap-pages button,.snap-view{font:inherit;color:inherit;background:#fff;border:1px solid #94a3b8;border-radius:8px;padding:5px 8px;min-height:36px;cursor:pointer}
+.snap-toggle{display:block;width:100%;margin-top:6px;font-weight:600;text-align:left}
+.snap-pop.snap-open .snap-toggle{position:sticky;top:0;z-index:2}
+.snap-body{position:relative;max-height:220px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;margin-top:8px;border:1px solid #cbd5e1;border-radius:8px;padding:4px 8px}
+.snap-body [hidden]{display:none}
+.snap-views{display:flex;gap:4px;margin:3px 0 5px}
+.snap-view{flex:1;font-size:12px;padding:4px}
+.snap-view[aria-pressed=true]{background:#14213d;color:#fff;border-color:#14213d}
+.snap-body ul,.snap-body ol{margin:0;padding:0;list-style:none}
+.snap-body li{padding:4px 0;border-bottom:1px solid #e2e8f0;line-height:1.35}
+.snap-records li span,.snap-order{display:block;font-size:12.5px;color:#475569}
+.snap-pages{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:4px 0;font-size:12px}
+.snap-pages button:disabled{opacity:.45;cursor:default}
+.snap-pop :focus-visible{outline:2px solid #0f766e;outline-offset:1px}

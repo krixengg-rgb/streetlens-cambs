@@ -1534,15 +1534,95 @@ function guardTargets(m){
  m.on('moveend zoomend layeradd resize',run);setTimeout(run,1200);setTimeout(run,3000);
 }
 function simpleCluster(){return L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:30,iconCreateFunction:g=>{let n=0;g.getAllChildMarkers().forEach(m=>n+=(m.options&&m.options._n)||1);const s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${LAYERS.crimes.c}">${n}</div>`,iconSize:[s,s]})}})}
+let _SnapBubble=null;
+function snapBubbleMarker(p,n){
+ if(!_SnapBubble)_SnapBubble=L.Marker.extend({_initIcon:function(){
+  if(!this._snapIcon){this._snapIcon=true;const n=this.options._n,s=n<10?44:n<100?48:54;
+   this.options.icon=L.divIcon({className:'',html:'<div class="cl" style="width:'+s+'px;height:'+s+'px;background:'+LAYERS.crimes.c+'">'+n+'</div>',iconSize:[s,s],popupAnchor:[0,-s/2]});}
+  L.Marker.prototype._initIcon.call(this);if(this._icon)this._icon.setAttribute('aria-label',fmt(this.options._n)+' recorded crimes here');}});
+ return new _SnapBubble([p[0],p[1]],{_n:n});
+}
+function crimeSnapPopup(m,pts,cats,withOut){
+ const n=pts.length,p0=pts[0],tc={};let mxM=-1;
+ for(let i=0;i<n;i++){const x=pts[i];tc[x[2]]=(tc[x[2]]||0)+1;if(x[3]>mxM)mxM=x[3]}
+ const rows=Object.entries(tc).sort((a,b)=>b[1]-a[1]);
+ const top=rows.slice(0,4).map(([ci,cnt])=>cn(cats[ci])+': '+fmt(cnt)).join('<br>');
+ const rest=rows.length>4?'<br><span class="muted">+ '+(rows.length-4)+' other type'+(rows.length-4===1?'':'s')+'</span>':'';
+ const box=document.createElement('div');box.className='snap-pop';box.tabIndex=-1;
+ const summary=document.createElement('div');summary.className='snap-summary';
+ summary.innerHTML='<b>'+fmt(n)+' recorded crimes here</b><br>'+top+rest+'<br><i>Latest: '+mname(S.months[mxM])+'</i><br>'+svLink(p0[0],p0[1],{approx:true});
+ const mp=m._map||map,sz=mp&&mp.getSize?mp.getSize():null;
+ if(sz){box.style.maxHeight=Math.max(160,sz.y-90)+'px';}
+ L.DomEvent.disableScrollPropagation(box);L.DomEvent.disableClickPropagation(box);
+ ['wheel','mousewheel','DOMMouseScroll','touchstart','touchmove','touchend','pointerdown','mousedown','dblclick'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
+ ['keydown','keypress','keyup'].forEach(t=>box.addEventListener(t,e=>{if(e.key!=='Escape')e.stopPropagation()}));
+ const btn=document.createElement('button');btn.type='button';btn.className='snap-toggle';btn.textContent='Show all types and individual crimes';btn.setAttribute('aria-expanded','false');
+ const body=document.createElement('div');body.className='snap-body';body.hidden=true;body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-label','All crime types and individual records');
+ const uid='snap-'+(++_snapSeq);body.id=uid;btn.setAttribute('aria-controls',uid);
+ box.append(summary,btn,body);
+ const wide=!!(sz&&sz.x>=500);
+ const refresh=()=>{const pop=m.getPopup();if(pop&&pop._map){
+  const open=!body.hidden;
+  pop.options.maxWidth=wide&&open?Math.min(440,sz.x-70):Math.min(300,sz?sz.x-60:300);
+  box.style.width=open?pop.options.maxWidth+'px':'';
+  box.classList.toggle('snap-wide',wide&&open);
+  pop._updatePosition();pop._updateLayout();pop._updatePosition();pop._adjustPan();
+  snapPopupControls(pop);
+ }};
+ let built=false,page=0,ordered=null,view='records';const per=50;
+ const render=()=>{
+  const pages=Math.ceil(n/per),from=page*per,to=Math.min(n,from+per);
+  body.querySelector('.snap-types').hidden=view!=='types';
+  body.querySelector('.snap-record-view').hidden=view!=='records';
+  body.querySelectorAll('.snap-view').forEach(v=>v.setAttribute('aria-pressed',String(v.dataset.view===view)));
+  let h='';if(view==='records')for(let i=from;i<to;i++){const x=ordered[i];h+='<li><b>'+esc(cn(cats[x[2]]))+'</b><span>'+esc(mname(S.months[x[3]]))+(withOut?' · '+esc(S.outcomeBuckets[x[4]]):'')+'</span></li>';}
+  body.querySelector('.snap-records').innerHTML=h;
+  if(pages>1){body.querySelector('.snap-range').textContent=fmt(from+1)+'–'+fmt(to)+' of '+fmt(n);
+   body.querySelector('.snap-prev').disabled=page===0;body.querySelector('.snap-next').disabled=page===pages-1;}
+ };
+ btn.onclick=()=>{
+  const open=body.hidden;
+  if(open&&!built){built=true;ordered=pts.slice().sort((a,b)=>b[3]-a[3]);
+   body.innerHTML='<div class="snap-views"><button type="button" class="snap-view" data-view="records">Individual crimes</button><button type="button" class="snap-view" data-view="types">All crime types</button></div>'+
+    '<ul class="snap-types" aria-label="All crime types">'+rows.map(([ci,cnt])=>'<li>'+esc(cn(cats[ci]))+': '+fmt(cnt)+'</li>').join('')+'</ul>'+
+    '<div class="snap-record-view">'+(n>per?'<div class="snap-pages"><button type="button" class="snap-prev">Previous</button><span class="snap-range" aria-live="polite"></span><button type="button" class="snap-next">Next</button></div>':'')+
+    '<div class="snap-order">Newest first</div><ol class="snap-records" aria-label="Individual crimes, newest first"></ol></div>';
+   body.querySelectorAll('.snap-view').forEach(v=>v.onclick=()=>{view=v.dataset.view;render();body.scrollTop=0;});
+   render();
+   if(n>per){[body.querySelector('.snap-prev'),body.querySelector('.snap-next')].forEach((b,k)=>b.onclick=()=>{
+     page=Math.max(0,Math.min(Math.ceil(n/per)-1,page+(k?1:-1)));render();body.scrollTop=0;
+     if(b.disabled)body.focus({preventScroll:true});
+   });}
+  }
+  body.hidden=!open;btn.setAttribute('aria-expanded',String(open));
+  btn.textContent=open?'Hide crime details':'Show all types and individual crimes';
+  box.classList.toggle('snap-open',open);
+  if(sz){const avail=Math.max(120,sz.y-150);body.style.maxHeight=Math.max(120,wide?avail:Math.round((sz.y-90)-105))+'px';}
+  box.scrollTop=0;refresh();
+  if(open&&!wide){box.scrollTop=Math.max(0,btn.offsetTop-box.offsetTop);}
+ };
+ return box;
+}
+function snapPopupControls(pop){
+ const mp=pop._map;if(!mp)return;
+ const host=mp.getContainer().parentElement;if(!host)return;
+ host.querySelectorAll('.snap-obscured').forEach(e=>e.classList.remove('snap-obscured'));
+ const el=pop.getElement();if(!el)return;
+ const r=el.getBoundingClientRect();
+ host.querySelectorAll('.mapctl button,.legend,.leaflet-control-zoom').forEach(e=>{const q=e.getBoundingClientRect();
+  if(q.width&&q.height&&!(q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom))e.classList.add('snap-obscured');});
+}
+let _snapSeq=0;
 function addCrimeSnapMarkers(group,arr,cats,withOut){const byLoc=new Map();for(let i=0;i<arr.length;i++){const p=arr[i],k=p[0]+','+p[1];let g=byLoc.get(k);if(!g){g=[];byLoc.set(k,g)}g.push(p)}
  const ms=[];byLoc.forEach(pts=>{const p0=pts[0],n=pts.length;
-  const m=L.circleMarker([p0[0],p0[1]],{radius:n===1?6:n>=50?9:n>=10?7.5:6.5,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95,_n:n});
-  if(n===1){m.bindPopup(()=>`<b>${cn(cats[p0[2]])}</b><br>${mname(S.months[p0[3]])}${withOut?'<br><i>'+S.outcomeBuckets[p0[4]]+'</i>':''}<br>${svLink(p0[0],p0[1],{approx:true})}`)}
-  else{m.bindPopup(()=>{const tc={};let mxM=-1;for(let i=0;i<n;i++){const x=pts[i];tc[x[2]]=(tc[x[2]]||0)+1;if(x[3]>mxM)mxM=x[3]}
-   const rows=Object.entries(tc).sort((a,b)=>b[1]-a[1]);
-   const top=rows.slice(0,4).map(([ci,cnt])=>`${cn(cats[ci])}: ${fmt(cnt)}`).join('<br>');
-   const rest=rows.length>4?`<br><span class="muted">+ ${rows.length-4} other type${rows.length-4===1?'':'s'}</span>`:'';
-   return `<b>${fmt(n)} recorded crimes here</b><br>${top}${rest}<br><i>Latest: ${mname(S.months[mxM])}</i><br>${svLink(p0[0],p0[1],{approx:true})}`})}
+  const m=n===1?L.circleMarker([p0[0],p0[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95,_n:n}):snapBubbleMarker(p0,n);
+  if(n===1){m.bindPopup(()=>'<b>'+cn(cats[p0[2]])+'</b><br>'+mname(S.months[p0[3]])+(withOut?'<br><i>'+S.outcomeBuckets[p0[4]]+'</i>':'')+'<br>'+svLink(p0[0],p0[1],{approx:true}))}
+  else{m.bindPopup(()=>crimeSnapPopup(m,pts,cats,withOut),{className:'snap-popup'});
+   m.on('popupopen',e=>{const el=e.popup.getElement();if(el&&!el._snapGuard){el._snapGuard=true;L.DomEvent.disableScrollPropagation(el);L.DomEvent.disableClickPropagation(el);}
+    const pp=e.popup,update=()=>snapPopupControls(pp);pp._map.on('move zoomend',update);
+    pp.once('remove',()=>{if(mpCleanup){mpCleanup.off('move zoomend',update);mpCleanup.getContainer().parentElement?.querySelectorAll('.snap-obscured').forEach(x=>x.classList.remove('snap-obscured'));}});
+    var mpCleanup=pp._map;
+    update();});}
   ms.push(m)});
  group.addLayers(ms)}
 function osmLayer(){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})}
