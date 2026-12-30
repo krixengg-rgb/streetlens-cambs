@@ -232,7 +232,10 @@ function csv(name,rows){const b=new Blob([rows.map(r=>r.map(v=>`"${String(v).rep
 window._csv={};const csvBtn=(id,rows,what)=>{window._csv[id]=rows;return `<button class="btn ghost" aria-label="Download ${what} as a CSV file" data-tip="Download ${what} as a CSV file for Excel or Google Sheets." onclick="csv('${id}.csv',_csv['${id}'])">${ic('dl',18)} CSV</button>`};
 function hav(a,b,c,d){const R=3958.8,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function havIn(la,lo,p,mi){const dy=mi/68.9+0.0005;if(p[0]<la-dy||p[0]>la+dy)return false;const dx=dy/Math.max(0.2,Math.cos(la*Math.PI/180));if(p[1]<lo-dx||p[1]>lo+dx)return false;return hav(la,lo,p[0],p[1])<=mi}
-const nearest=(arr,la,lo,n)=>arr.map(p=>Object.assign([...p],{d:hav(la,lo,p[0],p[1])})).sort((a,b)=>a.d-b.d).slice(0,n);
+function nearest(arr,la,lo,n){if(!arr||!arr.length||n<=0)return [];const cos=Math.max(0.2,Math.cos(la*Math.PI/180)),top=[];let mx=Infinity,dy=Infinity,dx=Infinity;
+ for(let i=0;i<arr.length;i++){const p=arr[i];if(mx<Infinity&&(Math.abs(p[0]-la)>dy||Math.abs(p[1]-lo)>dx))continue;
+  const d=hav(la,lo,p[0],p[1]);if(top.length<n||d<mx){const it=Object.assign([...p],{d});let k=top.length;while(k>0&&top[k-1].d>d)k--;top.splice(k,0,it);if(top.length>n)top.pop();if(top.length===n){mx=top[n-1].d;dy=mx/68.5+0.0005;dx=dy/cos}}}
+ return top}
 const solveOf=a=>{const t=a.outcomes.reduce((x,y)=>x+y,0)-a.outcomes[6];return t?(a.outcomes[0]+a.outcomes[1])/t*100:0};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -318,7 +321,8 @@ async function loadPointsNear(la,lo,rMi){
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>meta.tiles.some(([i,j])=>i+'_'+j===k));
   const chunks=await Promise.all(files.map(k=>fetch(dpath('tiles/'+k+'.json')).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  const out=[]; for(const arr of chunks) for(const p of arr){if(havIn(la,lo,p,rMi)) out.push(p)}
+  const dy=rMi/68.9+0.0005, dx=dy/Math.max(0.2,Math.cos(la*Math.PI/180)), la0=la-dy, la1=la+dy, lo0=lo-dx, lo1=lo+dx;
+  const out=[]; for(const arr of chunks) for(let i=0;i<arr.length;i++){const p=arr[i];if(p[0]>=la0&&p[0]<=la1&&p[1]>=lo0&&p[1]<=lo1&&hav(la,lo,p[0],p[1])<=rMi) out.push(p)}
   return out}
 
 async function loadPointsInBBox(minLa,maxLa,minLo,maxLo){
@@ -352,7 +356,8 @@ async function loadPrevPointsNear(la,lo,rMi){
   for(let i=i0;i<=i1;i++) for(let j=j0;j<=j1;j++) want.add(i+'_'+j);
   const files=[...want].filter(k=>(meta.tiles||[]).some(([ti,tj])=>ti+'_'+tj===k));
   const chunks=await Promise.all(files.map(k=>fetch(dpath('prev_tiles/'+k+'.json')).then(r=>r.ok?r.json():[]).catch(()=>[])));
-  const out=[]; for(const arr of chunks) for(const p of arr){if(havIn(la,lo,p,rMi)) out.push(p)}
+  const dy=rMi/68.9+0.0005, dx=dy/Math.max(0.2,Math.cos(la*Math.PI/180)), la0=la-dy, la1=la+dy, lo0=lo-dx, lo1=lo+dx;
+  const out=[]; for(const arr of chunks) for(let i=0;i<arr.length;i++){const p=arr[i];if(p[0]>=la0&&p[0]<=la1&&p[1]>=lo0&&p[1]<=lo1&&hav(la,lo,p[0],p[1])<=rMi) out.push(p)}
   return {pts:out, months:meta.months||[]};
 }
 async function fetchJSON(url, fallback, tries=3){
@@ -446,13 +451,21 @@ function preloadTiles(la,lo,z){try{const n=2**z,x=(lo+180)/360*n,r=la*Math.PI/18
 
 /* Stage Q: start the 2D map inside the loading skeleton as soon as the postcode is known; the dashboard adopts the same map (same tiles) when its data is ready. */
 function earlyMap(la,lo,z){const box=document.querySelector('.dash .mapbox');if(!box)return null;const el=document.createElement('div');el.style.cssText='position:absolute;inset:0';box.appendChild(el);
- return ensureLeaflet().then(()=>{const m=L.map(el,{zoomControl:true}).setView([la,lo],z);let res;const ready=new Promise(r=>res=r);
+ ensureLeaflet().catch(()=>{});
+ return ensureLeafletCore().then(()=>{const m=L.map(el,{zoomControl:true}).setView([la,lo],z);let res;const ready=new Promise(r=>res=r);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>res()).addTo(m);return {m,el,ready,adopted:false}}).catch(()=>null)}
+function ensureLeafletCore(){
+  if(window.L)return Promise.resolve();
+  return window._llc||(window._llc=(async()=>{
+    const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);
+    const s1=document.createElement('script');s1.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';document.body.appendChild(s1);await loadAsset(s1);
+  })());
+}
 function ensureLeaflet(){
   if(window.L&&window.L.markerClusterGroup)return Promise.resolve();
   return window._ll||(window._ll=(async()=>{
-    ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css'].forEach(h=>{const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.appendChild(l)});
-    const s1=document.createElement('script');s1.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';document.body.appendChild(s1);await loadAsset(s1);
+    const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';document.head.appendChild(l);
+    await ensureLeafletCore();
     const s2=document.createElement('script');s2.src='https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';document.body.appendChild(s2);await loadAsset(s2);
   })());
 }
@@ -536,8 +549,8 @@ function hotspotCard(spots, opts){
 function provNear(C,la,lo,rMi){
   const pv=C&&C.prov; if(!pv||!pv.points||!pv.meta) return null;
   const mx=(pv.meta.months||[1,6])[1], py=pv.meta.compareYear;
-  const pts=pv.points.filter(p=>hav(la,lo,p[0],p[1])<=rMi);
-  const prev=(C.points||[]).filter(p=>p[3]===py&&p[6]>=1&&p[6]<=mx&&hav(la,lo,p[0],p[1])<=rMi);
+  const pts=pv.points.filter(p=>havIn(la,lo,p,rMi));
+  const prev=(C.points||[]).filter(p=>p[3]===py&&p[6]>=1&&p[6]<=mx&&havIn(la,lo,p,rMi));
   return {n:pts.length,fatal:pts.filter(p=>p[2]===1).length,serious:pts.filter(p=>p[2]===2).length,cas:pts.reduce((s,p)=>s+(p[3]||0),0),prevN:prev.length,prevFatal:prev.filter(p=>p[2]===1).length,pts};
 }
 function provRowFor(C,a,isAll){
@@ -1520,7 +1533,18 @@ function guardTargets(m){
   })},350)};
  m.on('moveend zoomend layeradd resize',run);setTimeout(run,1200);setTimeout(run,3000);
 }
-function simpleCluster(){return L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${LAYERS.crimes.c}">${n}</div>`,iconSize:[s,s]})}})}
+function simpleCluster(){return L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:30,iconCreateFunction:g=>{let n=0;g.getAllChildMarkers().forEach(m=>n+=(m.options&&m.options._n)||1);const s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${LAYERS.crimes.c}">${n}</div>`,iconSize:[s,s]})}})}
+function addCrimeSnapMarkers(group,arr,cats,withOut){const byLoc=new Map();for(let i=0;i<arr.length;i++){const p=arr[i],k=p[0]+','+p[1];let g=byLoc.get(k);if(!g){g=[];byLoc.set(k,g)}g.push(p)}
+ const ms=[];byLoc.forEach(pts=>{const p0=pts[0],n=pts.length;
+  const m=L.circleMarker([p0[0],p0[1]],{radius:n===1?6:n>=50?9:n>=10?7.5:6.5,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95,_n:n});
+  if(n===1){m.bindPopup(()=>`<b>${cn(cats[p0[2]])}</b><br>${mname(S.months[p0[3]])}${withOut?'<br><i>'+S.outcomeBuckets[p0[4]]+'</i>':''}<br>${svLink(p0[0],p0[1],{approx:true})}`)}
+  else{m.bindPopup(()=>{const tc={};let mxM=-1;for(let i=0;i<n;i++){const x=pts[i];tc[x[2]]=(tc[x[2]]||0)+1;if(x[3]>mxM)mxM=x[3]}
+   const rows=Object.entries(tc).sort((a,b)=>b[1]-a[1]);
+   const top=rows.slice(0,4).map(([ci,cnt])=>`${cn(cats[ci])}: ${fmt(cnt)}`).join('<br>');
+   const rest=rows.length>4?`<br><span class="muted">+ ${rows.length-4} other type${rows.length-4===1?'':'s'}</span>`:'';
+   return `<b>${fmt(n)} recorded crimes here</b><br>${top}${rest}<br><i>Latest: ${mname(S.months[mxM])}</i><br>${svLink(p0[0],p0[1],{approx:true})}`})}
+  ms.push(m)});
+ group.addLayers(ms)}
 function osmLayer(){return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'})}
 function svUrl(lat,lng){
   const a=Number(lat), b=Number(lng);
@@ -1825,7 +1849,7 @@ async function dashboardSimple(raw){
     L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
     L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:44px;height:44px;background:#14213d">${ic('pin',20)}</div>`,iconSize:[44,44],iconAnchor:[22,22]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b><br>'+svLink(la,lo,{approx:false}));
     const g=simpleCluster();
-    nearAll.forEach(p=>g.addLayer(L.circleMarker([p[0],p[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95}) .bindPopup(()=>`<b>${cn(cats[p[2]])}</b><br>${mname(S.months[p[3]])}<br>${svLink(p[0],p[1],{approx:true})}`)));
+    addCrimeSnapMarkers(g,nearAll,cats,false);
     map.addLayer(g);
     addStreetViewControl(map);
   }catch{const sm=$('#smap'); if(sm) sm.innerHTML='<p class="muted">The map could not be loaded just now.</p>'}
@@ -1953,11 +1977,11 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  function applyExtras(){
   extrasApplied=true;
   nearSS=ssNear(SS,la,lo,rMi,w); ssN=nearSS.length;
-  st500=ST.filter(p=>Math.abs(p[0]-la)<.01&&hav(la,lo,p[0],p[1])<=0.3107).length;
+  st500=ST.filter(p=>havIn(la,lo,p,0.3107)).length;
   rails=nearest(RA,la,lo,3); gps=nearest(GP,la,lo,3); des=nearest(DE,la,lo,3);
   scs=nearest(SC,la,lo,5); busN=nearest(ST,la,lo,3); parks=nearest(GS||[],la,lo,5);
-  nearSpots=HS&&HS.spots?HS.spots.map(s=>{const d=hav(la,lo,s[0],s[1]);return d<=rMi?Object.assign([...s],{d}):null}).filter(Boolean).sort((a,b)=>b[2]-a[2]):[];
-  nearCO=CO&&CO.points?CO.points.filter(p=>hav(la,lo,p[0],p[1])<=rMi):[];
+  nearSpots=HS&&HS.spots?HS.spots.reduce((out,s)=>{if(havIn(la,lo,s,rMi))out.push(Object.assign([...s],{d:hav(la,lo,s[0],s[1])}));return out},[]).sort((a,b)=>b[2]-a[2]):[];
+  nearCO=CO&&CO.points?CO.points.filter(p=>havIn(la,lo,p,rMi)):[];
   coRow={n:nearCO.length,fatal:nearCO.filter(p=>p[2]===1).length,serious:nearCO.filter(p=>p[2]===2).length,slight:nearCO.filter(p=>p[2]===3).length,cas:nearCO.reduce((s,p)=>s+(p[4]||0),0)};
   provRow=provNear(CO,la,lo,rMi);
   nearProv=provRow?provRow.pts.map(p=>[p[0],p[1],p[2],'Jan–Jun '+CO.prov.meta.year+' (provisional)',p[3]]):[];
@@ -2076,6 +2100,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  (async()=>{
   try{
    await mapReady;
+   await new Promise(r=>setTimeout(r,40));
    const pack=await Promise.all(['gp','dentists','schools','stops','rail','stopsearch'].map(lj).concat([lj('greenspace').catch(()=>[]), lj('hotspots').catch(()=>null), lj('collisions').catch(()=>null)]));
    if(window._ctx&&window._ctx.postcode!==postcode)return;
    GP=pack[0]||[];DE=pack[1]||[];SC=pack[2]||[];ST=pack[3]||[];RA=pack[4]||[];SS=pack[5]||[];GS=pack[6]||[];HS=pack[7];CO=pack[8];
@@ -2114,7 +2139,7 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
    afterPaint(()=>{if($('#sstrend'))drawSsTrend($('#sstrend'),nearSS,w)});
   }catch(err){console.warn('Optional area layers could not be loaded', err)}
  })();
- (async()=>{await mapReady;const ex=await loadAreaExtras(postcode,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
+ (async()=>{await mapReady;await new Promise(r=>setTimeout(r,120));const ex=await loadAreaExtras(postcode,(R.codes&&(R.codes.lsoa21||R.codes.lsoa))||'');
   const host=$('#areax'); if(!host)return;
   const chipUp=(lab,val)=>{const b=[...document.querySelectorAll('.schip')].find(x=>x.textContent.includes(lab));if(b){const bb=b.querySelector('b');if(bb)bb.textContent=val}};
   chipUp(ex.dep,ex.im?('D'+ex.im.d):'–');chipUp('Flood',ex.flNA?'n/a':ex.fb?bandLabel(ex.fb).split(' ')[0]:'None');chipUp('BB',ex.gig==null?'–':ex.gig+'%');
@@ -2168,36 +2193,41 @@ async function dashboard(raw){if(isSimple())return dashboardSimple(raw);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).once('load',()=>_mapRes()).addTo(map);}
  const area=L.circle([la,lo],{radius:rMi*1609.34,color:'#0f766e',weight:2,fillOpacity:.04}).addTo(map);
  L.marker([la,lo],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#14213d">${ic('pin',18)}</div>`,iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:1000,interactive:false,title:postcode}).addTo(map).bindPopup('<b>'+postcode+'</b>');
- const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:120,iconCreateFunction:g=>{const n=g.getChildCount(),s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
+ await ensureLeaflet();
+ await new Promise(r=>setTimeout(r,0));
+ const clus=c=>L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:CLR,animate:false,chunkedLoading:true,chunkInterval:30,iconCreateFunction:g=>{let n=0;g.getAllChildMarkers().forEach(m=>n+=(m.options&&m.options._n)||1);const s=n<10?44:n<100?48:54;return L.divIcon({className:'',html:`<div class="cl" style="width:${s}px;height:${s}px;background:${c}">${n}</div>`,iconSize:[s,s]})}});
  const pinI=(k,s=28)=>L.divIcon({className:'',html:`<div class="pin" style="width:${s}px;height:${s}px;background:${LAYERS[k].c}">${ic(LAYERS[k].i,s*.55|0)}</div>`,iconSize:[s,s],iconAnchor:[s/2,s/2]});
- const crimeL=clus(LAYERS.crimes.c);near.forEach(p=>crimeL.addLayer(L.circleMarker([p[0],p[1]],{radius:6,color:'#fff',weight:1.5,fillColor:LAYERS.crimes.c,fillOpacity:.95}).bindPopup(()=>`<b>${cn(cats[p[2]])}</b><br>${mname(S.months[p[3]])}<br><i>${S.outcomeBuckets[p[4]]}</i><br>${svLink(p[0],p[1],{approx:true})}`)));
+ const crimeL=clus(LAYERS.crimes.c);
+ addCrimeSnapMarkers(crimeL,near,cats,true);
  const within=(arr,mi)=>arr.filter(p=>havIn(la,lo,p,mi));
- const grp=(arr,k,pop,mi=5)=>{const g=clus(LAYERS[k].c);within(arr,mi).forEach(p=>g.addLayer(L.marker([p[0],p[1]],{icon:pinI(k),title:p[2]}).bindPopup(pop(p))));return g};
+ const grp=(arr,k,pop,mi=5)=>{const g=clus(LAYERS[k].c);g.addLayers(within(arr,mi).map(p=>L.marker([p[0],p[1]],{icon:pinI(k),title:p[2]}).bindPopup(pop(p))));return g};
  const ML={crimes:crimeL,heat:L.layerGroup()};
  let extrasReady=false;
  const pendingLayers=[];
+ const layerBuilders={
+  bus:()=>{const busL=clus(LAYERS.bus.c);busL.addLayers(within(ST,3).map(p=>L.circleMarker([p[0],p[1]],{radius:5,color:'#fff',weight:1.5,fillColor:LAYERS.bus.c,fillOpacity:.95}).bindPopup('Bus stop: '+esc(p[2]))));return busL},
+  gp:()=>grp(GP,'gp',p=>`<b>${esc(p[2])}</b><br>GP practice · ${p[3]}`),
+  dent:()=>grp(DE,'dent',p=>`<b>${esc(p[2])}</b><br>Dental practice · ${p[3]}`),
+  sch:()=>grp(SC,'sch',p=>`<b>${esc(p[2])}</b><br>${esc(p[3])} · ${esc(p[4])}${p[5]?'<br>Ofsted: '+esc(p[5]):''}<br>${svLink(p[0],p[1])}`),
+  rail:()=>L.layerGroup(within(RA,15).map(p=>L.marker([p[0],p[1]],{icon:pinI('rail',32),title:p[2]}).bindPopup('<b>'+esc(p[2])+'</b><br>'+svLink(p[0],p[1])))),
+  park:()=>grp(GS||[],'park',p=>`<b>${esc(p[2])}</b><br>${esc(p[3]||'Greenspace')}`),
+  collisions:()=>{const g=clus(LAYERS.collisions.c);g.addLayers(nearCO.concat(nearProv).map(p=>L.circleMarker([p[0],p[1]],{radius:p[2]===1?8:p[2]===2?7:6,color:'#fff',weight:1.2,fillColor:sevColor(p[2]),fillOpacity:.92}).bindPopup(`<b>${sevName(p[2])} injury collision</b><br>${p[3]} · ${p[4]} casualt${p[4]===1?'y':'ies'}`)));return g}
+ };
+ const ensureLayer=k=>{if(ML[k])return ML[k];if(extrasReady&&layerBuilders[k]){ML[k]=layerBuilders[k]();return ML[k]}return null};
  buildExtraLayers=()=>{
-  const busL=clus(LAYERS.bus.c);within(ST,3).forEach(p=>busL.addLayer(L.circleMarker([p[0],p[1]],{radius:5,color:'#fff',weight:1.5,fillColor:LAYERS.bus.c,fillOpacity:.95}).bindPopup('Bus stop: '+esc(p[2]))));
-  ML.gp=grp(GP,'gp',p=>`<b>${esc(p[2])}</b><br>GP practice · ${p[3]}`);
-  ML.dent=grp(DE,'dent',p=>`<b>${esc(p[2])}</b><br>Dental practice · ${p[3]}`);
-  ML.sch=grp(SC,'sch',p=>`<b>${esc(p[2])}</b><br>${esc(p[3])} · ${esc(p[4])}${p[5]?'<br>Ofsted: '+esc(p[5]):''}<br>${svLink(p[0],p[1])}`);
-  ML.bus=busL;
-  ML.rail=L.layerGroup(within(RA,15).map(p=>L.marker([p[0],p[1]],{icon:pinI('rail',32),title:p[2]}).bindPopup('<b>'+esc(p[2])+'</b><br>'+svLink(p[0],p[1]))));
-  ML.park=grp(GS||[],'park',p=>`<b>${esc(p[2])}</b><br>${esc(p[3]||'Greenspace')}`);
-  ML.collisions=(()=>{const g=clus(LAYERS.collisions.c);nearCO.concat(nearProv).forEach(p=>g.addLayer(L.circleMarker([p[0],p[1]],{radius:p[2]===1?8:p[2]===2?7:6,color:'#fff',weight:1.2,fillColor:sevColor(p[2]),fillOpacity:.92}).bindPopup(`<b>${sevName(p[2])} injury collision</b><br>${p[3]} · ${p[4]} casualt${p[4]===1?'y':'ies'}`)));return g})();
   extrasReady=true;
   const want=new Set(pendingLayers);
   document.querySelectorAll('.layers input:checked').forEach(i=>{if(i.dataset.l) want.add(i.dataset.l)});
-  want.forEach(k=>{const l=ML[k]; if(l&&k!=='crimes'&&map&&!map.hasLayer(l)) map.addLayer(l)});
+  want.forEach(k=>{const l=ensureLayer(k); if(l&&k!=='crimes'&&map&&!map.hasLayer(l)) map.addLayer(l)});
  };
  if(extrasApplied) buildExtraLayers();
  map.addLayer(ML.crimes);
- $('.layers').onchange=e=>{const k=e.target.dataset.l; if(!k)return; if(!ML[k]&&!extrasReady){if(e.target.checked) pendingLayers.push(k);return} const l=ML[k]; if(!l)return; e.target.checked?map.addLayer(l):map.removeLayer(l);if(k=='heat'){const ci=document.querySelector('input[data-l=crimes]');if(e.target.checked){if(ci.checked){ci.checked=false;map.removeLayer(ML.crimes)}if(!is3d())set3d(true);else heatView()}else if(!ci.checked){ci.checked=true;map.addLayer(ML.crimes)}}m3vis()};
+ $('.layers').onchange=e=>{const k=e.target.dataset.l; if(!k)return; const l=ensureLayer(k); if(!l){if(!extrasReady&&e.target.checked) pendingLayers.push(k);return} e.target.checked?map.addLayer(l):map.removeLayer(l);if(k=='heat'){const ci=document.querySelector('input[data-l=crimes]');if(e.target.checked){if(ci.checked){ci.checked=false;map.removeLayer(ML.crimes)}if(!is3d())set3d(true);else heatView()}else if(!ci.checked){ci.checked=true;map.addLayer(ML.crimes)}}m3vis()};
  $('#recentre').onclick=()=>{if(is3d()&&m3)m3.jumpTo(view3d());else map.fitBounds(area.getBounds())};
   wireStreetViewButton();
   wireMapStreetViewContext(map);
  $('#mode3d').onclick=()=>set3d(!is3d());const K=window._keep;window._keep=null;
- if(K){const t=K.tab&&$('#'+K.tab);if(t)sel(t);document.querySelectorAll('.layers input').forEach(i=>{const on=K.L.includes(i.dataset.l);if(on!==i.checked){i.checked=on;on?map.addLayer(ML[i.dataset.l]):map.removeLayer(ML[i.dataset.l])}});map.setView(K.ll.c,K.ll.z,{animate:false});
+ if(K){const t=K.tab&&$('#'+K.tab);if(t)sel(t);document.querySelectorAll('.layers input').forEach(i=>{const k=i.dataset.l,on=K.L.includes(k);if(on!==i.checked){i.checked=on;const l=ensureLayer(k);if(l){on?map.addLayer(l):map.removeLayer(l)}else if(on&&!extrasReady){pendingLayers.push(k)}}});map.setView(K.ll.c,K.ll.z,{animate:false});
   window._cam=K.cam;if(K.d3)set3d(true);else m3vis();const sy=()=>scrollTo({top:K.y,behavior:'instant'});sy();requestAnimationFrame(sy);setTimeout(sy,150);setTimeout(sy,600)}
  else if(sessionStorage.getItem('sl-3d')==='1')set3d(true);
  $('#mapbox').addEventListener('pointerdown',()=>hideTip(),true);
